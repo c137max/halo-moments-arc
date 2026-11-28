@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title th:text="'瞬间 · ' + ${site.title}">瞬间</title>
+<meta name="description" content="每一刻都值得被铭记——横向弧形堆叠的玻璃切片">
+<link rel="stylesheet" th:href="@{/assets/css/moments-arc.css?v={version}(version=${theme.spec.version})}">
+<script>window.__ARC_LIST_API='/apis/api.moment.halo.run/v1alpha1/moments';</script>
+<script th:src="@{/assets/js/moments-arc.js?v={version}(version=${theme.spec.version})}" defer></script>
+</head>
+<body class="moments-arc-page" data-view="arc">
+
+<div class="bg" aria-hidden="true">
+  <div class="bg__glow"></div>
+  <div class="bg__mist"></div>
+  <div class="bg__lamp"></div>
+  <div class="bg__reflect"></div>
+  <div class="bg__rain bg__rain--far"></div>
+  <div class="bg__rain bg__rain--near"></div>
+  <div class="bg__vignette"></div>
+</div>
+<canvas class="bg__vol" id="volCanvas" aria-hidden="true"></canvas>
+<canvas class="bg__rain-canvas" id="rainCanvas" aria-hidden="true"></canvas>
+
+<header class="masthead">
+  <div class="brand">
+    <span class="brand__mark">琉光</span>
+    <h1 class="brand__title">瞬间</h1>
+    <span class="brand__en">moments · 玻璃切片</span>
+  </div>
+  <a class="backlink" th:href="@{/}">← 返回首页</a>
+  <div class="readout" aria-live="polite">
+    <span class="readout__year" id="readoutYear">0000</span>
+    <span class="readout__sep">/</span>
+    <span class="readout__month" id="readoutMonth">00</span>
+    <span class="readout__rule"></span>
+    <span class="readout__index" id="readoutIndex">01 / 00</span>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="floor" aria-hidden="true"></div>
+  <div class="deck" id="deck" role="group" aria-label="瞬间弧面堆叠"></div>
+  <div class="skeleton" id="skeleton" aria-hidden="true">
+    <div class="skeleton__ring"></div>
+    <div class="skeleton__label">整理记忆中</div>
+  </div>
+</main>
+
+<section class="timeline" id="timeline">
+  <div class="ruler" id="ruler" role="slider" tabindex="0"
+       aria-label="时间刻度" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
+    <div class="ruler__inner">
+      <div class="ruler__axis"></div>
+      <div class="ruler__track" id="rulerTrack">
+        <div id="rulerTicks"></div>
+        <div class="ruler__cursor" id="rulerCursor">
+          <span class="ruler__bubble" id="rulerBubble">0000.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hint">滚轮 / 拖拽 / ← →  转动　·　点击切片展开　·　Esc 退出</div>
+</section>
+
+<div class="viewswitch" id="viewswitch" role="tablist" aria-label="视图切换">
+  <button type="button" data-view="arc" class="is-on" role="tab" aria-selected="true">弧面</button>
+  <button type="button" data-view="list" role="tab" aria-selected="false">列表</button>
+</div>
+
+<section class="listview" id="listview" aria-label="瞬间列表">
+  <p class="list__title">全部瞬间 · 由新至旧</p>
+  <div class="list" id="list"></div>
+</section>
+
+<div class="seo-moments" hidden th:if="${moments != null}">
+  <div class="seo-moment" th:each="item : ${moments.items}">
+    <time class="seo-moment__date" th:datetime="${item.spec.releaseTime}" th:text="${item.spec.releaseTime}">2026-01-01T00:00:00Z</time>
+    <p class="seo-moment__text" th:text="${#strings.defaultString(item.spec.content.html, '').replaceAll('<[^>]*>', ' ').replaceAll('&nbsp;', ' ')}">瞬间全文</p>
+  </div>
+</div>
+
+<noscript>
+  <div class="stage-error">需要启用 JavaScript 才能查看弧面视图。</div>
+</noscript>
+
+</body>
+</html>

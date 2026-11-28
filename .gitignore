@@ -1,0 +1,19 @@
+# 依赖与临时产物
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# 本地构建/验收产物
+shots/
+*.bak
+*.bak-*
+test-static.html
+/tmp/
+
+# 凭据（永远不要提交）
+.env
+*.token
+.halo_tokens
+.halo_pat_full
