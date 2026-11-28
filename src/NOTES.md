@@ -1,7 +1,7 @@
 # 瞬间 · 弧面玻璃切片 —— 原型说明
 
-本地静态原型，单文件可运行，数据为 `https://yijianhao.cn/apis/api.moment.halo.run/v1alpha1/moments?page=0&size=50`
-的真实抓取结果（33 条，2022-11-13 → 2026-11-26，含 20 张 medium 图片 + 1 张正文内嵌 ipfs 图）。
+本地静态原型，单文件可运行。数据是 `src/moments.json`（结构与 Halo 公开接口
+`/apis/api.moment.halo.run/v1alpha1/moments` 的返回一致），仓库里放的是 3 条示例。
 运行时不发任何请求（图片除外，外链图片失败有占位，不会破坏布局）。
 
 ```
@@ -135,7 +135,7 @@ hover 扫光：`::before` 一条 44% 宽的斜向白光，`translateX(-34% → 3
 - Tab 顺序即时间顺序；焦点环用 `:focus-visible`（`border-color` 提亮 + 1px 外描边），
   鼠标点击不出现。
 - `←` `→` 翻片，`Home` `End` 跳首尾，`Esc` 退出聚焦（列表视图下 `Esc` 回到弧面）。
-- 每片 `aria-label` = 「2026 年 11 月 26 日，爷爷的房顶是铁皮的。…」，`aria-current` 标记当前，
+- 每片 `aria-label` = 「2026 年 11 月 20 日，把瞬间页重做成……」，`aria-current` 标记当前，
   刻度条 `role=slider` 带 `aria-valuenow/valuetext`，读数区 `aria-live=polite`。
 - 深链 `#moment-<name>`：载入即定位并展开；每次 `cur` 变化同步 `history.replaceState`
   （file:// 下被拒则静默跳过，不弹错）。
@@ -163,7 +163,7 @@ hover 扫光：`::before` 一条 44% 宽的斜向白光，`translateX(-34% → 3
 ```html
 <div th:replace="~{fragments/header :: header}"></div>
 
-<main class="marc" id="moment-arc" data-origin="https://yijianhao.cn">
+<main class="marc" id="moment-arc" data-origin="https://example.com">
   <!-- 玻璃片由 JS 生成，这里只放数据源；hidden 不占位 -->
   <div class="marc__src" hidden>
     <article class="m-src" th:each="m, st : ${moments}"
