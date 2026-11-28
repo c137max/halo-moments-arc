@@ -8,66 +8,148 @@
 
 ## 特性
 
-- **真 3D 圆柱排布**：33 片 × 8° 首尾闭合，任意位置左右都对称有片；卡片本体是 DOM，文字可选中、可复制、可被搜索引擎抓取
-- **玻璃砖材质**：三层侧壁（`translateZ -2/-4/-6px`）+ 竖直棱边发光 + 面内冷暖渐变 + 底部投影
-- **毛玻璃**：只有聚焦片挂 `backdrop-filter: blur(14px)`，其余片用内联 SVG 噪点做磨砂，成本可控
+- **3D 圆柱排布**：每片 28°、半径 640px，相邻棱柱之间留出 6–10px 缝隙；卡片本体是 DOM，文字可选中、可复制、可被搜索引擎抓取
+- **玻璃砖材质**：三层侧壁（`translateZ -2/-4/-6px`）+ 竖直棱边发光 + 面内冷色渐变 + 底部投影
+- **毛玻璃**：只有聚焦片挂 `backdrop-filter: blur(14px)`，其余片用内联 SVG 噪点做磨砂
 - **Canvas 2D 粒子雨**：远/中/近三层视差，光锥内雨滴提亮，地面有涟漪
-- **WebGL2 体积光**：手写全屏 shader（32 步光线步进 + fbm 噪声），无第三方库
+- **WebGL2 体积光**：手写全屏 shader（32 步光线步进 + fbm 噪声），零第三方依赖
 - **性能自愈**：启动后 3 秒实测 fps，低于 45 自动关掉 WebGL 退回 2D 光晕；`prefers-reduced-motion` 只画静态帧
-- **交互**：滚轮/拖拽/方向键转动，点击放大（1.28×），鼠标跟随倾斜（±3.5°），深链 `#moment-xxx`，刻度条拖拽
-- **移动端降级**：≤768px 变 scroll-snap 横向卡片，关闭毛玻璃
+- **交互**：滚轮 / 拖拽 / 方向键转动，点击放大（1.28×），鼠标跟随倾斜（±3.5°），深链 `#moment-xxx`，刻度条拖拽
+- **移动端降级**：≤768px 变成 scroll-snap 横向卡片，关闭毛玻璃
 
-## 目录
+---
+
+## 一、先看效果（不用装任何东西）
+
+仓库里的 `demo/index.html` 是构建好的单文件，**双击直接用浏览器打开**即可。
+
+> demo 里用的是 **3 条示例数据**（示例用户 + 占位文案），不是真实瞬间。想换成自己的数据，看下一节。
+
+---
+
+## 二、接到你自己的 Halo
+
+### 1. 确认接口可用
+
+站点开着时，这条应该直接返回 JSON（**无需登录**）：
+
+```bash
+curl "https://你的域名/apis/api.moment.halo.run/v1alpha1/moments?page=0&size=50"
+```
+
+⚠️ 是 `api.moment`，不是 `moment`。`/apis/moment.halo.run/...` 是 console 接口，匿名访问会 302 跳登录。
+
+### 2. 放文件
+
+把 `halo/` 下的内容按这个结构放进你的主题：
 
 ```
-src/            原型（单文件构建，本地开发用）
-  template.html   页面骨架 + 样式
-  app.js          全部交互与渲染逻辑
-  build.py        把 moments.json 编译成单文件 index.html
-  moments.json    瞬间数据快照（Halo 公开接口原样返回）
-  NOTES.md        设计笔记与技术决策
-halo/           上线版本（放进 Halo 主题即可用）
-  moments.html    Thymeleaf 模板（含 SEO 块）
-  assets/css/moments-arc.css
-  assets/js/moments-arc.js
-demo/index.html 构建产物，可直接双击在浏览器打开看效果
-screenshots/    截图
+你的主题/
+└── templates/
+    ├── moments.html                     ← 用 halo/moments.html 覆盖
+    └── assets/
+        ├── css/moments-arc.css          ← 从 halo/assets/css/ 复制
+        └── js/moments-arc.js            ← 从 halo/assets/js/ 复制
 ```
 
-## 本地开发
+### 3. 改接口地址
+
+`halo/moments.html` 里有一行指向本站，换成你自己的即可；如果和 Halo 同域部署，保持相对路径什么都不用改：
+
+```html
+<script>window.__ARC_LIST_API='/apis/api.moment.halo.run/v1alpha1/moments';</script>
+```
+
+### 4. 让模板生效
+
+静态资源是用 `?v=${theme.spec.version}` 引的，所以**改版本号就能清缓存**：
+
+```yaml
+# theme.yaml
+spec:
+  version: 1.0.1     # 随便 +1
+```
+
+然后在后台 **外观 → 主题 → 重新加载**，或者调 API：
+
+```bash
+curl -X PUT -H "Authorization: Bearer <你的PAT>" \
+  "https://你的域名/apis/api.console.halo.run/v1alpha1/themes/<主题名>/invalidate-cache"
+curl -X PUT -H "Authorization: Bearer <你的PAT>" \
+  "https://你的域名/apis/api.console.halo.run/v1alpha1/themes/<主题名>/reload"
+```
+
+> PAT 必须是完整令牌（`pat_eyJ...` 那种量级）。只有 11 位的占位符会返回 **302 + `authentication_required`**。
+
+### 5. 验证
+
+```bash
+curl -s https://你的域名/moments | grep -o "moments-arc\.js?v=[0-9.]*"
+```
+
+出现新版本号 = 模板已生效，再打开页面看切片有没有渲染出来。
+
+---
+
+## 三、本地改造（改样式 / 改逻辑）
 
 ```bash
 cd src
-python3 build.py            # 生成 ../demo/index.html
-python3 -m http.server 8765 # 打开 http://127.0.0.1:8765/../demo/index.html
+python3 build.py              # 读 moments.json → 生成 src/index.html
+cp index.html ../demo/        # 想更新 demo 就拷过去
 ```
 
-`build.py` 会做三件事：UTC → Asia/Shanghai 时区换算、正文 HTML 清洗（去 script/style/on* 内联样式）、把 `/upload/...` 相对图片补全为绝对地址。
+`build.py` 做三件事：UTC → Asia/Shanghai 时区换算、正文 HTML 清洗（去 `script/style/on*` 内联样式）、把 `/upload/...` 相对图片补全为绝对地址。
 
-## 装进 Halo 2.x 主题
+想用真实数据调试：把接口返回的 JSON 原样存成 `src/moments.json` 即可，格式不用改。
 
-1. 把 `halo/moments.html` 放到主题的 `templates/moments.html`
-2. 把 `halo/assets/` 下的两个文件放到 `templates/assets/css/` 和 `templates/assets/js/`
-3. 模板里的静态资源用 `?v=${theme.spec.version}` 引，改主题版本号即可清缓存
-4. 控制台 **外观 → 主题 → 重新加载**（或调 reload API）
+---
 
-数据来自 Halo 的**公开**接口，无需鉴权：
+## 四、可调参数
 
-```
-/apis/api.moment.halo.run/v1alpha1/moments?page=0&size=50
-```
+### 排布与卡片
 
-> 注意：`/apis/moment.halo.run/...` 是 console 接口，匿名访问会 302 跳登录，别用错。
+| 位置 | 变量 | 默认 | 说明 |
+|---|---|---|---|
+| `moments-arc.js` | `STEP` | `28` | 每片角度（度），调大 → 缝隙更大、可视片数更少 |
+| `moments-arc.js` | `RADIUS` | `640` | 圆柱半径（px），**必须与 CSS 的 `--radius` 一致** |
+| `moments-arc.js` | `PERSPECTIVE` | `3000` | 透视距离，越小弧度越夸张 |
+| `moments-arc.js` | `PUSH_FOCUS` | `240` | 聚焦片抬起高度 |
+| `moments-arc.css` | `--cw-brief` / `--ch-brief` | `300px` / `clamp(352px,50vh,420px)` | 折叠态卡片尺寸 |
+| `moments-arc.css` | `--cw-focus` / `--ch-focus` | `clamp(420px,34vw,500px)` | 聚焦态尺寸 |
 
-## URL 参数
+### 配色（都在 `.moments-arc-page` 的 CSS 变量里）
+
+| 变量 | 默认 | 用途 |
+|---|---|---|
+| `--rim-rgb` | `240,245,255` | 棱边发光（冷白） |
+| `--ice-rgb` | `150,200,255` | 冰蓝高光 |
+| `--blue-rgb` | `100,150,255` | 体内蓝 |
+| `--glow-rgb` | `42,90,168` | 背景辉光 |
+| `--bg-top` / `--bg-bottom` | `#05070F` / `#0A1430` | 背景对角渐变 |
+| `--lamp-rgb` | 跟随 `--rim-rgb` | 粒子雨被光锥提亮时的颜色 |
+
+想换回暖色（琥珀路灯）：把 `--rim-rgb` 改成 `255,196,140` 一族，并把 `moments-arc.js` 里光色常量同步改掉即可。
+
+### 氛围层
+
+- 粒子数量按设备三档自动降级（`hardwareConcurrency` / DPR）
+- 体积光步进数 `STEPS = 32`（`moments-arc.js` 的 shader 段），调小更省性能
+- 想彻底关体积光：URL 加 `?vol=0`
+
+---
+
+## 五、URL 参数
 
 | 参数 | 作用 |
 |---|---|
 | `?vol=0` | 强制关闭 WebGL 体积光 |
-| `?vol=1` | 强制开启（移动端默认也是开的） |
+| `?vol=1` | 强制开启（移动端默认也开） |
 | `?volhold=1` | 跳过 fps 自检并保持一帧，用于无 GPU 环境截图验收 |
 
-## 实测数据（1440×900）
+---
+
+## 六、实测数据（1440×900，无 GPU 的软件渲染环境）
 
 | 项 | 值 |
 |---|---|
@@ -79,11 +161,33 @@ python3 -m http.server 8765 # 打开 http://127.0.0.1:8765/../demo/index.html
 | 体积光锥内/锥外亮度比 | 4.4–5.0× |
 | 拖动选中字符数 | 0（聚焦后正文仍可选中复制） |
 
-## 兼容性
+---
 
-- 需要 `backdrop-filter`、CSS 3D `transform`、`PointerEvent`
-- WebGL2 不可用或性能不足时自动降级到 Canvas 2D，不会白屏
-- 已测试：Chromium 桌面 1440/1280、移动端 390/430
+## 七、已知限制
+
+- **SEO 块只含第一页**：模板拿到的 `${moments.items}` 只有 10 条（Halo 默认分页）。要全量需另做 sitemap 或让插件暴露全量变量。
+- **无 GPU 环境**：`backdrop-filter` 在纯软件合成下会掉到 30fps 左右，是环境限制不是代码问题。
+- **聚焦态成本最高**：整页最大开销是放大后那块卡的实时模糊，低端机可把 `--cw-focus` 调小。
+- 需要 `backdrop-filter`、CSS 3D `transform`、`PointerEvent`；WebGL2 不可用时自动降级，不会白屏。
+
+---
+
+## 目录
+
+```
+src/            原型源文件（本地开发）
+  template.html   页面骨架 + 样式
+  app.js          交互与渲染
+  build.py        moments.json → 单文件
+  moments.json    3 条示例数据（Halo 公开接口的返回格式）
+  NOTES.md        设计笔记与技术决策
+halo/           上线版本（直接放进主题）
+  moments.html    Thymeleaf 模板（含 SEO 块）
+  assets/css/moments-arc.css
+  assets/js/moments-arc.js
+demo/index.html 构建产物，双击可看
+screenshots/    截图
+```
 
 ## License
 

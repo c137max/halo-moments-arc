@@ -17,3 +17,6 @@ test-static.html
 *.token
 .halo_tokens
 .halo_pat_full
+
+# 构建产物（demo/ 下那份是特意保留的）
+/src/index.html
