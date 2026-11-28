@@ -1,25 +1,325 @@
 /* =============================================================
    瞬间 · 弧面玻璃切片  原型脚本
-   —— 数据由构建脚本内联为 JSON，运行时不依赖网络
+   —— 列表由公开接口在运行时 fetch，再复刻 build.py 的 transform
    ============================================================= */
 (function () {
   'use strict';
 
-  var DATA = JSON.parse(document.getElementById('moments-data').textContent);
-  var N = DATA.length;
+
+  /* ---------- 数据层：fetch + 复刻 build.py 的 transform ---------- */
+  var ARC_API_DEFAULT = '/apis/api.moment.halo.run/v1alpha1/moments';
+  var WEEK = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+  /* 站点 origin 由接口地址反推：同域部署时自动跟随当前站点，无需硬编码 */
+  var ORIGIN = (function () {
+    try {
+      return new URL(window.__ARC_LIST_API || ARC_API_DEFAULT, location.href).origin;
+    } catch (e) {
+      return location.origin;
+    }
+  })();
+  var CST_OFFSET = 8 * 60 * 60 * 1000;
+
+  function arcPad(n, w) {
+    var s = String(n);
+    while (s.length < w) s = '0' + s;
+    return s;
+  }
+
+  function arcEscape(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function arcDecodeEntities(s) {
+    var ta = document.createElement('textarea');
+    ta.innerHTML = s;
+    return ta.value;
+  }
+
+  function arcCleanHtml(h) {
+    h = h || '';
+    h = h.replace(/<(script|style|iframe|object|embed)[^>]*>[\s\S]*?<\/\1>/gi, '');
+    h = h.replace(/<(script|style|iframe|object|embed)[^>]*\/?>/gi, '');
+    h = h.replace(/\son[a-z]+\s*=\s*"[^"]*"/gi, '');
+    h = h.replace(/\son[a-z]+\s*=\s*'[^']*'/gi, '');
+    h = h.replace(/\sstyle\s*=\s*"[^"]*"/gi, '');
+    h = h.replace(/\sstyle\s*=\s*'[^']*'/gi, '');
+    h = h.replace(/javascript\s*:/gi, '');
+    return h.trim();
+  }
+
+  function arcPlain(h) {
+    var t = String(h == null ? '' : h);
+    t = t.replace(/<br\s*\/?>/gi, '\n');
+    t = t.replace(/<\/p\s*>/gi, '\n');
+    t = t.replace(/<[^>]+>/g, '');
+    t = arcDecodeEntities(t);
+    t = t.replace(/[ \t\u3000]+/g, ' ');
+    t = t.replace(/\n{2,}/g, '\n');
+    return t.trim();
+  }
+
+  function arcFirstSentence(t, limit, soft) {
+    limit = limit || 64;
+    soft = soft || 34;
+    t = String(t == null ? '' : t).replace(/\s*\n\s*/g, ' ').trim();
+    var parts = t.split(/(?<=[。！？!?…])/).filter(function (p) { return p.trim(); });
+    if (!parts.length) parts = [t];
+    var out = '';
+    for (var i = 0; i < parts.length; i++) {
+      if (out.length >= soft) break;
+      if (out.length + parts[i].length > limit) break;
+      out += parts[i];
+    }
+    if (!out) out = parts[0];
+    if (out.length > limit) {
+      out = out.slice(0, limit - 1).replace(/[，,、；; ]+$/, '') + '…';
+    }
+    return out.trim();
+  }
+
+  function arcResolve(url) {
+    var u = String(url == null ? '' : url).trim();
+    if (u.indexOf('//') === 0) return 'https:' + u;
+    if (u.charAt(0) === '/') return ORIGIN + u;
+    if (/^https?:\/\//i.test(u)) return u;
+    return ORIGIN + '/' + u.replace(/^\/+/, '');
+  }
+
+  /* Halo 的 releaseTime 是 UTC；换算到 Asia/Shanghai（固定 +8，无夏令时），
+     同时保留原始 6 位微秒，保证 iso 与 build.py 的 datetime.isoformat() 一致。 */
+  function arcParseRelease(s) {
+    var str = String(s == null ? '' : s).trim();
+    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.(\d+))?(Z|[+-]\d{2}:?\d{2})?$/.exec(str);
+    var epoch, frac = '';
+    if (m) {
+      var y = +m[1], mo = +m[2], d = +m[3], h = +m[4], mi = +m[5], se = +(m[6] || 0);
+      frac = m[7] || '';
+      var tz = m[8] || '';
+      var ms = frac ? +(frac + '000').slice(0, 3) : 0;
+      epoch = Date.UTC(y, mo - 1, d, h, mi, se, ms);
+      if (tz && tz !== 'Z' && tz !== 'z') {
+        var tm = /^([+-])(\d{2}):?(\d{2})$/.exec(tz);
+        if (tm) {
+          var off = (+tm[2]) * 60 + (+tm[3]);
+          epoch -= (tm[1] === '-' ? -1 : 1) * off * 60000;
+        }
+      }
+    } else {
+      epoch = Date.parse(str);
+      if (isNaN(epoch)) epoch = 0;
+    }
+    var dt = new Date(epoch + CST_OFFSET);
+    var year = dt.getUTCFullYear();
+    var month = dt.getUTCMonth() + 1;
+    var day = dt.getUTCDate();
+    var hh = dt.getUTCHours();
+    var ss = dt.getUTCSeconds();
+    var min = dt.getUTCMinutes();
+    var micro = frac ? (frac + '000000').slice(0, 6) : '';
+    var iso = year + '-' + arcPad(month, 2) + '-' + arcPad(day, 2) + 'T' +
+      arcPad(hh, 2) + ':' + arcPad(min, 2) + ':' + arcPad(ss, 2) +
+      (micro ? '.' + micro : '') + '+08:00';
+    var wd = WEEK[(dt.getUTCDay() + 6) % 7];
+    return {
+      epoch: epoch,
+      iso: iso,
+      year: String(year),
+      mm: arcPad(month, 2),
+      dd: arcPad(day, 2),
+      md: arcPad(month, 2) + '.' + arcPad(day, 2),
+      hm: arcPad(hh, 2) + ':' + arcPad(min, 2),
+      weekday: wd,
+      dateLabel: year + ' 年 ' + month + ' 月 ' + day + ' 日 · ' + wd
+    };
+  }
+
+  /* 与 build.py: main() 的 transform 逐条对应；输出字段名与 window.MOMENTS_DATA 一致。 */
+  function transformMoments(raw) {
+    var items = raw && raw.items ? raw.items : [];
+    var rows = [];
+    for (var idx = 0; idx < items.length; idx++) {
+      var it = items[idx] || {};
+      var spec = it.spec || {};
+      var content = spec.content || {};
+      var parsed = arcParseRelease(spec.releaseTime);
+      var source = content.raw || content.html || '';
+      var text = arcPlain(source);
+      var body = arcCleanHtml(content.html || '');
+      if (!body) {
+        body = '<p>' + arcEscape(text).replace(/\n/g, '<br>') + '</p>';
+      }
+      var photos = [];
+      var medium = content.medium || [];
+      for (var k = 0; k < medium.length; k++) {
+        var md = medium[k] || {};
+        if (String(md.type || '').toUpperCase() === 'PHOTO' && md.url) {
+          photos.push(arcResolve(md.url));
+        }
+      }
+      var stats = it.stats || {};
+      rows.push({
+        name: (it.metadata && it.metadata.name) || '',
+        _t: parsed.epoch,
+        iso: parsed.iso,
+        year: parsed.year,
+        mm: parsed.mm,
+        dd: parsed.dd,
+        md: parsed.md,
+        hm: parsed.hm,
+        weekday: parsed.weekday,
+        dateLabel: parsed.dateLabel,
+        snippet: arcFirstSentence(text) || '（空白）',
+        html: body,
+        photos: photos,
+        upvote: parseInt(stats.upvote || 0, 10) || 0,
+        comments: parseInt(stats.totalComment || 0, 10) || 0
+      });
+    }
+
+    rows.sort(function (a, b) { return b._t - a._t; });
+    var n = rows.length;
+    var prevYear = null;
+    for (var i = 0; i < n; i++) {
+      var r = rows[i];
+      var t = n > 1 ? i / (n - 1) : 0;
+      r.age = Math.round(Math.pow(t, 0.92) * 10000) / 10000;
+      r.warm = Math.round(Math.max(0, 1 - t / 0.16) * 10000) / 10000;
+      r.isYearStart = r.year !== prevYear;
+      prevYear = r.year;
+    }
+
+    return rows.map(function (r) {
+      return {
+        name: r.name, iso: r.iso, year: r.year, mm: r.mm, dd: r.dd,
+        md: r.md, hm: r.hm, weekday: r.weekday, dateLabel: r.dateLabel,
+        snippet: r.snippet, html: r.html, photos: r.photos,
+        upvote: r.upvote, comments: r.comments, age: r.age, warm: r.warm,
+        isYearStart: r.isYearStart
+      };
+    });
+  }
+
+  function arcApiBase() {
+    var b = window.__ARC_LIST_API || ARC_API_DEFAULT;
+    return String(b).replace(/\/+$/, '');
+  }
+
+  function loadMoments() {
+    var base = arcApiBase();
+    var url = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'page=0&size=50';
+    return fetch(url, {
+      headers: { 'Accept': 'application/json' },
+      credentials: 'omit'
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(transformMoments);
+  }
+
+  function showLoadError(err) {
+    var stage = document.getElementById('stage');
+    if (stage) {
+      var box = document.createElement('div');
+      box.className = 'stage-error';
+      box.setAttribute('role', 'alert');
+      box.innerHTML = '瞬间加载失败，请刷新重试' +
+        '<span class="stage-error__hint">请检查网络连接后重试</span>';
+      stage.appendChild(box);
+    }
+    var sk = document.getElementById('skeleton');
+    if (sk) sk.style.display = 'none';
+    try {
+      if (window.console && console.warn) console.warn('[moments] 列表加载失败：', err);
+    } catch (e) {}
+  }
+
+  function arcUpdateStatsDom(i, up, cm) {
+    var card = document.querySelector('.slice[data-i="' + i + '"]');
+    var bubble = document.querySelector('.bubble[data-i="' + i + '"]');
+    if (card) {
+      var cu = card.querySelector('[data-stat="upvote"]');
+      var cc = card.querySelector('[data-stat="comments"]');
+      if (cu) cu.textContent = '♡ ' + up;
+      if (cc) cc.textContent = '评论 ' + cm;
+    }
+    if (bubble) {
+      var bu = bubble.querySelector('[data-stat="upvote"]');
+      var bc = bubble.querySelector('[data-stat="comments"]');
+      if (bu) bu.textContent = '♡ ' + up;
+      if (bc) bc.textContent = '评论 ' + cm;
+    }
+  }
+
+  /* 列表接口已带 stats，仍按单条接口刷新一次点赞/评论数；失败静默忽略，不阻塞首屏。 */
+  function enrichStats(DATA, focusIdx) {
+    var base = arcApiBase();
+    var queue = [];
+    var N = DATA.length;
+    var cur = focusIdx || 0;
+    cur = ((cur % N) + N) % N;
+    // 只刷新焦点附近 ±6 片：避免每次访问打 33 个单条请求
+    for (var d = 0; d <= 6; d++) {
+      var a = ((cur - d) % N + N) % N, b2 = ((cur + d) % N + N) % N;
+      if (queue.indexOf(a) < 0) queue.push(a);
+      if (d && queue.indexOf(b2) < 0) queue.push(b2);
+    }
+    queue = queue.filter(function (i) { return !DATA[i].__arcStats; });
+    var active = 0, MAX = 4;
+
+    function one(i) {
+      fetch(base + '/' + encodeURIComponent(DATA[i].name), {
+        headers: { 'Accept': 'application/json' },
+        credentials: 'omit'
+      }).then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(function (it) {
+        var s = (it && it.stats) || {};
+        var up = s.upvote != null ? (parseInt(s.upvote, 10) || 0) : DATA[i].upvote;
+        var cm = s.totalComment != null ? (parseInt(s.totalComment, 10) || 0) : DATA[i].comments;
+        if (up !== DATA[i].upvote || cm !== DATA[i].comments) {
+          DATA[i].upvote = up;
+          DATA[i].comments = cm;
+          arcUpdateStatsDom(i, up, cm);
+        }
+      }).catch(function () {
+        /* 单条接口失败不影响列表与动画 */
+      }).then(function () {
+        DATA[i].__arcStats = true;
+        active--;
+        pump();
+      });
+    }
+
+    function pump() {
+      while (active < MAX && queue.length) {
+        var i = queue.shift();
+        active++;
+        one(i);
+      }
+    }
+    pump();
+  }
+
+  /* ---------- 启动：先拉列表，成功后进入原有渲染/动画流程 ---------- */
+  function boot(DATA) {
+    var N = DATA.length;
 
   /* ---------- 3D 常量 ----------
-     圆柱半径 R=900，每片 8°：曲率更紧、侧片内收，最外侧 4 片不再被视口切边。
+     圆柱半径 R=640、每片 28°：相邻棱柱之间留出 6~10px 可见缝隙，
+     后方棱柱从缝隙中透出；最外侧 4 片仍在 1280/1440 视口内。
      卡片局部坐标：rotateY(θ) 后 translateZ(R)，即
         x = R·sinθ, z = R·cosθ - R（以弧心为原点）
      deck 预先 translateZ(-R)，使当前片落在 z=0 平面（不变形放大）。
      CSS 里 --radius 必须与 RADIUS 相同（下方会再同步一次）。 */
-  var STEP = 8;
-  var RADIUS = 900;
+  var STEP = 28;
+  var RADIUS = 640;
   var PUSH_CURRENT = 110;   // 当前片沿法线前移
-  var PUSH_FOCUS = 190;     // 聚焦片前移（≈ scale 1.068 @ perspective 3000）
+  var PUSH_FOCUS = 240;     // 聚焦片沿法线抬起（z 提升，视觉 ≈ 1.09 @ perspective 3000）
   var PERSPECTIVE = 3000;
-  document.documentElement.style.setProperty('--radius', RADIUS + 'px');
+  document.body.style.setProperty('--radius', RADIUS + 'px');
 
   /* 可见范围按视口分档：≥1240 显示左右各 4 片；980–1239 各 3 片；
      更窄各 2 片（≤768 由 CSS scroll-snap 接管，不走进这里）。 */
@@ -50,7 +350,7 @@
     pos: 0, vel: 0, target: 0,
     cur: 0, focusIdx: 0, focus: false,
     view: 'arc',
-    dragging: false, dragStartX: 0, dragStartPos: 0, dragMoved: false,
+    dragging: false, dragStartX: 0, dragStartY: 0, dragStartPos: 0, dragMoved: false,
     lastX: 0, lastT: 0, flickVel: 0,
     suppressClick: false,
     scrolling: false
@@ -88,12 +388,46 @@
     });
   }
 
+  /* 内嵌图延后到聚焦/进入列表视口再请求：避免远端的隐藏卡片
+     在首屏就去拉第三方图（慢网关的失败也会污染控制台）。 */
+  var deferredObserver = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].isIntersecting) loadDeferredImage(entries[i].target);
+    }
+  }, { root: null, rootMargin: '240px 0px' }) : null;
+
+  function loadDeferredImage(img) {
+    var src = img.getAttribute('data-src');
+    if (!src) return;
+    img.removeAttribute('data-src');
+    if (deferredObserver) { try { deferredObserver.unobserve(img); } catch (e) {} }
+    img.src = src;
+  }
+
+  function loadDeferredImages(root) {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('img[data-src]'), loadDeferredImage);
+  }
+
+  function observeDeferredImages(root) {
+    if (!root) return;
+    if (!deferredObserver) { loadDeferredImages(root); return; }
+    Array.prototype.forEach.call(root.querySelectorAll('img[data-src]'), function (img) {
+      deferredObserver.observe(img);
+    });
+  }
+
   /* 正文里内嵌的 <img>（非 medium 字段）也包进 .f-media，
      限宽 + 加载失败显示占位，避免撑破卡片 */
   function wrapInlineImages(root) {
     if (!root) return;
     Array.prototype.forEach.call(root.querySelectorAll('img'), function (img) {
       if (img.closest('.f-media') || img.closest('.b-thumb')) return;
+      var src = img.getAttribute('src');
+      if (src) { img.setAttribute('data-src', src); img.removeAttribute('src'); }
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      if (!img.getAttribute('referrerpolicy')) img.setAttribute('referrerpolicy', 'no-referrer');
       var wrap = document.createElement('span');
       wrap.className = 'f-media';
       var ph = document.createElement('i');
@@ -133,38 +467,43 @@
     }
 
     el.innerHTML =
-      '<span class="slice__edge"></span>' +
-      '<span class="slice__tint slice__tint--cold"></span>' +
-      '<span class="slice__tint slice__tint--warm"></span>' +
-      '<span class="slice__glass"></span>' +
-      '<span class="slice__sheen"></span>' +
+      '<div class="slice__tilt"><div class="slice__zoom">' +
+        '<span class="slice__wall slice__wall--1"></span>' +
+        '<span class="slice__wall slice__wall--2"></span>' +
+        '<span class="slice__wall slice__wall--3"></span>' +
+        '<span class="slice__edge"></span>' +
+        '<span class="slice__tint slice__tint--cold"></span>' +
+        '<span class="slice__tint slice__tint--warm"></span>' +
+        '<span class="slice__glass"></span>' +
+        '<span class="slice__sheen"></span>' +
 
-      '<div class="slice__brief">' +
-        '<span class="b-year">' + esc(m.year) + '</span>' +
-        '<span class="b-md">' + esc(m.md) + '</span>' +
-        '<span class="b-sub">' + esc(m.weekday) + ' · ' + esc(m.hm) + '</span>' +
-        '<p class="b-text">' + esc(m.snippet) + '</p>' +
-        thumb +
-      '</div>' +
+        '<div class="slice__brief">' +
+          '<span class="b-year">' + esc(m.year) + '</span>' +
+          '<span class="b-md">' + esc(m.md) + '</span>' +
+          '<span class="b-sub">' + esc(m.weekday) + ' · ' + esc(m.hm) + '</span>' +
+          '<p class="b-text">' + esc(m.snippet) + '</p>' +
+          thumb +
+        '</div>' +
 
-      '<div class="slice__full">' +
-        '<div class="f-head">' +
-          '<span class="f-date">' + esc(m.year) + '.' + esc(m.mm) + '.' + esc(m.dd) + '</span>' +
-          '<span class="f-sub">' + esc(m.weekday) + ' · ' + esc(m.hm) + '</span>' +
+        '<div class="slice__full">' +
+          '<div class="f-head">' +
+            '<span class="f-date">' + esc(m.year) + '.' + esc(m.mm) + '.' + esc(m.dd) + '</span>' +
+            '<span class="f-sub">' + esc(m.weekday) + ' · ' + esc(m.hm) + '</span>' +
+          '</div>' +
+          '<div class="f-rule"></div>' +
+          '<div class="slice__scroll" tabindex="0">' +
+            '<div class="f-body">' + m.html + '</div>' +
+            media +
+          '</div>' +
+          '<div class="f-foot">' +
+            '<span data-stat="upvote">♡ ' + m.upvote + '</span>' +
+            '<span data-stat="comments">评论 ' + m.comments + '</span>' +
+            '<span class="sp"></span>' +
+            '<span class="f-count">第 ' + String(i + 1).padStart(2, '0') + ' / ' + N + ' 片</span>' +
+            '<a class="f-link" href="' + ORIGIN + '/moments/' + encodeURIComponent(m.name) + '" target="_blank" rel="noopener">原文 ↗</a>' +
+          '</div>' +
         '</div>' +
-        '<div class="f-rule"></div>' +
-        '<div class="slice__scroll" tabindex="0">' +
-          '<div class="f-body">' + m.html + '</div>' +
-          media +
-        '</div>' +
-        '<div class="f-foot">' +
-          '<span>♡ ' + m.upvote + '</span>' +
-          '<span>评论 ' + m.comments + '</span>' +
-          '<span class="sp"></span>' +
-          '<span class="f-count">第 ' + String(i + 1).padStart(2, '0') + ' / ' + N + ' 片</span>' +
-          '<a class="f-link" href="https://yijianhao.cn/moments/' + encodeURIComponent(m.name) + '" target="_blank" rel="noopener">原文 ↗</a>' +
-        '</div>' +
-      '</div>';
+      '</div></div>';
 
     wrapInlineImages(el.querySelector('.slice__full'));
 
@@ -193,6 +532,7 @@
       }
     }
     document.body.classList.toggle('is-focused', state.focus);
+    if (state.focus && cards[state.focusIdx]) loadDeferredImages(cards[state.focusIdx]);
   }
 
   function updateReadout(i) {
@@ -252,7 +592,7 @@
 
       if (reduceMotion) {
         var show = state.focus ? (i === state.focusIdx) : (i === state.cur);
-        styleProp(el, 'transform', 'translate(-50%,-50%)', '_tf');
+        styleProp(el, 'transform', 'none', '_tf');
         styleProp(el, 'opacity', show ? '1' : '0', '_op');
         setVisibility(el, show);
         styleProp(el, 'pointerEvents', show ? 'auto' : 'none', '_pe');
@@ -276,13 +616,13 @@
       var push = isCur ? (state.focus ? PUSH_FOCUS : PUSH_CURRENT) : -Math.min(ad, 4) * 9;
       var scale = isCur ? 1 : Math.max(0.895, 1 - ad * 0.026);
       var op = Math.max(0.10, 1 - ad * 0.155);
-      if (state.focus && !isCur) op *= 0.52;
+      if (state.focus && !isCur) op = Math.min(op, 0.10);
 
       setVisibility(el, true);
       styleProp(el, 'opacity', op.toFixed(3), '_op');
       styleProp(el, 'pointerEvents', op > 0.34 ? 'auto' : 'none', '_pe');
       styleProp(el, 'transform',
-        'translate(-50%,-50%) rotateY(' + th.toFixed(2) + 'deg) translateZ(' +
+        'rotateY(' + th.toFixed(2) + 'deg) translateZ(' +
         (RADIUS + push) + 'px) scale(' + scale.toFixed(3) + ')', '_tf');
     }
   }
@@ -323,6 +663,7 @@
   /* ---------- 导航 ---------- */
   function goTo(i, opts) {
     i = Math.round(i);
+    resetTilt();
     if (mqMobile.matches) {
       i = wrapIndex(i);
       state.target = i;
@@ -335,9 +676,13 @@
     if (opts && opts.focus) { state.focus = true; state.focusIdx = fi; applyClasses(); }
     if (mqMobile.matches) scrollToCard(fi);
     scheduleFrame();
+    if (!state.__enrichT) {
+      state.__enrichT = setTimeout(function () { state.__enrichT = 0; enrichStats(DATA, state.focusIdx); }, 500);
+    }
   }
 
   function setFocus(on) {
+    resetTilt();
     state.focus = on;
     state.focusIdx = state.cur;
     applyClasses();
@@ -360,7 +705,11 @@
     if (sel && sel.toString().length > 0) return;
     if (e.target.closest('.f-link')) return;
     var card = e.target.closest('.slice');
-    if (!card) return;
+    if (!card) {
+      /* 点空白处退出放大 */
+      if (state.focus) setFocus(false);
+      return;
+    }
     var i = parseInt(card.dataset.i, 10);
 
     if (i !== state.cur) {
@@ -368,6 +717,16 @@
     } else {
       setFocus(!state.focus);            // 点击当前片：展开 / 收起
     }
+  });
+
+  /* 3D deck 在部分视口下不覆盖整块舞台，空白点击可能落在 stage 上；
+     补一个舞台层兜底，保证 Esc / 点空白都能退出放大。 */
+  stage.addEventListener('click', function (e) {
+    if (state.suppressClick) return;
+    if (e.target.closest && (e.target.closest('.slice') || e.target.closest('.f-link'))) return;
+    var sel = window.getSelection();
+    if (sel && sel.toString().length > 0) return;
+    if (state.focus) setFocus(false);
   });
 
   deck.addEventListener('keydown', function (e) {
@@ -426,11 +785,12 @@
   stage.addEventListener('pointerdown', function (e) {
     if (mqMobile.matches || state.view !== 'arc') return;
     if (e.button !== 0) return;
-    if (e.target.closest('.slice__scroll')) return;   // 让正文可选择
+    if (e.target.closest('.slice__scroll')) return;   // 让聚焦正文可选择
     if (e.target.closest('.f-link')) return;
     state.dragging = true;
     state.dragMoved = false;
     state.dragStartX = e.clientX;
+    state.dragStartY = e.clientY;
     state.dragStartPos = state.pos;
     state.target = state.pos;
     state.vel = 0;
@@ -438,13 +798,23 @@
     state.lastT = performance.now();
     state.flickVel = 0;
     stage.classList.add('is-dragging');
-    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    document.body.classList.add('is-dragging');
+    state.pointerId = e.pointerId;
+    /* 判断为拖动意图：阻止指针按下触发的原生文本选择。
+       click 仍会正常派发；指针捕获推迟到确实超过 6px 后再接管，
+       避免 capture 把 click 的 target 改成 stage。 */
+    e.preventDefault();
   });
 
   stage.addEventListener('pointermove', function (e) {
     if (!state.dragging) return;
     var dx = e.clientX - state.dragStartX;
-    if (Math.abs(dx) > 5) state.dragMoved = true;
+    var dy = e.clientY - state.dragStartY;
+    if (!state.dragMoved && Math.sqrt(dx * dx + dy * dy) >= 6) {
+      state.dragMoved = true;
+      e.preventDefault();   // 超过 6px 才算拖动，继续压住原生选择
+      try { stage.setPointerCapture(state.pointerId != null ? state.pointerId : e.pointerId); } catch (_) {}
+    }
     var now = performance.now();
     var dt = Math.max(now - state.lastT, 8);
     state.flickVel = (e.clientX - state.lastX) / dt;   // px/ms
@@ -461,6 +831,7 @@
     if (!state.dragging) return;
     state.dragging = false;
     stage.classList.remove('is-dragging');
+    document.body.classList.remove('is-dragging');
     if (state.dragMoved) {
       state.suppressClick = true;
       setTimeout(function () { state.suppressClick = false; }, 60);
@@ -472,10 +843,108 @@
     if (state.focus) { state.focusIdx = wrapIndex(state.target); applyClasses(); }
     state.vel = 0;
     scheduleFrame();
-    try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+    try { stage.releasePointerCapture(state.pointerId != null ? state.pointerId : e.pointerId); } catch (_) {}
+    state.pointerId = null;
   }
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
+
+  /* ---------- 鼠标跟随朝向（只作用于内层 .slice__tilt） ----------
+     · mousemove 只记录指针与卡片矩形，不在事件里写 style；
+     · 独立 rAF 以 0.22 阻尼逼近目标角，松手/移开 300ms 内回正；
+     · 外层圆柱的 rotateY(θ)+translateZ(R) 由 paint() 独占，绝不被覆盖；
+     · ≤1024px / reduced-motion / 拖动 / 聚焦态一律不启用。 */
+  var TILT_MAX = 3.5;
+  var TILT_DAMP = 0.22;
+  var tilt = {
+    el: null, card: null, rect: null,
+    tx: 0, ty: 0, targetX: 0, targetY: 0,
+    raf: 0, leaveTimer: 0, active: false
+  };
+
+  function canTilt() {
+    return !reduceMotion && !mqMobile.matches && window.innerWidth > 1024 &&
+      state.view === 'arc' && !state.dragging && !state.focus;
+  }
+
+  function tiltFrame() {
+    tilt.raf = 0;
+    var dx = tilt.targetX - tilt.tx;
+    var dy = tilt.targetY - tilt.ty;
+    tilt.tx += dx * TILT_DAMP;
+    tilt.ty += dy * TILT_DAMP;
+    if (Math.abs(dx) < 0.002 && Math.abs(dy) < 0.002) {
+      tilt.tx = tilt.targetX; tilt.ty = tilt.targetY;
+    }
+    if (tilt.el) {
+      if (tilt.tx === 0 && tilt.ty === 0) tilt.el.style.transform = '';
+      else tilt.el.style.transform =
+        'perspective(800px) rotateY(' + tilt.tx.toFixed(2) + 'deg) rotateX(' +
+        tilt.ty.toFixed(2) + 'deg)';
+    }
+    if (tilt.tx !== tilt.targetX || tilt.ty !== tilt.targetY) {
+      tilt.raf = requestAnimationFrame(tiltFrame);
+    }
+  }
+
+  function scheduleTilt() {
+    if (!tilt.raf) tilt.raf = requestAnimationFrame(tiltFrame);
+  }
+
+  function resetTilt() {
+    if (tilt.leaveTimer) { clearTimeout(tilt.leaveTimer); tilt.leaveTimer = 0; }
+    tilt.targetX = 0; tilt.targetY = 0;
+    if (tilt.el) {
+      tilt.el.style.transform = '';
+      tilt.el = null;
+    }
+    tilt.card = null; tilt.rect = null;
+    tilt.tx = 0; tilt.ty = 0; tilt.active = false;
+    if (tilt.raf) { cancelAnimationFrame(tilt.raf); tilt.raf = 0; }
+  }
+
+  function tiltLeave() {
+    tilt.targetX = 0; tilt.targetY = 0;
+    if (tilt.el) scheduleTilt();
+    if (tilt.leaveTimer) clearTimeout(tilt.leaveTimer);
+    tilt.leaveTimer = setTimeout(function () {
+      tilt.leaveTimer = 0;
+      resetTilt();
+    }, 300);
+  }
+
+  function onTiltMove(e) {
+    if (!canTilt()) {
+      if (tilt.el) resetTilt();
+      return;
+    }
+    var card = e.target && e.target.closest ? e.target.closest('.slice') : null;
+    if (!card || card.classList.contains('is-focus')) { tiltLeave(); return; }
+    if (tilt.leaveTimer) { clearTimeout(tilt.leaveTimer); tilt.leaveTimer = 0; }
+
+    if (card !== tilt.card) {
+      if (tilt.el && tilt.el !== card.firstElementChild) tilt.el.style.transform = '';
+      tilt.card = card;
+      tilt.el = card.querySelector('.slice__tilt');
+      tilt.rect = card.getBoundingClientRect();
+      tilt.tx = 0; tilt.ty = 0;
+    }
+    var r = tilt.rect || card.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var x = (e.clientX - r.left) / r.width - 0.5;
+    var y = (e.clientY - r.top) / r.height - 0.5;
+    tilt.targetX = clamp(x, -0.5, 0.5) * TILT_MAX * 2;   // ±3.5deg
+    tilt.targetY = clamp(y, -0.5, 0.5) * -TILT_MAX * 2;
+    tilt.active = true;
+    scheduleTilt();
+  }
+
+  deck.addEventListener('pointermove', onTiltMove, { passive: true });
+  deck.addEventListener('pointerleave', tiltLeave, { passive: true });
+  stage.addEventListener('pointerleave', tiltLeave, { passive: true });
+  if (mqNarrow.addEventListener) mqNarrow.addEventListener('change', function () {
+    if (!canTilt()) resetTilt();
+  });
 
   /* ---------- 键盘 ---------- */
   window.addEventListener('keydown', function (e) {
@@ -575,7 +1044,7 @@
         '<span class="bubble__day">' + esc(m.hm) + '</span></div>' +
         '<div class="bubble__body">' + m.html + '</div>' +
         (media ? '<div class="bubble__media">' + media + '</div>' : '') +
-        '<div class="bubble__foot">♡ ' + m.upvote + '　评论 ' + m.comments + '</div>';
+        '<div class="bubble__foot"><span data-stat="upvote">♡ ' + m.upvote + '</span>　<span data-stat="comments">评论 ' + m.comments + '</span></div>';
       wrapInlineImages(b);
       b.querySelectorAll('img').forEach(function (img) {
         img.addEventListener('error', function () {
@@ -594,9 +1063,10 @@
       frag.appendChild(b);
     });
     list.appendChild(frag);
+    observeDeferredImages(list);
   })();
 
-  /* ---------- 氛围层：Canvas 2D 雨 / 灯锥 / 湿地 ----------
+  /* ---------- 氛围层：Canvas 2D 冷雨 / 背光 / 镜面湿地 ----------
      与卡片弹簧完全解耦：本层有自己的 rAF（可常驻），卡片静止后
      window.__moments.isRunning() 仍是 false。 */
   var atm = (function () {
@@ -637,7 +1107,7 @@
     var lamp = { x: 0, y: 0, axis: 0, half: 0, ax: 0, ay: 1, cosHalf: 0 };
     var palette = [];
     var lampSprite = null, shadowSprite = null, reflectSprite = null;
-    var volActive = false;          // WebGL 体积光接管时，关掉 2D 灯锥避免双份光
+    var volActive = false;          // WebGL 背光接管时，关掉 2D 背光避免双份光
     var rafId = 0, lastDrawTs = 0, draws = 0, litNow = 0;
     var fpsAcc = 0, fpsFrames = 0, measuredFps = 0;
     var lastDrawnAt = 0, lastDrawMs = 0, drawMsAcc = 0;
@@ -656,41 +1126,29 @@
       palette.length = 0;
       for (var i = 0; i < 32; i++) {
         var t = i / 31;
-        var r = Math.round(200 + 55 * t);
-        var g = Math.round(220 - 24 * t);
-        var b = Math.round(245 - 105 * t);
+        /* 冷白细雨：背光内逐渐由冰蓝 #BED2F4 提亮到 #F8F4FF。 */
+        var r = Math.round(190 + 58 * t);
+        var g = Math.round(206 + 42 * t);
+        var b = Math.round(234 + 21 * t);
         palette.push('rgb(' + r + ',' + g + ',' + b + ')');
       }
     }
 
+    /* 冷白背光：圆柱中心为圆心、半径约 0.55W 的柔和冷光晕。 */
     function updateLamp() {
-      lamp.x = W * 0.29;
-      lamp.y = H * 0.185;
-      lamp.axis = 0.20;          // 向右偏约 11.5°
-      lamp.half = 0.26;          // 半张角约 15°
-      lamp.ax = Math.sin(lamp.axis);
-      lamp.ay = Math.cos(lamp.axis);
-      lamp.cosHalf = Math.cos(lamp.half);
+      lamp.x = W * 0.5;
+      lamp.y = H * 0.45;
+      lamp.r = Math.max(1, W * 0.55);
     }
 
-    /* 灯锥判定：向量与灯轴夹角 + 距离衰减。
-       dy<0（光源上方）直接 0；cos 夹角小于 cos(半张角) 直接 0；
-       中心 1、边缘 0，并用 smoothstep 柔化。 */
+    /* 背光场：中心 1，半径外 0；smoothstep 平滑衰减（正圆，半径 0.55W）。 */
     function lampFactor(x, y) {
       var dx = x - lamp.x;
       var dy = y - lamp.y;
-      if (dy < 0) return 0;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 0.0001) return 1;
-      var proj = dx * lamp.ax + dy * lamp.ay;
-      if (proj <= 0) return 0;
-      var cosA = proj / dist;
-      if (cosA <= lamp.cosHalf) return 0;
-      var radial = (cosA - lamp.cosHalf) / (1 - lamp.cosHalf);
-      radial = radial * radial * (3 - 2 * radial);
-      var fall = 1 - dist / (H * 1.45);
-      if (fall < 0) fall = 0;
-      return radial * (0.42 + 0.58 * fall);
+      var d = Math.sqrt(dx * dx + dy * dy) / lamp.r;
+      if (d >= 1) return 0;
+      var t = 1 - d;
+      return t * t * (3 - 2 * t);
     }
 
     function makeParticle(cfg, rng) {
@@ -823,7 +1281,7 @@
           if (f > 0.15) litNow++;
           var ci = (f * 31 + 0.5) | 0;
           if (ci > 31) ci = 31;
-          var a = p.alpha * (1 + 0.4 * f);          // 灯锥内亮度 +40%
+          var a = p.alpha * 0.74 * (1 + 0.40 * f);   // 整体减淡 26%，背光内仍 +40%
           if (a > 1) a = 1;
           ctx.strokeStyle = palette[ci];
           var tailX = p.x - p.dx * p.len;
@@ -888,10 +1346,11 @@
       var g = c.getContext('2d');
       if (!g) { reflectSprite = null; return; }
       var grad = g.createLinearGradient(0, 0, 0, 320);
-      grad.addColorStop(0, 'rgba(232,242,255,.98)');
-      grad.addColorStop(0.10, 'rgba(208,226,252,.58)');
-      grad.addColorStop(0.30, 'rgba(166,196,236,.20)');
-      grad.addColorStop(0.62, 'rgba(134,168,212,.055)');
+      grad.addColorStop(0, 'rgba(232,242,255,0)');
+      grad.addColorStop(0.045, 'rgba(232,242,255,.62)');
+      grad.addColorStop(0.14, 'rgba(208,226,252,.42)');
+      grad.addColorStop(0.34, 'rgba(166,196,236,.16)');
+      grad.addColorStop(0.64, 'rgba(134,168,212,.045)');
       grad.addColorStop(1, 'rgba(120,152,196,0)');
       g.filter = 'blur(6px)';
       g.fillStyle = grad;
@@ -924,46 +1383,67 @@
       c.height = Math.max(1, Math.round(H));
       var g = c.getContext('2d');
       if (!g) { lampSprite = null; return; }
-      var dist = Math.sqrt(W * W + H * H) * 1.25;
-      var x1 = lamp.x + Math.sin(lamp.axis - lamp.half) * dist;
-      var y1 = lamp.y + Math.cos(lamp.axis - lamp.half) * dist;
-      var x2 = lamp.x + Math.sin(lamp.axis + lamp.half) * dist;
-      var y2 = lamp.y + Math.cos(lamp.axis + lamp.half) * dist;
+      var R = lamp.r;
 
-      g.globalCompositeOperation = 'lighter';
-      var grad = g.createLinearGradient(
-        lamp.x, lamp.y,
-        lamp.x + lamp.ax * dist * 0.88, lamp.y + lamp.ay * dist * 0.88
-      );
-      grad.addColorStop(0, 'rgba(255,226,182,.17)');
-      grad.addColorStop(0.26, 'rgba(255,205,142,.095)');
-      grad.addColorStop(0.64, 'rgba(255,188,118,.032)');
-      grad.addColorStop(1, 'rgba(255,178,108,0)');
-      g.fillStyle = grad;
-      g.filter = 'blur(16px)';   // 把几何直边先柔化，再用噪声擦出缺口
-      g.beginPath(); g.moveTo(lamp.x, lamp.y); g.lineTo(x1, y1); g.lineTo(x2, y2); g.closePath(); g.fill();
-      g.filter = 'none';
-
-      var rg = g.createRadialGradient(lamp.x, lamp.y, 0, lamp.x, lamp.y, Math.max(90, H * 0.22));
-      rg.addColorStop(0, 'rgba(255,232,190,.18)');
-      rg.addColorStop(0.42, 'rgba(255,208,150,.07)');
-      rg.addColorStop(1, 'rgba(255,196,136,0)');
+      /* 圆柱后方的冷白背光：中心约 100~125/255，向外平滑衰减。
+         用多团柔光叠加少量噪声，避免纯渐变像一块塑料。 */
+      g.globalCompositeOperation = 'source-over';
+      var rg = g.createRadialGradient(lamp.x, lamp.y, 0, lamp.x, lamp.y, R);
+      rg.addColorStop(0, 'rgba(170,200,245,.68)');
+      rg.addColorStop(0.14, 'rgba(150,190,242,.52)');
+      rg.addColorStop(0.32, 'rgba(110,160,230,.30)');
+      rg.addColorStop(0.55, 'rgba(64,112,190,.10)');
+      rg.addColorStop(0.80, 'rgba(42,90,168,.025)');
+      rg.addColorStop(1, 'rgba(42,90,168,0)');
       g.fillStyle = rg;
-      g.beginPath(); g.arc(lamp.x, lamp.y, Math.max(90, H * 0.22), 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(lamp.x, lamp.y, R, 0, Math.PI * 2); g.fill();
 
-      /* 在锥体边缘擦出噪声缺口，避免两条笔直的几何边。 */
-      g.globalCompositeOperation = 'destination-out';
-      var nrng = mulberry32(0xA17C0DE);
-      for (var k = 0; k < 88; k++) {
-        var side = (k & 1) ? 1 : -1;
-        var d = dist * (0.14 + 0.74 * nrng());
-        var a = lamp.axis + side * lamp.half * (0.78 + 0.28 * nrng());
-        var ex = lamp.x + Math.sin(a) * d;
-        var ey = lamp.y + Math.cos(a) * d;
-        var rr = 12 + 40 * nrng();
-        g.globalAlpha = 0.12 + 0.30 * nrng();
-        g.beginPath(); g.arc(ex, ey, rr, 0, Math.PI * 2); g.fill();
+      /* 雾噪：在光晕内部叠 46 团极淡的冷白/冰蓝，模拟体积雾的不均匀。 */
+      var nrng = mulberry32(0xBAC9F0);
+      g.globalCompositeOperation = 'lighter';
+      for (var k = 0; k < 46; k++) {
+        var a = nrng() * Math.PI * 2;
+        var d = R * (0.12 + 0.68 * nrng());
+        var bx = lamp.x + Math.cos(a) * d;
+        var by = lamp.y + Math.sin(a) * d;
+        var br = R * (0.10 + 0.24 * nrng());
+        var ng = g.createRadialGradient(bx, by, 0, bx, by, br);
+        var warmish = nrng();
+        var cr = Math.round(150 + 40 * warmish);
+        var cg = Math.round(185 + 35 * warmish);
+        var cb = 255;
+        ng.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.020 + 0.030 * nrng()).toFixed(3) + ')');
+        ng.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
+        g.fillStyle = ng;
+        g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
       }
+
+      /* 冷色地面镜面辉光：铺在圆柱下方的椭圆冷光，不抢正文。 */
+      var poolX = W * 0.5, poolY = H * 0.83;
+      var poolRX = W * 0.40, poolRY = H * 0.17;
+      g.globalCompositeOperation = 'lighter';
+      g.save();
+      g.translate(poolX, poolY);
+      g.scale(1, poolRY / Math.max(1, poolRX));
+      var pg = g.createRadialGradient(0, 0, 0, 0, 0, poolRX);
+      pg.addColorStop(0, 'rgba(170,206,255,.18)');
+      pg.addColorStop(0.32, 'rgba(120,170,245,.095)');
+      pg.addColorStop(0.66, 'rgba(60,112,196,.03)');
+      pg.addColorStop(1, 'rgba(42,90,168,0)');
+      g.fillStyle = pg;
+      g.beginPath(); g.arc(0, 0, poolRX, 0, Math.PI * 2); g.fill();
+      g.restore();
+
+      /* 右下角一点冰蓝辉光，呼应参考图的对角光。 */
+      var cornerX = W * 0.92, cornerY = H * 0.96;
+      var cr2 = W * 0.46;
+      var cg2 = g.createRadialGradient(cornerX, cornerY, 0, cornerX, cornerY, cr2);
+      cg2.addColorStop(0, 'rgba(86,148,230,.12)');
+      cg2.addColorStop(0.45, 'rgba(42,90,168,.045)');
+      cg2.addColorStop(1, 'rgba(42,90,168,0)');
+      g.fillStyle = cg2;
+      g.beginPath(); g.arc(cornerX, cornerY, cr2, 0, Math.PI * 2); g.fill();
+
       g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
       lampSprite = c;
@@ -1008,8 +1488,8 @@
         var cssScale = isCur ? 1 : Math.max(0.895, 1 - ad * 0.026);
         var wCss, hCss;
         if (isFocusCard) {
-          wCss = clamp(432, W * 0.36, 520);
-          hCss = clamp(452, H * 0.60, 552);
+          wCss = clamp(420, W * 0.34, 500) * 1.28;
+          hCss = clamp(372, H * 0.48, 520) * 1.28;
         } else {
           wCss = 320;
           hCss = clamp(352, H * 0.50, 420);
@@ -1033,7 +1513,7 @@
         var stretch = isFocusCard ? 1.95 : (1.65 + (i % 4) * 0.14);
         var refH = cardH * stretch;
         var sway = Math.sin(timeMs * 0.00055 + i * 1.7) * 1.5;   // ±1.5px
-        var refAlpha = isFocusCard ? 0.18 : (isCur ? 0.12 : 0.10);
+        var refAlpha = isFocusCard ? 0.15 : (isCur ? 0.10 : 0.075);
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = refAlpha;
         ctx.drawImage(reflectSprite, sx - cardW * 0.5 + sway, bandY + 1, cardW, refH);
@@ -1050,11 +1530,11 @@
       ctx.globalCompositeOperation = 'source-over';
       drawGround();
 
-      /* 画布本身是透明层，暖色光用 source-over 叠上来已经是“加光”效果；
+      /* 画布本身是透明层，冷白背光用 source-over 叠上来已经是“加光”效果；
          这里不用全屏 addition 合成，省掉一次昂贵的逐像素 add（实测 60fps 的关键）。 */
       ctx.globalCompositeOperation = 'source-over';
       if (lampSprite && !volActive) {
-        ctx.globalAlpha = reduce ? 0.94 : (0.92 + 0.08 * Math.sin(timeMs * 0.0011));
+        ctx.globalAlpha = reduce ? 0.90 : (0.88 + 0.06 * Math.sin(timeMs * 0.0011));
         ctx.drawImage(lampSprite, 0, 0, W, H);
       }
       ctx.globalAlpha = 1;
@@ -1170,8 +1650,8 @@
       return n;
     }
 
-    /* WebGL 体积光生效/降级时切换 2D 灯锥。
-       reduce 模式下画布是静态帧，必须立刻重绘一次才能去掉/恢复灯锥。 */
+    /* WebGL 背光生效/降级时切换 2D 背光。
+       reduce 模式下画布是静态帧，必须立刻重绘一次才能去掉/恢复背光。 */
     function setVolActive(on) {
       on = !!on;
       if (volActive === on) return;
@@ -1193,7 +1673,7 @@
           dpr: DPR, width: W, height: H,
           groundTop: groundTop, groundBottom: groundBottom,
           litParticles: litNow, activeRipples: countRipples(),
-          lampX: lamp.x, lampY: lamp.y, lampAxis: lamp.axis, lampHalf: lamp.half,
+          lampX: lamp.x, lampY: lamp.y, lampRadius: lamp.r,
           lastDrawnAt: lastDrawnAt, lastDrawMs: +lastDrawMs.toFixed(2),
           avgDrawMs: +drawMsAcc.toFixed(2)
         };
@@ -1203,10 +1683,10 @@
     };
   })();
 
-  /* ---------- WebGL2 体积光柱（原生手写，无第三方库） ----------
-     · 一个全屏 quad + fragment shader：32 步步进 × 2 八度 fbm 密度，
-       再用 3 八度 fbm 打碎锥体边缘。
-     · 光源 (0.29W, 0.185H) / 轴 0.20rad / 半张角 0.26rad 与 atm.lampFactor 完全一致。
+  /* ---------- WebGL2 冷白背光（原生手写，无第三方库） ----------
+     · 一个全屏 quad + fragment shader：以圆柱中心 (0.5W,0.45H) 为圆心、
+       半径 0.55W 的柔和冷光晕，3 八度 fbm 打碎成体积雾。
+     · 中心亮度约 95~126/255，向外 smoothstep 衰减，与 atm.lampFactor 一致。
      · 手机（≤768px）默认开启，同样跑前 3 秒 fps 自检，< 45 降级到 2D 光晕；
        ?vol=0 强制关闭，?volhold=1 跳过自检并只画一帧保持住（无 GPU 机器截图用）。
      · WebGL2 / 着色器失败静默回退，不抛未捕获异常。 */
@@ -1230,7 +1710,7 @@
     var rafId = 0, active = false, degraded = false;
     var reduce = reduceMotion;
     var timeSec = 0, lastTs = 0;
-    var perfElapsed = 0, perfFrames = 0, perfDone = false, measuredFps = 0;
+    var perfElapsed = 0, perfFrames = 0, perfStart = 0, perfDone = false, measuredFps = 0;
     var failReason = '';
 
     window.__vol = {
@@ -1284,9 +1764,6 @@
       'uniform vec2 u_res;\n' +
       'uniform float u_time;\n' +
       'uniform float u_alpha;\n' +
-      'const float AXIS = 0.20;\n' +
-      'const float HALF = 0.26;\n' +
-      'const int STEPS = ' + STEPS + ';\n' +
       'float hash21(vec2 p){\n' +
       '  p = fract(p * vec2(123.34, 456.21));\n' +
       '  p += dot(p, p + 45.32);\n' +
@@ -1302,12 +1779,6 @@
       '  float d = hash21(i + vec2(1.0, 1.0));\n' +
       '  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);\n' +
       '}\n' +
-      'float fbm2(vec2 p){\n' +
-      '  float s = 0.5 * vnoise(p);\n' +
-      '  p = p * 2.03 + vec2(19.1, 7.3);\n' +
-      '  s += 0.25 * vnoise(p);\n' +
-      '  return s;\n' +
-      '}\n' +
       'float fbm3(vec2 p){\n' +
       '  float s = 0.5 * vnoise(p);\n' +
       '  p = p * 2.03 + vec2(19.1, 7.3);\n' +
@@ -1318,44 +1789,25 @@
       '}\n' +
       'void main(){\n' +
       '  vec2 p = vec2(v_uv.x, 1.0 - v_uv.y) * u_res;\n' +
-      '  vec2 light = u_res * vec2(0.29, 0.185);\n' +
-      '  vec2 v = p - light;\n' +
-      '  vec2 ax = vec2(sin(AXIS), cos(AXIS));\n' +
-      '  float proj = dot(v, ax);\n' +
-      '  if (proj <= 0.0 || v.y < -0.02 * u_res.y) { outColor = vec4(0.0); return; }\n' +
-      '  float dist = max(length(v), 0.001);\n' +
-      '  float tanHalf = tan(HALF);\n' +
-      '  float crossD = (v.x * ax.y - v.y * ax.x) / proj / tanHalf;\n' +
-      '  if (abs(crossD) > 1.80) { outColor = vec4(0.0); return; }\n' +
-      '  vec2 bp = v / u_res.y;\n' +
-      '  float along = dot(bp, ax);\n' +
-      '  float side = dot(bp, vec2(-ax.y, ax.x));\n' +
-      '  float en = fbm3(vec2(along * 3.2 + u_time * 0.030, side * 8.0 - u_time * 0.018));\n' +
-      '  float edgeCoord = abs(crossD) + (en - 0.5) * 0.95;\n' +
-      '  float cone = 1.0 - smoothstep(0.55, 1.02, edgeCoord);\n' +
-      '  float mist = 0.55 + 0.90 * en;\n' +
-      '  float acc = 0.0;\n' +
-      '  float wsum = 0.0;\n' +
-      '  for (int i = 0; i < STEPS; i++){\n' +
-      '    float f = (float(i) + 0.5) / float(STEPS);\n' +
-      '    vec2 sp = bp * f;\n' +
-      '    float a = dot(sp, ax);\n' +
-      '    float s = dot(sp, vec2(-ax.y, ax.x));\n' +
-      '    float n = fbm2(vec2(a * 6.5 - u_time * 0.055, s * 13.0 + u_time * 0.022));\n' +
-      '    float w = (1.0 - f) * (0.55 + 0.45 * (1.0 - abs(crossD)));\n' +
-      '    acc += n * w;\n' +
-      '    wsum += w;\n' +
-      '  }\n' +
-      '  acc /= max(wsum, 0.0001);\n' +
-      '  float fall = clamp(1.0 - dist / (u_res.y * 1.45), 0.0, 1.0);\n' +
-      '  fall *= fall;\n' +
-      '  float density = smoothstep(0.12, 0.72, acc * 1.65);\n' +
-      '  float glow = cone * fall * (0.20 + 0.80 * density) * mist * u_alpha;\n' +
-      '  glow = clamp(glow, 0.0, 0.92);\n' +
-      '  vec3 warm = vec3(1.0, 0.769, 0.549);\n' +
-      '  outColor = vec4(warm, glow);\n' +
+      /* 背光圆心与 2D lampFactor 完全同点：0.5W / 0.45H，半径 0.55W */
+      '  vec2 c = u_res * vec2(0.5, 0.45);\n' +
+      '  float R = u_res.x * 0.55;\n' +
+      '  vec2 q = p - c;\n' +
+      '  float r = length(q) / max(R, 1.0);\n' +
+      '  float core = exp(-r * r * 2.4);\n' +
+      '  float body = smoothstep(1.02, 0.0, r);\n' +
+      /* 体积雾噪声：缓慢漂移，让光晕不是纯渐变 */
+      '  float fog = fbm3(q / u_res.y * 3.4 + vec2(u_time * 0.018, -u_time * 0.011));\n' +
+      '  float dens = 0.72 + 0.56 * fog;\n' +
+      '  float halo = body * (0.42 + 0.58 * core) * dens;\n' +
+      '  vec3 coldWhite = vec3(0.945, 0.972, 1.0);\n' +
+      '  vec3 ice = vec3(0.34, 0.52, 0.82);\n' +
+      '  vec3 col = mix(ice, coldWhite, clamp(core * 0.9 + 0.15, 0.0, 1.0));\n' +
+      /* 中心亮度落在 95~126/255，边缘平滑归零 */
+      '  vec3 rgb = col * halo * 0.52 * u_alpha;\n' +
+      '  rgb = min(rgb, vec3(1.0));\n' +
+      '  outColor = vec4(rgb, 1.0);\n' +
       '}\n';
-
     function compile(type, src) {
       var sh = gl.createShader(type);
       if (!sh) return null;
@@ -1416,7 +1868,7 @@
     gl.bindVertexArray(null);
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
-    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE);
+    gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE);
 
     function render(t) {
       if (!gl || !prog || !vao) return;
@@ -1425,7 +1877,7 @@
       gl.bindVertexArray(vao);
       gl.uniform1f(uTime, t);
       gl.uniform2f(uRes, W, H);
-      gl.uniform1f(uAlpha, 0.72);
+      gl.uniform1f(uAlpha, 1.0);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -1461,22 +1913,26 @@
       var dt = ts - lastTs;
       lastTs = ts;
       if (dt <= 0) return;
-      /* 从后台恢复时的个别异常长帧不计入 fps 统计，避免误杀。 */
-      if (dt > 1500) return;
+      /* 长帧也要计入自检：软件渲染/极低端机常出现 >1.5s 的帧，
+         过去直接 return 会让体积光永远不降级。后台恢复的单个长帧
+         由 onVisibility 重置 perfStart，不会误杀。 */
+      var perfElapsedNow = 0;
+      if (!perfDone) {
+        if (!perfStart) perfStart = ts;
+        perfFrames++;
+        perfElapsedNow = ts - perfStart;
+      }
 
       timeSec += Math.min(dt, 50) / 1000;
       render(timeSec);
 
-      if (!perfDone) {
-        perfElapsed += dt;
-        perfFrames++;
-        if (perfElapsed >= 3000) {
-          perfDone = true;
-          measuredFps = perfFrames * 1000 / perfElapsed;
-          if (measuredFps < 45) {
-            deactivate('前 3 秒实测均值 ' + measuredFps.toFixed(1) + ' fps < 45');
-            return;
-          }
+      if (!perfDone && perfElapsedNow >= 3000) {
+        perfDone = true;
+        perfElapsed = perfElapsedNow;
+        measuredFps = perfFrames * 1000 / Math.max(1, perfElapsedNow);
+        if (measuredFps < 45) {
+          deactivate('前 3 秒实测均值 ' + measuredFps.toFixed(1) + ' fps < 45');
+          return;
         }
       }
     }
@@ -1494,8 +1950,11 @@
     function onVisibility() {
       if (document.hidden) stop();
       else if (qHold) { if (active) render(0); }
-      else if (!reduce) start();
-      else if (active) render(0);
+      else {
+        if (!perfDone) { perfStart = 0; perfFrames = 0; }
+        if (!reduce) start();
+        else if (active) render(0);
+      }
     }
 
     var mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1610,7 +2069,7 @@
   });
 
   // 视口跨断点切换 / resize 时重绘一次（rAF 静止后也能被重新唤醒）
-  function onBreak() { rulerRect = null; scheduleFrame(); }
+  function onBreak() { rulerRect = null; if (!canTilt()) resetTilt(); scheduleFrame(); }
   if (mqMobile.addEventListener) {
     mqMobile.addEventListener('change', onBreak);
     mqNarrow.addEventListener('change', onBreak);
@@ -1625,4 +2084,19 @@
     frames: 0,
     isRunning: function () { return rafId !== 0; }
   };
+
+    setTimeout(function () { enrichStats(DATA, state.focusIdx); }, 800);
+  }
+
+  /* 数据来源二选一：页面内联的 #moments-data（构建产物）优先，否则走接口 */
+  var inlineEl = document.getElementById('moments-data');
+  if (inlineEl) {
+    try {
+      boot(JSON.parse(inlineEl.textContent));
+    } catch (e) {
+      showLoadError();
+    }
+  } else {
+    loadMoments().then(boot).catch(showLoadError);
+  }
 })();

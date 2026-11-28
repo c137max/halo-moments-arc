@@ -54,7 +54,7 @@ curl "https://你的域名/apis/api.moment.halo.run/v1alpha1/moments?page=0&size
 
 ### 3. 改接口地址
 
-`halo/moments.html` 里有一行指向本站，换成你自己的即可；如果和 Halo 同域部署，保持相对路径什么都不用改：
+`halo/moments.html` 里有一行指定接口地址。**同域部署时保持相对路径即可**，站点 origin 会自动跟随当前域名（图片补全和原文链接都靠它）：
 
 ```html
 <script>window.__ARC_LIST_API='/apis/api.moment.halo.run/v1alpha1/moments';</script>
@@ -101,7 +101,7 @@ cp index.html ../demo/        # 想更新 demo 就拷过去
 
 `build.py` 做三件事：UTC → Asia/Shanghai 时区换算、正文 HTML 清洗（去 `script/style/on*` 内联样式）、把 `/upload/...` 相对图片补全为绝对地址。
 
-想用真实数据调试：把接口返回的 JSON 原样存成 `src/moments.json` 即可，格式不用改。
+想用真实数据调试：把接口返回的 JSON 原样存成 `src/moments.json`，再跑一次 `build.py`，格式不用改。
 
 ---
 
@@ -177,7 +177,7 @@ cp index.html ../demo/        # 想更新 demo 就拷过去
 ```
 src/            原型源文件（本地开发）
   template.html   页面骨架 + 样式
-  app.js          交互与渲染
+  app.js          与 halo 版同一份实现，额外支持内联数据
   build.py        moments.json → 单文件
   moments.json    3 条示例数据（Halo 公开接口的返回格式）
   NOTES.md        设计笔记与技术决策

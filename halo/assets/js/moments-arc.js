@@ -7,9 +7,16 @@
 
 
   /* ---------- 数据层：fetch + 复刻 build.py 的 transform ---------- */
-  var ARC_API_DEFAULT = 'https://yijianhao.cn/apis/api.moment.halo.run/v1alpha1/moments';
+  var ARC_API_DEFAULT = '/apis/api.moment.halo.run/v1alpha1/moments';
   var WEEK = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-  var ORIGIN = 'https://yijianhao.cn';
+  /* 站点 origin 由接口地址反推：同域部署时自动跟随当前站点，无需硬编码 */
+  var ORIGIN = (function () {
+    try {
+      return new URL(window.__ARC_LIST_API || ARC_API_DEFAULT, location.href).origin;
+    } catch (e) {
+      return location.origin;
+    }
+  })();
   var CST_OFFSET = 8 * 60 * 60 * 1000;
 
   function arcPad(n, w) {
@@ -493,7 +500,7 @@
             '<span data-stat="comments">评论 ' + m.comments + '</span>' +
             '<span class="sp"></span>' +
             '<span class="f-count">第 ' + String(i + 1).padStart(2, '0') + ' / ' + N + ' 片</span>' +
-            '<a class="f-link" href="https://yijianhao.cn/moments/' + encodeURIComponent(m.name) + '" target="_blank" rel="noopener">原文 ↗</a>' +
+            '<a class="f-link" href="' + ORIGIN + '/moments/' + encodeURIComponent(m.name) + '" target="_blank" rel="noopener">原文 ↗</a>' +
           '</div>' +
         '</div>' +
       '</div></div>';
@@ -2081,5 +2088,15 @@
     setTimeout(function () { enrichStats(DATA, state.focusIdx); }, 800);
   }
 
-  loadMoments().then(boot).catch(showLoadError);
+  /* 数据来源二选一：页面内联的 #moments-data（构建产物）优先，否则走接口 */
+  var inlineEl = document.getElementById('moments-data');
+  if (inlineEl) {
+    try {
+      boot(JSON.parse(inlineEl.textContent));
+    } catch (e) {
+      showLoadError();
+    }
+  } else {
+    loadMoments().then(boot).catch(showLoadError);
+  }
 })();
