@@ -4,7 +4,7 @@
 把 moments.json（Halo 公开接口原样返回）编译成单文件 index.html。
 - 时间统一换算到 Asia/Shanghai（Halo 的 releaseTime 是 UTC）
 - 正文 HTML 做保守清洗（去 script/style/on* 属性/style 内联色）
-- 相对图片路径补全为 https://yijianhao.cn 绝对地址
+- 相对图片路径补全为 https://yijianhao.cn 绝对地址；本地示例图片以 data URI 内嵌
 - 本地手绘字体子集以 data URI 内嵌，保证 demo 单文件离线可用
 """
 import json
@@ -73,6 +73,21 @@ def resolve(url: str) -> str:
     return ORIGIN + "/" + u.lstrip("/")
 
 
+MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif"}
+
+
+def photo_src(url: str) -> str:
+    """示例数据里的本地图片内嵌成 data URI，保证 demo 单文件离线可看；外链仍按原样补全。"""
+    u = (url or "").strip()
+    if u.startswith("data:"):
+        return u
+    local = (BASE / u).resolve()
+    if not re.match(r"(?i)^(https?:)?//", u) and not u.startswith("/") and local.is_file():
+        mime = MIME.get(local.suffix.lower(), "application/octet-stream")
+        return "data:" + mime + ";base64," + base64.b64encode(local.read_bytes()).decode("ascii")
+    return resolve(u)
+
+
 def parse_time(s: str) -> datetime.datetime:
     s = s.replace("Z", "+00:00")
     if "." in s:
@@ -101,7 +116,7 @@ def main() -> None:
         photos = []
         for m in (content.get("medium") or []):
             if (m.get("type") or "").upper() == "PHOTO" and m.get("url"):
-                photos.append(resolve(m["url"]))
+                photos.append(photo_src(m["url"]))
         stats = it.get("stats") or {}
         rows.append({
             "name": it["metadata"]["name"],
