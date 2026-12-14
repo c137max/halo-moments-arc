@@ -345,6 +345,10 @@
   var readIndex = document.getElementById('readoutIndex');
 
   var cards = [];
+  var focusObserver = ('ResizeObserver' in window) ? new ResizeObserver(function () {
+    var el = state.focus && cards[state.focusIdx];
+    if (el && atm) atm.setFocusHeight(el.offsetHeight);
+  }) : null;
 
   var state = {
     pos: 0, vel: 0, target: 0,
@@ -477,7 +481,7 @@
         '<span class="slice__glass"></span>' +
         '<span class="slice__sheen"></span>' +
 
-        '<div class="slice__brief">' +
+        '<div class="slice__brief" data-md="' + esc(m.md) + '">' +
           '<span class="b-year">' + esc(m.year) + '</span>' +
           '<span class="b-md">' + esc(m.md) + '</span>' +
           '<span class="b-sub">' + esc(m.weekday) + ' · ' + esc(m.hm) + '</span>' +
@@ -542,11 +546,34 @@
   DATA.forEach(function (m, i) { var el = makeCard(m, i); deck.appendChild(el); cards.push(el); });
 
   /* ---------- 状态应用 ---------- */
+  function syncFocusHeight() {
+    if (!atm) return;
+    var el = state.focus && cards[state.focusIdx];
+    if (!el) {
+      if (focusObserver) focusObserver.disconnect();
+      atm.setFocusHeight(0);
+      return;
+    }
+    var fi = state.focusIdx;
+    function measure() {
+      if (!state.focus || state.focusIdx !== fi) return;
+      atm.setFocusHeight(el.offsetHeight);
+    }
+    if (focusObserver) {
+      focusObserver.disconnect();
+      focusObserver.observe(el);
+    }
+    requestAnimationFrame(measure);
+    /* 字体 swap / 延迟图片加载后会再变一次高度，ResizeObserver 兜底。 */
+    setTimeout(measure, 180);
+  }
+
   function applyClasses() {
+    var focusChanged = false;
     for (var i = 0; i < N; i++) {
       var el = cards[i];
       var f = state.focus && i === state.focusIdx;
-      if (el._focus !== f) { el.classList.toggle('is-focus', f); el._focus = f; }
+      if (el._focus !== f) { el.classList.toggle('is-focus', f); el._focus = f; focusChanged = true; }
       var c = i === state.cur;
       if (el._cur !== c) {
         el.setAttribute('aria-current', c ? 'true' : 'false');
@@ -555,6 +582,7 @@
     }
     document.body.classList.toggle('is-focused', state.focus);
     if (state.focus && cards[state.focusIdx]) loadDeferredImages(cards[state.focusIdx]);
+    if (focusChanged) syncFocusHeight();
   }
 
   function updateReadout(i) {
@@ -637,7 +665,7 @@
       var isCur = (i === state.cur);
       var push = isCur ? (state.focus ? PUSH_FOCUS : PUSH_CURRENT) : -Math.min(ad, 4) * 9;
       var op = Math.max(0.10, 1 - ad * 0.155);
-      if (state.focus && !isCur) op = Math.min(op, 0.10);
+      if (state.focus && !isCur) op = Math.min(op, 0.08);
 
       setVisibility(el, true);
       styleProp(el, 'opacity', op.toFixed(3), '_op');
@@ -1128,6 +1156,7 @@
     var palette = [];
     var lampSprite = null, shadowSprite = null, reflectSprite = null;
     var volActive = false;          // WebGL 极光幕接管时，关掉 2D 底光避免双份光
+    var focusCssH = 0;              // 聚焦卡内容驱动的实际 CSS 高度，用于地面投影
     var rafId = 0, lastDrawTs = 0, draws = 0, litNow = 0;
     var fpsAcc = 0, fpsFrames = 0, measuredFps = 0;
     var lastDrawnAt = 0, lastDrawMs = 0, drawMsAcc = 0;
@@ -1173,6 +1202,12 @@
       if (d >= 1) return 0;
       var t = 1 - d;
       return t * t * (3 - 2 * t);
+    }
+
+    /* 聚焦卡高度由内容决定，地面阴影/倒影必须跟随真实高度，避免悬空。 */
+    function setFocusHeight(h) {
+      focusCssH = h > 0 ? h : 0;
+      if (reduce) drawStatic();
     }
 
     function makeParticle(cfg, rng) {
@@ -1470,10 +1505,10 @@
         var wCss, hCss;
         if (isFocusCard) {
           wCss = clamp(420, W * 0.36, 520);
-          hCss = clamp(400, H * 0.60, 560);
+          hCss = focusCssH || clamp(220, H * 0.27, 320);
         } else {
           wCss = 300;
-          hCss = clamp(352, H * 0.50, 420);
+          hCss = clamp(300, H * 0.38, 350);
         }
         var cardW = wCss * ps;
         var cardH = hCss * ps;
@@ -1636,6 +1671,7 @@
       onView: onView,
       lampFactor: lampFactor,
       setVolActive: setVolActive,
+      setFocusHeight: setFocusHeight,
       counts: counts,
       getStats: function () {
         return {
@@ -1645,6 +1681,7 @@
           dpr: DPR, width: W, height: H,
           groundTop: groundTop, groundBottom: groundBottom,
           litParticles: litNow,
+          focusHeight: focusCssH,
           lampX: lamp.x, lampY: lamp.y, lampRadius: lamp.r,
           lastDrawnAt: lastDrawnAt, lastDrawMs: +lastDrawMs.toFixed(2),
           avgDrawMs: +drawMsAcc.toFixed(2)
@@ -2050,7 +2087,12 @@
   });
 
   // 视口跨断点切换 / resize 时重绘一次（rAF 静止后也能被重新唤醒）
-  function onBreak() { rulerRect = null; if (!canTilt()) resetTilt(); scheduleFrame(); }
+  function onBreak() {
+    rulerRect = null;
+    if (!canTilt()) resetTilt();
+    scheduleFrame();
+    if (state.focus) setTimeout(syncFocusHeight, 80);
+  }
   if (mqMobile.addEventListener) {
     mqMobile.addEventListener('change', onBreak);
     mqNarrow.addEventListener('change', onBreak);

@@ -10,7 +10,9 @@
 
 - **3D 圆柱排布**：每片 28°、半径 640px，相邻棱柱之间留出 6–10px 缝隙；卡片本体是 DOM，文字可选中、可复制、可被搜索引擎抓取
 - **手绘体**：本地打包 LXGW 文楷 woff2 子集（GB2312 + 页面字符，OFL-1.1），系统文楷 / 手札 / 楷体兜底；不引外链、不加载第三方字体服务
-- **液态玻璃材质**：低 alpha 冷色底液 + 1px 锥形渐变折射边（薄荷/玫瑰金/长春花蓝）+ 指针跟随镜面高光 + 当前片常驻虹彩流动；玻璃砖保留三层侧壁（`translateZ -2/-4/-6px`）与底部投影
+- **卡片比例**：折叠卡缩短至 `300 × clamp(300px,38vh,350px)`，底部用大号日期水印作视觉锚点；聚焦卡高度随内容撑开，超过 `min(76vh,620px)` 才在正文区滚动
+- **列表视图**：≤1199px 单列 780px 阅读栏，≥1200px 双列 1060px 网格，兼顾桌面宽度与行宽
+- **液态玻璃材质**：低 alpha 冷色底液 + 方向性镜面高光 + 局部加厚顶边 + 1px 锥形渐变折射边（薄荷/玫瑰金/长春花蓝）+ 指针跟随高光；描边与投影减重，玻璃砖保留三层侧壁（`translateZ -2/-4/-6px`）
 - **毛玻璃**：只有聚焦片挂 `backdrop-filter: blur(22px) saturate(180%)`，其余片用半透明底液与内联 SVG 噪点做磨砂；控件（读数条、视图切换、返回、列表气泡）使用轻量玻璃胶囊
 - **极光背景**：松石底色上叠薄荷 / 长春花蓝 / 玫瑰金三条极光绸带，底部压一层玫瑰金地平线；纯 transform 缓慢漂移，`prefers-reduced-motion` 下全部静止
 - **Canvas 2D 极光尘**：远/中/近三层视差，缓慢下沉、在极光带内提亮，不落地、不生成涟漪
@@ -120,8 +122,8 @@ cp index.html ../demo/        # 想更新 demo 就拷过去
 | `moments-arc.js` | `RADIUS` | `640` | 圆柱半径（px），**必须与 CSS 的 `--radius` 一致** |
 | `moments-arc.js` | `PERSPECTIVE` | `3000` | 透视距离，越小弧度越夸张 |
 | `moments-arc.js` | `PUSH_FOCUS` | `80` | 聚焦片抬起高度（与当前片同 z，避免文字透视放大） |
-| `moments-arc.css` | `--cw-brief` / `--ch-brief` | `300px` / `clamp(352px,50vh,420px)` | 折叠态卡片尺寸 |
-| `moments-arc.css` | `--cw-focus` / `--ch-focus` | `clamp(420px,36vw,520px)` / `clamp(400px,60vh,560px)` | 聚焦态尺寸（只变宽高，不叠加 scale） |
+| `moments-arc.css` | `--cw-brief` / `--ch-brief` | `300px` / `clamp(300px,38vh,350px)` | 折叠态卡片尺寸（已缩短，减少底部空白） |
+| `moments-arc.css` | `--cw-focus` / `--ch-focus` | `clamp(420px,36vw,520px)` / `min(76vh,620px)` | 聚焦卡宽度 / 最大高度；实际高度随内容，超上限正文滚动 |
 
 ### 配色（都在 `.moments-arc-page` 的 CSS 变量里）
 
