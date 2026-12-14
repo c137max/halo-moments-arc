@@ -307,6 +307,14 @@
   function boot(DATA) {
     var N = DATA.length;
 
+  /* 卡片样式 A/B 预览：默认 A（缩略图玻璃卡）；?card=b 切到图片全幅海报卡。
+     只在有 PHOTO 的条目上生效，无图条目两种模式一致。 */
+  var POSTER = (function () {
+    try { return /(?:^|[?&])card=b(?:&|$)/.test(String(location.search || '').toLowerCase()); }
+    catch (e) { return false; }
+  })();
+  if (POSTER) document.body.classList.add('is-poster');
+
   /* ---------- 3D 常量 ----------
      圆柱半径 R=640、每片 28°：相邻棱柱之间留出 6~10px 可见缝隙，
      后方棱柱从缝隙中透出；最外侧 4 片仍在 1280/1440 视口内。
@@ -456,22 +464,31 @@
     el.style.setProperty('--age', m.age);
     el.style.setProperty('--warm', m.warm);
 
+    var poster = '';
+    if (POSTER && m.photos.length) {
+      el.classList.add('has-photo');
+      poster = '<img class="slice__poster" src="' + esc(m.photos[0]) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
+    }
+
     var thumb = '';
-    if (m.photos.length) {
+    if (!POSTER && m.photos.length) {
       thumb = '<div class="b-thumb">' +
         '<img src="' + esc(m.photos[0]) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
         '<i class="b-thumb__ph">影</i></div>';
     }
 
     var media = '';
-    for (var k = 0; k < m.photos.length && k < 3; k++) {
-      media += '<span class="f-media">' +
-        '<img src="' + esc(m.photos[k]) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
-        '<i class="f-media__ph">影像未能载入</i></span>';
+    if (!POSTER) {
+      for (var k = 0; k < m.photos.length && k < 3; k++) {
+        media += '<span class="f-media">' +
+          '<img src="' + esc(m.photos[k]) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
+          '<i class="f-media__ph">影像未能载入</i></span>';
+      }
     }
 
     el.innerHTML =
       '<div class="slice__tilt"><div class="slice__zoom">' +
+        poster +
         '<span class="slice__wall slice__wall--1"></span>' +
         '<span class="slice__wall slice__wall--2"></span>' +
         '<span class="slice__wall slice__wall--3"></span>' +
@@ -1086,11 +1103,19 @@
       b.dataset.i = i;
       b.setAttribute('role', 'button');
       b.setAttribute('tabindex', '0');
+      var poster = '';
+      if (POSTER && m.photos.length) {
+        b.classList.add('has-photo');
+        poster = '<span class="bubble__poster"><img src="' + esc(m.photos[0]) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>';
+      }
       var media = '';
-      for (var k = 0; k < m.photos.length && k < 4; k++) {
-        media += '<span class="f-media"><img src="' + esc(m.photos[k]) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><i class="f-media__ph">影</i></span>';
+      if (!POSTER) {
+        for (var k = 0; k < m.photos.length && k < 4; k++) {
+          media += '<span class="f-media"><img src="' + esc(m.photos[k]) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><i class="f-media__ph">影</i></span>';
+        }
       }
       b.innerHTML =
+        poster +
         '<div class="bubble__head"><span class="bubble__date">' + esc(m.dateLabel) + '</span>' +
         '<span class="bubble__day">' + esc(m.hm) + '</span></div>' +
         '<div class="bubble__body">' + m.html + '</div>' +
@@ -2102,6 +2127,7 @@
   // 调试/自检钩子（原型用；移植时可删）
   window.__moments = {
     state: state, data: DATA, goTo: goTo, paint: paint, setView: setView,
+    cardStyle: POSTER ? 'b' : 'a',
     atmos: atm,
     vol: vol,
     frames: 0,

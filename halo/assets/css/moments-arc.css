@@ -1117,6 +1117,142 @@
 @media (max-width: 768px){
   .moments-arc-page .backlink{ left: 14px; bottom: 124px; font-size: 10px; padding: 5px 10px; }
 }
+/* ============================================================
+   8. 卡片样式 B（?card=b）：图片全幅海报 + 文字层玻璃
+   —— 默认样式 A 完全不受影响，无图条目在 B 下也沿用 A。
+   ============================================================ */
+.moments-arc-page.is-poster .slice.has-photo{
+  background-image:none;
+  background-color:rgba(3,14,12,.90);
+}
+.moments-arc-page.is-poster .slice.has-photo .slice__poster{
+  position:absolute;inset:0;z-index:0;
+  display:block;width:100%;height:100%;
+  object-fit:cover;object-position:50% 32%;
+  border-radius:inherit;pointer-events:none;
+}
+/* 文字层：整幅渐变遮罩 = 电影海报下三分之一压暗，外加左侧暗角与一道玻璃顶光 */
+.moments-arc-page.is-poster .slice.has-photo .slice__brief{
+  justify-content:flex-end;
+  padding:18px 18px 16px;
+}
+.moments-arc-page.is-poster .slice.has-photo .slice__brief::before{
+  inset:0;border-radius:inherit;
+  background:
+    linear-gradient(180deg,
+      rgba(2,12,11,0) 0%,
+      rgba(2,12,11,.08) 26%,
+      rgba(2,12,11,.52) 56%,
+      rgba(2,12,11,.88) 82%,
+      rgba(2,12,11,.95) 100%),
+    linear-gradient(90deg, rgba(2,12,11,.46), rgba(2,12,11,0) 58%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.moments-arc-page.is-poster .slice.has-photo .b-year{color:rgba(236,246,242,.74)}
+.moments-arc-page.is-poster .slice.has-photo .b-md{
+  font-size:26px;color:#f8fffc;
+  text-shadow:0 2px 14px rgba(0,0,0,.55);
+}
+.moments-arc-page.is-poster .slice.has-photo .b-sub{color:rgba(232,244,240,.72)}
+.moments-arc-page.is-poster .slice.has-photo .b-text{
+  max-width:100%;-webkit-line-clamp:3;
+  color:rgba(240,247,244,.92);
+  text-shadow:0 1px 10px rgba(0,0,0,.50);
+}
+.moments-arc-page.is-poster .slice.has-photo .slice__brief::after{
+  font-size:64px;bottom:-10px;right:8px;
+  color:rgba(255,255,255,.08);
+}
+.moments-arc-page.is-poster .slice.has-photo .slice__tint--cold{opacity:calc(var(--age,0) * .50)}
+.moments-arc-page.is-poster .slice.has-photo .slice__edge::after{height:40px;opacity:.55}
+
+/* B 聚焦：图片仍铺满，正文放进一块真正磨砂的玻璃片（只此一片开 blur） */
+.moments-arc-page.is-poster .slice.is-focus.has-photo .slice__poster{object-position:50% 28%}
+.moments-arc-page.is-poster .slice.is-focus.has-photo .slice__glass{display:none}
+.moments-arc-page.is-poster .slice.is-focus.has-photo .slice__full::before{
+  inset:0;border-radius:inherit;
+  background:linear-gradient(180deg,
+    rgba(2,12,11,.86) 0%,
+    rgba(2,12,11,.44) 22%,
+    rgba(2,12,11,.58) 62%,
+    rgba(2,12,11,.90) 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.18);
+}
+.moments-arc-page.is-poster .slice.is-focus.has-photo .slice__scroll{
+  margin-top:2px;padding:10px 12px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg, rgba(3,14,12,.40), rgba(3,14,12,.28));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+  -webkit-backdrop-filter:blur(10px) saturate(130%);
+  backdrop-filter:blur(10px) saturate(130%);
+}
+.moments-arc-page.is-poster .slice.is-focus.has-photo .f-date{color:#f8fffc;text-shadow:0 1px 12px rgba(0,0,0,.50)}
+.moments-arc-page.is-poster .slice.is-focus.has-photo .f-sub{
+  font-size:10px;
+  color:rgba(244,252,248,.94);
+  text-shadow:0 1px 10px rgba(0,0,0,.75);
+}
+.moments-arc-page.is-poster .slice.is-focus.has-photo .f-rule{background:linear-gradient(90deg, rgba(255,255,255,.28), rgba(255,255,255,.06) 62%, rgba(255,255,255,0))}
+.moments-arc-page.is-poster .slice.is-focus.has-photo .f-body{text-shadow:0 1px 8px rgba(0,0,0,.42)}
+.moments-arc-page.is-poster .slice.is-focus.has-photo .f-foot{
+  color:rgba(236,246,242,.82);
+  border-top-color:rgba(255,255,255,.16);
+}
+
+/* B 列表：同一张图做气泡背景，保留正文/日期/统计的对比度 */
+.moments-arc-page.is-poster .bubble.has-photo{
+  min-height:200px;overflow:hidden;
+  background-image:none;
+  background-color:rgba(3,14,12,.88);
+}
+.moments-arc-page.is-poster .bubble.has-photo .bubble__poster{
+  position:absolute;inset:0;z-index:0;
+  display:block;border-radius:inherit;overflow:hidden;pointer-events:none;
+}
+.moments-arc-page.is-poster .bubble.has-photo .bubble__poster img{
+  display:block;width:100%;height:100%;
+  object-fit:cover;object-position:50% 30%;
+}
+.moments-arc-page.is-poster .bubble.has-photo::after{
+  content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;
+  background:
+    linear-gradient(180deg,
+      rgba(2,12,11,.72) 0%,
+      rgba(2,12,11,.38) 32%,
+      rgba(2,12,11,.66) 72%,
+      rgba(2,12,11,.90) 100%),
+    linear-gradient(90deg, rgba(2,12,11,.52), rgba(2,12,11,0) 68%);
+}
+.moments-arc-page.is-poster .bubble.has-photo::before{z-index:3}
+.moments-arc-page.is-poster .bubble.has-photo > *{position:relative;z-index:2}
+.moments-arc-page.is-poster .bubble.has-photo .bubble__body{
+  color:rgba(244,249,247,.95);
+  text-shadow:0 1px 10px rgba(0,0,0,.45);
+}
+.moments-arc-page.is-poster .bubble.has-photo .bubble__date,
+.moments-arc-page.is-poster .bubble.has-photo .bubble__day,
+.moments-arc-page.is-poster .bubble.has-photo .bubble__foot{
+  color:rgba(236,246,242,.72);
+  text-shadow:0 1px 8px rgba(0,0,0,.40);
+}
+
+/* B 的移动端：文字在上，用局部渐变保证可读，图片下半部露出 */
+@media (max-width:768px){
+  .moments-arc-page.is-poster .deck .slice.has-photo .slice__brief{
+    justify-content:flex-start;
+    background:linear-gradient(180deg,
+      rgba(2,12,11,.90) 0%,
+      rgba(2,12,11,.52) 58%,
+      rgba(2,12,11,.16) 100%);
+  }
+  .moments-arc-page.is-poster .deck .slice.has-photo .slice__brief::before{display:none}
+  .moments-arc-page.is-poster .deck .slice.has-photo .slice__poster{object-position:50% 26%}
+  .moments-arc-page.is-poster .deck .slice.has-photo .b-text{-webkit-line-clamp:4}
+  .moments-arc-page.is-poster .deck .slice.is-focus.has-photo .slice__brief{background:none}
+  .moments-arc-page.is-poster .bubble.has-photo{min-height:0}
+}
+
 /* 不支持 mask 描边的浏览器：隐藏渐变环，避免整面彩光盖住正文 */
 @supports not ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
   .moments-arc-page .slice::before,
