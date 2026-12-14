@@ -9,13 +9,14 @@
 ## 特性
 
 - **3D 圆柱排布**：每片 28°、半径 640px，相邻棱柱之间留出 6–10px 缝隙；卡片本体是 DOM，文字可选中、可复制、可被搜索引擎抓取
+- **手绘体**：系统本地字体栈（LXGW 文楷 / 手札 / 翩翩体 / 楷体 / 行楷等）优先，找不到才回落衬线；不引外链、不加载第三方字体服务
 - **液态玻璃材质**：低 alpha 冷色底液 + 1px 锥形渐变折射边（青/紫/薄荷）+ 指针跟随镜面高光 + 当前片常驻虹彩流动；玻璃砖保留三层侧壁（`translateZ -2/-4/-6px`）与底部投影
 - **毛玻璃**：只有聚焦片挂 `backdrop-filter: blur(22px) saturate(180%)`，其余片用半透明底液与内联 SVG 噪点做磨砂；控件（读数条、视图切换、返回、列表气泡）使用轻量玻璃胶囊
 - **流动背景**：青/紫/薄荷三团大半径色场缓慢漂移，叠加冷白背光、湿地反光与暗角；`prefers-reduced-motion` 下全部静止
 - **Canvas 2D 粒子雨**：远/中/近三层视差，光锥内雨滴提亮，地面有涟漪
 - **WebGL2 体积光**：手写全屏 shader（32 步光线步进 + fbm 噪声），零第三方依赖
 - **性能自愈**：启动后 3 秒实测 fps，低于 45 自动关掉 WebGL 退回 2D 光晕；`prefers-reduced-motion` 只画静态帧
-- **交互**：滚轮 / 拖拽 / 方向键转动，点击放大（1.28×），鼠标跟随倾斜（±3.5°），深链 `#moment-xxx`，刻度条拖拽
+- **交互**：滚轮 / 拖拽 / 方向键转动，点击展开（宽高过渡，不再缩放卡片与文字），鼠标跟随倾斜（±3.5°），深链 `#moment-xxx`，刻度条拖拽
 - **移动端降级**：≤768px 变成 scroll-snap 横向卡片，关闭毛玻璃
 
 ---
@@ -115,9 +116,9 @@ cp index.html ../demo/        # 想更新 demo 就拷过去
 | `moments-arc.js` | `STEP` | `28` | 每片角度（度），调大 → 缝隙更大、可视片数更少 |
 | `moments-arc.js` | `RADIUS` | `640` | 圆柱半径（px），**必须与 CSS 的 `--radius` 一致** |
 | `moments-arc.js` | `PERSPECTIVE` | `3000` | 透视距离，越小弧度越夸张 |
-| `moments-arc.js` | `PUSH_FOCUS` | `240` | 聚焦片抬起高度 |
+| `moments-arc.js` | `PUSH_FOCUS` | `80` | 聚焦片抬起高度（与当前片同 z，避免文字透视放大） |
 | `moments-arc.css` | `--cw-brief` / `--ch-brief` | `300px` / `clamp(352px,50vh,420px)` | 折叠态卡片尺寸 |
-| `moments-arc.css` | `--cw-focus` / `--ch-focus` | `clamp(420px,34vw,500px)` | 聚焦态尺寸 |
+| `moments-arc.css` | `--cw-focus` / `--ch-focus` | `clamp(420px,36vw,520px)` / `clamp(400px,60vh,560px)` | 聚焦态尺寸（只变宽高，不叠加 scale） |
 
 ### 配色（都在 `.moments-arc-page` 的 CSS 变量里）
 

@@ -316,8 +316,8 @@
      CSS 里 --radius 必须与 RADIUS 相同（下方会再同步一次）。 */
   var STEP = 28;
   var RADIUS = 640;
-  var PUSH_CURRENT = 110;   // 当前片沿法线前移
-  var PUSH_FOCUS = 240;     // 聚焦片沿法线抬起（z 提升，视觉 ≈ 1.09 @ perspective 3000）
+  var PUSH_CURRENT = 80;   // 当前片轻微前移（透视 ≈1.027，字号观感几乎不变）
+  var PUSH_FOCUS = 80;     // 聚焦与当前片同 z，只靠宽高展开，避免文字被透视放大
   var PERSPECTIVE = 3000;
   document.body.style.setProperty('--radius', RADIUS + 'px');
 
@@ -636,16 +636,17 @@
       var th = d * STEP;
       var isCur = (i === state.cur);
       var push = isCur ? (state.focus ? PUSH_FOCUS : PUSH_CURRENT) : -Math.min(ad, 4) * 9;
-      var scale = isCur ? 1 : Math.max(0.895, 1 - ad * 0.026);
       var op = Math.max(0.10, 1 - ad * 0.155);
       if (state.focus && !isCur) op = Math.min(op, 0.10);
 
       setVisibility(el, true);
       styleProp(el, 'opacity', op.toFixed(3), '_op');
       styleProp(el, 'pointerEvents', op > 0.34 ? 'auto' : 'none', '_pe');
+      /* 不再对卡片做 scale：弧面深度交给 rotateY + translateZ + 透视，
+         聚焦只改 CSS 宽高；这样卡片内文字在任何位置都保持同一字号。 */
       styleProp(el, 'transform',
         'rotateY(' + th.toFixed(2) + 'deg) translateZ(' +
-        (RADIUS + push) + 'px) scale(' + scale.toFixed(3) + ')', '_tf');
+        (RADIUS + push) + 'px)', '_tf');
     }
   }
 
@@ -1507,17 +1508,16 @@
         var wx = (RADIUS + push) * Math.sin(th);
         var sx = cx + wx * ps;
         var sy = oy + (cy - oy) * ps;
-        var cssScale = isCur ? 1 : Math.max(0.895, 1 - ad * 0.026);
         var wCss, hCss;
         if (isFocusCard) {
-          wCss = clamp(420, W * 0.34, 500) * 1.28;
-          hCss = clamp(372, H * 0.48, 520) * 1.28;
+          wCss = clamp(420, W * 0.36, 520);
+          hCss = clamp(400, H * 0.60, 560);
         } else {
-          wCss = 320;
+          wCss = 300;
           hCss = clamp(352, H * 0.50, 420);
         }
-        var cardW = wCss * ps * cssScale;
-        var cardH = hCss * ps * cssScale;
+        var cardW = wCss * ps;
+        var cardH = hCss * ps;
         var bottom = sy + cardH * 0.5;
         var bandY = Math.max(bottom + 1, groundTop);
         if (bandY >= groundBottom) continue;

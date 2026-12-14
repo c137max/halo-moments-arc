@@ -25,11 +25,14 @@
   --prism-c:126,255,214;   /* 折射薄荷 */
   --cw-brief:300px;
   --ch-brief:clamp(352px, 50vh, 420px);
-  --cw-focus:clamp(420px, 34vw, 500px);
-  --ch-focus:clamp(372px, 48vh, 520px);
+  --cw-focus:clamp(420px, 36vw, 520px);
+  --ch-focus:clamp(400px, 60vh, 560px);
   --ease:cubic-bezier(.22,.61,.36,1);
+  /* 手绘体：优先系统已装的文楷 / 手札 / 楷体，最后落到衬线；
+     不引外链、不加载第三方字体资源。 */
+  --font-hand:"LXGW WenKai","霞鹜文楷","Hannotate SC","HanziPen SC","Xingkai SC","Kaiti SC","STKaiti","KaiTi","楷体","STXingkai","华文行楷","AR PL UKai CN","Apple Chancery","Segoe Script","Bradley Hand","Comic Sans MS","Noto Serif CJK SC","Songti SC",serif;
   /* 磨砂颗粒：内联 SVG feTurbulence，180px 平铺；白点用 alpha 承载。
-     透明玻璃棱柱底色 alpha .58，颗粒 .26 / 聚焦 .19，保持棱柱内部有细微雾面。 */
+     透明玻璃棱柱底色 alpha .34，颗粒 .26 / 聚焦 .19，保持棱柱内部有细微雾面。 */
   --frost-noise:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.82'%20numOctaves='3'%20stitchTiles='stitch'%20result='t'/%3E%3CfeColorMatrix%20in='t'%20type='matrix'%20values='0%200%200%200%201%200%200%200%200%201%200%200%200%200%201%20.34%20.34%20.34%200%200'/%3E%3C/filter%3E%3Crect%20width='180'%20height='180'%20filter='url(%23n)'%20opacity='.26'/%3E%3C/svg%3E");
   --frost-noise-soft:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.82'%20numOctaves='3'%20stitchTiles='stitch'%20result='t'/%3E%3CfeColorMatrix%20in='t'%20type='matrix'%20values='0%200%200%200%201%200%200%200%200%201%200%200%200%200%201%20.34%20.34%20.34%200%200'/%3E%3C/filter%3E%3Crect%20width='180'%20height='180'%20filter='url(%23n)'%20opacity='.19'/%3E%3C/svg%3E");
 }
@@ -39,7 +42,7 @@
   margin:0;
   background:var(--bg);
   color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;
+  font-family:var(--font-hand);
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
   overflow:hidden;
@@ -190,23 +193,23 @@
 }
 .moments-arc-page .brand{display:flex;align-items:baseline;gap:14px}
 .moments-arc-page .brand__mark{
-  font-size:10.5px;letter-spacing:.34em;text-transform:uppercase;
+  font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;
   color:var(--ink-faint);padding-bottom:6px;
 }
 .moments-arc-page .brand__title{
-  margin:0;font-size:clamp(24px,3.1vw,32px);font-weight:300;letter-spacing:.30em;
+  margin:0;font-size:clamp(19px,2.4vw,25px);font-weight:400;letter-spacing:.18em;
   color:rgba(240,246,255,.95);line-height:1;
   text-shadow:0 1px 0 rgba(255,255,255,.16), 0 0 24px rgba(150,214,255,.22);
 }
 .moments-arc-page .brand__en{
-  font-size:9.5px;letter-spacing:.30em;color:var(--ink-faint);
+  font-size:8px;letter-spacing:.20em;color:var(--ink-faint);
   padding-bottom:4px;text-transform:uppercase;
 }
 /* 读数条做成一颗小玻璃胶囊：液体玻璃控件的最小样板。 */
 .moments-arc-page .readout{
   display:flex;align-items:baseline;gap:10px;
   font-variant-numeric:tabular-nums;
-  font-size:12px;letter-spacing:.12em;color:var(--ink-dim);
+  font-size:10.5px;letter-spacing:.08em;color:var(--ink-dim);
   padding:7px 15px 6px;border-radius:999px;
   border:1px solid rgba(214,240,255,.16);
   background:
@@ -220,11 +223,11 @@
   -webkit-backdrop-filter:blur(12px) saturate(170%);
   backdrop-filter:blur(12px) saturate(170%);
 }
-.moments-arc-page .readout__year{font-size:15px;color:rgba(236,243,252,.86);letter-spacing:.06em}
+.moments-arc-page .readout__year{font-size:12px;color:rgba(236,243,252,.86);letter-spacing:.04em}
 .moments-arc-page .readout__sep{color:var(--ink-faint)}
-.moments-arc-page .readout__month{font-size:15px;color:rgba(236,243,252,.86)}
+.moments-arc-page .readout__month{font-size:12px;color:rgba(236,243,252,.86)}
 .moments-arc-page .readout__rule{width:26px;height:1px;background:var(--hair);align-self:center}
-.moments-arc-page .readout__index{font-size:10.5px;letter-spacing:.22em;color:var(--ink-faint)}
+.moments-arc-page .readout__index{font-size:9px;letter-spacing:.14em;color:var(--ink-faint)}
 
 /* ============================================================
    3. 舞台 / 圆柱
@@ -312,8 +315,7 @@
     border-radius .42s var(--ease),
     border-color .35s ease,
     box-shadow .45s ease,
-    opacity .42s var(--ease),
-    scale .42s var(--ease);
+    opacity .42s var(--ease);
 }
 /* 液态玻璃折射边：1px 渐变环，青 / 紫 / 薄荷随角度变化，
    用 mask 只留描边，避免盖住正文。--gx/--gy 由 JS 跟随指针更新。 */
@@ -392,7 +394,7 @@
 
 /* ---- 玻璃砖厚度：内层 tilt / zoom / 3 层侧壁 ----
    tilt 只作用于 .slice__tilt，外层的圆柱 rotateY(θ)+translateZ(R) 完全不动。
-   zoom 的 scale 独立于外层 transform，聚焦时 420ms 抬起到 1.28。 */
+   聚焦只通过宽高过渡展开，不再缩放卡片，正文与字号保持恒定。 */
 .moments-arc-page .slice__tilt{
   position:absolute;inset:0;
   transform-style:flat;
@@ -402,8 +404,6 @@
   position:absolute;inset:0;
   transform-style:flat;
   transform-origin:50% 50%;
-  scale:1;
-  transition:scale .42s var(--ease);
 }
 .moments-arc-page .slice__wall{
   position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -557,22 +557,22 @@
 .moments-arc-page .slice__brief > *,
 .moments-arc-page .slice__full > *{position:relative;z-index:1}
 .moments-arc-page .b-year{
-  font-size:10px;letter-spacing:.24em;color:rgba(226,238,255,.52);
+  font-size:8.5px;letter-spacing:.16em;color:rgba(226,238,255,.52);
   font-variant-numeric:tabular-nums;
 }
 .moments-arc-page .b-md{
   margin-top:6px;
-  font-size:33px;font-weight:250;line-height:1;
+  font-size:24px;font-weight:400;line-height:1;
   letter-spacing:.01em;color:rgba(243,248,255,.97);
   font-variant-numeric:tabular-nums;
 }
 .moments-arc-page .b-sub{
-  margin-top:9px;font-size:10.5px;letter-spacing:.13em;
+  margin-top:9px;font-size:9px;letter-spacing:.09em;
   color:rgba(226,238,255,.50);font-variant-numeric:tabular-nums;
 }
 .moments-arc-page .b-text{
-  margin:16px 0 0;max-width:180px;
-  font-size:13.5px;line-height:1.78;letter-spacing:.012em;
+  margin:16px 0 0;max-width:170px;
+  font-size:12px;line-height:1.78;letter-spacing:.012em;
   color:rgba(232,240,250,.90);text-align:left;
   display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;
 }
@@ -588,7 +588,7 @@
 }
 .moments-arc-page .b-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .moments-arc-page .b-thumb__ph{
-  position:absolute;font-size:9px;letter-spacing:.3em;color:rgba(210,226,246,.42);
+  position:absolute;font-size:8px;letter-spacing:.2em;color:rgba(210,226,246,.42);
   font-style:normal;text-transform:uppercase;
 }
 .moments-arc-page .b-thumb img + .b-thumb__ph{display:none}
@@ -637,7 +637,7 @@
 }
 .moments-arc-page .slice__full{
   position:absolute;inset:0;
-  padding:26px 28px 20px;
+  padding:28px 36px 22px;
   display:flex;flex-direction:column;min-height:0;
   opacity:0;pointer-events:none;
   transition:opacity .34s ease;
@@ -645,7 +645,6 @@
 .moments-arc-page .slice.is-focus{
   width:var(--cw-focus);height:var(--ch-focus);
   border-radius:21px;
-  scale:1.28;
   background-color:var(--glass-fill-strong);
   border-top-color:rgba(255,255,255,.72);
   border-left-color:rgba(208,244,255,.62);
@@ -677,8 +676,8 @@
 .moments-arc-page .slice.is-focus .slice__tint--warm{opacity:calc(var(--warm,0) * .55)}
 
 .moments-arc-page .f-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex:0 0 auto}
-.moments-arc-page .f-date{font-size:11px;letter-spacing:.18em;color:rgba(238,248,255,.78);font-variant-numeric:tabular-nums}
-.moments-arc-page .f-sub{font-size:10.5px;letter-spacing:.13em;color:rgba(228,242,255,.52);font-variant-numeric:tabular-nums}
+.moments-arc-page .f-date{font-size:9.5px;letter-spacing:.10em;color:rgba(238,248,255,.78);font-variant-numeric:tabular-nums}
+.moments-arc-page .f-sub{font-size:9px;letter-spacing:.09em;color:rgba(228,242,255,.52);font-variant-numeric:tabular-nums}
 .moments-arc-page .f-rule{height:1px;margin:14px 0 16px;background:linear-gradient(90deg, rgba(255,255,255,.20), rgba(255,255,255,.05) 62%, rgba(255,255,255,0));flex:0 0 auto}
 
 .moments-arc-page .slice__scroll{
@@ -692,7 +691,7 @@
 .moments-arc-page .slice__scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
 .moments-arc-page .slice__scroll:focus-visible{outline:1px solid rgba(186,214,250,.35);outline-offset:6px;border-radius:2px}
 
-.moments-arc-page .f-body{font-size:15px;line-height:1.8;letter-spacing:.012em;color:rgba(246,250,255,.97);text-align:left}
+.moments-arc-page .f-body{font-size:13px;line-height:1.8;letter-spacing:.012em;color:rgba(246,250,255,.97);text-align:left}
 .moments-arc-page .f-body p{margin:0 0 .85em}
 .moments-arc-page .f-body p:last-child{margin-bottom:0}
 .moments-arc-page .f-body br{content:"";display:block;height:.35em}
@@ -701,7 +700,7 @@
   border:1px solid rgba(255,255,255,.08);background:linear-gradient(150deg, rgba(140,170,205,.14), rgba(30,44,62,.36))}
 .moments-arc-page .f-media img{display:block;width:100%;max-height:236px;object-fit:cover}
 .moments-arc-page .f-media__ph{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
-  font-size:10px;letter-spacing:.34em;color:rgba(210,226,246,.38);font-style:normal;aspect-ratio:16/10}
+  font-size:8.5px;letter-spacing:.20em;color:rgba(210,226,246,.38);font-style:normal;aspect-ratio:16/10}
 .moments-arc-page .f-media.is-broken{aspect-ratio:16/10;min-height:112px}
 .moments-arc-page .f-media.is-broken img{display:none}
 .moments-arc-page .f-media.is-broken .f-media__ph{display:flex}
@@ -710,12 +709,12 @@
   flex:0 0 auto;display:flex;align-items:center;gap:16px;
   margin-top:14px;padding-top:13px;
   border-top:1px solid rgba(255,255,255,.10);
-  font-size:10.5px;letter-spacing:.14em;color:rgba(230,242,255,.58);
+  font-size:9px;letter-spacing:.09em;color:rgba(230,242,255,.58);
   font-variant-numeric:tabular-nums;
 }
 .moments-arc-page .f-foot .sp{flex:1}
-.moments-arc-page .f-count{letter-spacing:.18em;color:rgba(228,242,255,.42)}
-.moments-arc-page .f-link{color:rgba(212,240,255,.82);text-decoration:none;letter-spacing:.10em}
+.moments-arc-page .f-count{letter-spacing:.12em;color:rgba(228,242,255,.42)}
+.moments-arc-page .f-link{color:rgba(212,240,255,.82);text-decoration:none;letter-spacing:.06em}
 .moments-arc-page .f-link:hover{color:rgba(248,253,255,.98);text-shadow:0 0 12px rgba(160,230,255,.45)}
 
 /* 首屏骨架：薄圆柱轮廓 */
@@ -737,7 +736,7 @@
   animation:moments-ringBreath 3.4s ease-in-out infinite;
 }
 .moments-arc-page .skeleton__label{
-  font-size:9.5px;letter-spacing:.34em;color:rgba(226,236,248,.24);text-transform:uppercase;
+  font-size:8px;letter-spacing:.22em;color:rgba(226,236,248,.24);text-transform:uppercase;
 }
 @keyframes moments-ringBreath{0%,100%{opacity:.55}50%{opacity:1}}
 .moments-arc-page.is-ready .skeleton{opacity:0;visibility:hidden}
@@ -772,7 +771,7 @@
 .moments-arc-page .tick--year{height:14px;background:rgba(216,244,255,.50)}
 .moments-arc-page .tick__label{
   position:absolute;bottom:34px;transform:translateX(-50%);
-  font-size:10px;letter-spacing:.18em;color:rgba(216,231,250,.58);
+  font-size:8.5px;letter-spacing:.12em;color:rgba(216,231,250,.58);
   font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 .moments-arc-page .ruler__cursor{
@@ -789,7 +788,7 @@
 }
 .moments-arc-page .ruler__bubble{
   position:absolute;bottom:46px;left:50%;transform:translateX(-50%);
-  font-size:10px;letter-spacing:.16em;color:rgba(240,250,255,.88);
+  font-size:8.5px;letter-spacing:.10em;color:rgba(240,250,255,.88);
   font-variant-numeric:tabular-nums;white-space:nowrap;
   padding:4px 9px;border-radius:7px;
   background:
@@ -804,7 +803,7 @@
 }
 .moments-arc-page .hint{
   margin:6px auto 0;max-width:1000px;text-align:center;
-  font-size:9.5px;letter-spacing:.20em;color:rgba(226,236,248,.22);
+  font-size:8px;letter-spacing:.14em;color:rgba(226,236,248,.22);
 }
 
 /* ============================================================
@@ -827,7 +826,7 @@
 }
 .moments-arc-page .viewswitch button{
   appearance:none;border:0;background:transparent;color:rgba(226,236,248,.48);
-  font:inherit;font-size:10.5px;letter-spacing:.18em;
+  font:inherit;font-size:9.5px;letter-spacing:.12em;
   padding:7px 15px;border-radius:999px;cursor:pointer;
   transition:color .3s, background .3s, box-shadow .3s, text-shadow .3s;
 }
@@ -908,17 +907,17 @@
 }
 .moments-arc-page .bubble:hover::before{opacity:.78}
 .moments-arc-page .bubble__head{display:flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}
-.moments-arc-page .bubble__date{font-size:11px;letter-spacing:.16em;color:rgba(226,236,248,.52)}
-.moments-arc-page .bubble__day{font-size:10px;letter-spacing:.10em;color:rgba(226,236,248,.26)}
-.moments-arc-page .bubble__body{margin-top:10px;font-size:14.5px;line-height:1.8;letter-spacing:.012em;color:rgba(233,241,251,.90)}
+.moments-arc-page .bubble__date{font-size:9.5px;letter-spacing:.10em;color:rgba(226,236,248,.52)}
+.moments-arc-page .bubble__day{font-size:8.5px;letter-spacing:.08em;color:rgba(226,236,248,.26)}
+.moments-arc-page .bubble__body{margin-top:10px;font-size:12.5px;line-height:1.8;letter-spacing:.012em;color:rgba(233,241,251,.90)}
 .moments-arc-page .bubble__body p{margin:0 0 .6em}
 .moments-arc-page .bubble__body p:last-child{margin:0}
 .moments-arc-page .bubble__media{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .moments-arc-page .bubble__media .f-media{width:104px;height:104px;margin:0;border-radius:9px}
 .moments-arc-page .bubble__media .f-media img{height:100%;max-height:none}
-.moments-arc-page .bubble__foot{margin-top:11px;font-size:10px;letter-spacing:.14em;color:rgba(226,236,248,.28);font-variant-numeric:tabular-nums}
+.moments-arc-page .bubble__foot{margin-top:11px;font-size:8.5px;letter-spacing:.08em;color:rgba(226,236,248,.28);font-variant-numeric:tabular-nums}
 .moments-arc-page .list__title{
-  text-align:center;font-size:10px;letter-spacing:.34em;color:rgba(228,242,255,.38);
+  text-align:center;font-size:8.5px;letter-spacing:.22em;color:rgba(228,242,255,.38);
   margin:0 0 26px;text-transform:uppercase;
 }
 
@@ -952,18 +951,17 @@
     transition:border-color .3s, box-shadow .35s;
   }
   .moments-arc-page .deck .slice .slice__brief{position:static;padding:24px 22px 22px}
-  .moments-arc-page .deck .slice .b-text{max-width:none;-webkit-line-clamp:4;font-size:14px}
+  .moments-arc-page .deck .slice .b-text{max-width:none;-webkit-line-clamp:4;font-size:12px}
   .moments-arc-page .deck .slice .slice__full{position:static;padding:24px 22px 20px;display:none;opacity:1;pointer-events:auto}
   .moments-arc-page .deck .slice{scale:1 !important;cursor:pointer}
   .moments-arc-page .deck .slice__tilt{transform:none !important}
-  .moments-arc-page .deck .slice.is-focus .slice__zoom{scale:1}
   .moments-arc-page .deck .slice.is-focus{width:86vw;max-width:420px;height:auto;min-height:0}
   .moments-arc-page .deck .slice.is-focus .slice__brief{display:none}
   .moments-arc-page .deck .slice.is-focus .slice__full{display:flex}
   .moments-arc-page .deck .slice .slice__scroll{overflow:visible;max-height:none;padding-right:0}
   .moments-arc-page .deck .slice .slice__glass{display:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .moments-arc-page .slice__full{padding:22px 20px 18px}
-  .moments-arc-page .f-body{font-size:14.5px;line-height:1.8}
+  .moments-arc-page .f-body{font-size:13px;line-height:1.8}
   .moments-arc-page .brand__en, .moments-arc-page .readout__rule{display:none}
   .moments-arc-page .timeline{padding-bottom:16px}
   .moments-arc-page .ruler{height:56px}
@@ -973,7 +971,7 @@
   /* 移动端：液态玻璃保留半透明与高光，但关掉实时模糊，优先滚动流畅度 */
   .moments-arc-page .masthead{padding-top:20px;padding-left:16px;padding-right:16px;gap:14px}
   .moments-arc-page .readout{padding:4px 9px 3px;gap:6px}
-  .moments-arc-page .readout__index{font-size:9.5px;letter-spacing:.14em}
+  .moments-arc-page .readout__index{font-size:8.5px;letter-spacing:.10em}
   .moments-arc-page .viewswitch,
   .moments-arc-page .readout,
   .moments-arc-page .backlink,
@@ -1033,18 +1031,18 @@
   -webkit-backdrop-filter:blur(14px) saturate(160%);
   backdrop-filter:blur(14px) saturate(160%);
   color:rgba(240,247,255,.94);
-  font-size:14px;line-height:1.7;letter-spacing:.08em;text-align:center;
+  font-size:12.5px;line-height:1.7;letter-spacing:.04em;text-align:center;
 }
 .moments-arc-page .stage-error__hint{
   display:block;margin-top:6px;
-  font-size:11px;letter-spacing:.12em;color:rgba(226,236,248,.42);
+  font-size:9.5px;letter-spacing:.08em;color:rgba(226,236,248,.42);
 }
 
 
 /* ---------- 返回首页入口（弧面页是全屏体验，需要一个出口） ---------- */
 .moments-arc-page .backlink{
   position: fixed; left: 28px; bottom: 140px; z-index: 40;
-  font-size: 12px; letter-spacing: .08em; text-decoration: none;
+  font-size: 10.5px; letter-spacing: .05em; text-decoration: none;
   color: rgba(230,242,255,.66);
   padding:7px 14px; border-radius: 999px;
   border: 1px solid rgba(214,240,255,.16);
@@ -1070,7 +1068,7 @@
     0 10px 22px -14px rgba(0,0,0,.7);
 }
 @media (max-width: 768px){
-  .moments-arc-page .backlink{ left: 14px; bottom: 124px; font-size: 11px; padding: 5px 10px; }
+  .moments-arc-page .backlink{ left: 14px; bottom: 124px; font-size: 10px; padding: 5px 10px; }
 }
 /* 不支持 mask 描边的浏览器：隐藏渐变环，避免整面彩光盖住正文 */
 @supports not ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
