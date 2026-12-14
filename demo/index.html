@@ -1654,11 +1654,11 @@
   function boot(DATA) {
     var N = DATA.length;
 
-  /* 卡片样式 A/B 预览：默认 A（缩略图玻璃卡）；?card=b 切到图片全幅海报卡。
+  /* 卡片样式：默认 B（图片全幅海报卡）；?card=a 切回 A（缩略图玻璃卡）。
      只在有 PHOTO 的条目上生效，无图条目两种模式一致。 */
   var POSTER = (function () {
-    try { return /(?:^|[?&])card=b(?:&|$)/.test(String(location.search || '').toLowerCase()); }
-    catch (e) { return false; }
+    try { return !/(?:^|[?&])card=a(?:&|$)/.test(String(location.search || '').toLowerCase()); }
+    catch (e) { return true; }
   })();
   if (POSTER) document.body.classList.add('is-poster');
 
