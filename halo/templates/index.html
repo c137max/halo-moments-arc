@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${site.title}">瞬间弧光</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    font-family:"LXGW WenKai","Kaiti SC",system-ui,sans-serif;
+    color:#e9f4f0;
+    background:
+      radial-gradient(120% 90% at 20% 0%,rgba(64,190,170,.20),rgba(3,12,11,0) 60%),
+      radial-gradient(100% 80% at 90% 100%,rgba(120,120,230,.16),rgba(3,12,11,0) 62%),
+      #04100f;
+  }
+  main{width:min(560px,calc(100% - 48px));padding:44px 36px;border-radius:22px;
+    border:1px solid rgba(200,240,232,.20);
+    background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(4,20,18,.36));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 30px 60px -30px rgba(0,0,0,.7);
+    text-align:center}
+  .brand{font-size:12px;letter-spacing:.34em;color:rgba(200,232,224,.55)}
+  h1{margin:14px 0 8px;font-size:34px;font-weight:400;letter-spacing:.08em}
+  p{margin:0;color:rgba(220,238,232,.62);font-size:13px;line-height:1.9}
+  a{display:inline-block;margin-top:26px;padding:11px 26px;border-radius:999px;
+    color:#f2fffb;text-decoration:none;font-size:13px;letter-spacing:.08em;
+    border:1px solid rgba(200,244,232,.34);
+    background:linear-gradient(160deg,rgba(120,240,214,.18),rgba(10,40,36,.40));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 24px -16px rgba(0,0,0,.8)}
+  a:hover{border-color:rgba(210,250,240,.6)}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">MOMENTS · 玻璃切片</div>
+  <h1 th:text="${site.title}">瞬间弧光</h1>
+  <p>这里是 Halo 主题的入口页。<br>弧面玻璃切片「瞬间」页由 moment 插件在 <code>/moments</code> 渲染。</p>
+  <a th:href="@{/moments}">进入「瞬间」→</a>
+</main>
+</body>
+</html>

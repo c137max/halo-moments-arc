@@ -1,0 +1,13 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: Theme
+metadata:
+  name: halo-moments-arc
+spec:
+  displayName: 瞬间弧光
+  author:
+    name: halo-moments-arc
+  description: 横向弧形堆叠的玻璃切片「瞬间」页，含手写字体与极光背景。
+  homepage: https://github.com/c137max/halo-moments-arc
+  repo: https://github.com/c137max/halo-moments-arc
+  version: 1.0.0
+  requires: ">=2.26.0"

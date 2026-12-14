@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${post.title} + ' · ' + ${site.title}">文章</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;min-height:100vh;color:#e9f4f0;background:#04100f;
+    font-family:"LXGW WenKai","Kaiti SC",system-ui,sans-serif}
+  main{width:min(720px,calc(100% - 48px));margin:0 auto;padding:72px 0}
+  .back{font-size:12px;color:rgba(200,232,224,.6);text-decoration:none}
+  h1{margin:20px 0 24px;font-size:30px;font-weight:400;line-height:1.5}
+  .body{font-size:15px;line-height:1.95;color:rgba(232,244,240,.86)}
+  .body img{max-width:100%;height:auto;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" th:href="@{/}">← 返回首页</a>
+  <h1 th:text="${post.title}">文章标题</h1>
+  <div class="body" th:utext="${post.content.content}"></div>
+</main>
+</body>
+</html>

@@ -43,23 +43,29 @@ curl "https://你的域名/apis/api.moment.halo.run/v1alpha1/moments?page=0&size
 
 ⚠️ 是 `api.moment`，不是 `moment`。`/apis/moment.halo.run/...` 是 console 接口，匿名访问会 302 跳登录。
 
-### 2. 放文件
+### 2. 安装主题
 
-把 `halo/` 下的内容按这个结构放进你的主题：
+`halo/` 已经是一个可直接安装的完整主题（Halo 2.26+）：
 
 ```
-你的主题/
+halo/
+├── theme.yaml
 └── templates/
-    ├── moments.html                     ← 用 halo/moments.html 覆盖
+    ├── moments.html
+    ├── index.html / post.html / page.html
     └── assets/
-        ├── css/moments-arc.css          ← 从 halo/assets/css/ 复制
-        ├── js/moments-arc.js            ← 从 halo/assets/js/ 复制
-        └── fonts/LXGWWenKai-subset.woff2 ← 从 halo/assets/fonts/ 复制
+        ├── css/moments-arc.css
+        ├── js/moments-arc.js
+        └── fonts/LXGWWenKai-subset.woff2
 ```
+
+把 `halo/` 压成 zip，在后台「外观 → 主题 → 安装」上传，或直接放进站点的 `themes/` 目录后重新加载。启用主题并启用 moment 插件后，`/moments` 就会用 `templates/moments.html` 渲染。
+
+> Halo 2.27 的主题静态资源从 `templates/assets/` 提供，URL 仍是 `/themes/<name>/assets/...`；不要把 `assets/` 放在主题根目录。
 
 ### 3. 改接口地址
 
-`halo/moments.html` 里有一行指定接口地址。**同域部署时保持相对路径即可**，站点 origin 会自动跟随当前域名（图片补全和原文链接都靠它）：
+`halo/templates/moments.html` 里有一行指定接口地址。**同域部署时保持相对路径即可**，站点 origin 会自动跟随当前域名（图片补全和原文链接都靠它）：
 
 ```html
 <script>window.__ARC_LIST_API='/apis/api.moment.halo.run/v1alpha1/moments';</script>
@@ -106,7 +112,7 @@ cp index.html ../demo/        # 想更新 demo 就拷过去
 
 `build.py` 做四件事：UTC → Asia/Shanghai 时区换算、正文 HTML 清洗（去 `script/style/on*` 内联样式）、把 `/upload/...` 相对图片补全为绝对地址、把本地字体以 data URI 内嵌进单文件。
 
-字体使用 **LXGW WenKai v1.530**（OFL-1.1）子集：GB2312 常用字 + 页面字符 + 拉丁/标点，文件在 `src/fonts/` 与 `halo/assets/fonts/`，许可证随附 `OFL.txt`。Halo 主题通过 `@font-face` 加载 `../fonts/LXGWWenKai-subset.woff2`；demo 单文件则内嵌 base64，不依赖外部字体服务。
+字体使用 **LXGW WenKai v1.530**（OFL-1.1）子集：GB2312 常用字 + 页面字符 + 拉丁/标点，文件在 `src/fonts/` 与 `halo/templates/assets/fonts/`，许可证随附 `OFL.txt`。Halo 主题通过 `@font-face` 加载 `../fonts/LXGWWenKai-subset.woff2`；demo 单文件则内嵌 base64，不依赖外部字体服务。
 
 想用真实数据调试：把接口返回的 JSON 原样存成 `src/moments.json`，再跑一次 `build.py`，格式不用改。
 
@@ -190,16 +196,18 @@ src/            原型源文件（本地开发）
   moments.json    3 条示例数据（Halo 公开接口的返回格式）
   fonts/          LXGW 文楷子集 + OFL 许可证
   NOTES.md        设计笔记与技术决策
-halo/           上线版本（直接放进主题）
-  moments.html    Thymeleaf 模板（含 SEO 块与字体 preload）
-  assets/css/moments-arc.css
-  assets/js/moments-arc.js
-  assets/fonts/LXGWWenKai-subset.woff2
-  assets/fonts/OFL.txt
+halo/           可直接安装的完整主题（theme.yaml + templates）
+  theme.yaml
+  templates/moments.html
+  templates/index.html / post.html / page.html
+  templates/assets/css/moments-arc.css
+  templates/assets/js/moments-arc.js
+  templates/assets/fonts/LXGWWenKai-subset.woff2
+  templates/assets/fonts/OFL.txt
 demo/index.html 构建产物，双击可看
 screenshots/    截图
 ```
 
 ## License
 
-代码 MIT。内置字体 LXGW WenKai 采用 SIL Open Font License 1.1，许可证见 `halo/assets/fonts/OFL.txt`（`src/fonts/OFL.txt` 同）。
+代码 MIT。内置字体 LXGW WenKai 采用 SIL Open Font License 1.1，许可证见 `halo/templates/assets/fonts/OFL.txt`（`src/fonts/OFL.txt` 同）。
