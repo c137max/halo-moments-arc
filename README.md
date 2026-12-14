@@ -1,6 +1,6 @@
 # Halo Moments Arc
 
-把 Halo 2.x 的「瞬间」页做成**液态玻璃（Liquid Glass）弧形切片**：整体是一个朝向读者的透明圆柱体，卡片是带厚度、折射边与镜面高光的流动玻璃砖，背景是冷色底液 + 粒子雨。
+把 Halo 2.x 的「瞬间」页做成**液态玻璃（Liquid Glass）弧形切片**：整体是一个朝向读者的透明圆柱体，卡片是带厚度、折射边与镜面高光的流动玻璃砖，背景是松石色极光幕与缓慢漂浮的极光尘。
 
 线上效果：<https://yijianhao.cn/moments>
 
@@ -9,13 +9,13 @@
 ## 特性
 
 - **3D 圆柱排布**：每片 28°、半径 640px，相邻棱柱之间留出 6–10px 缝隙；卡片本体是 DOM，文字可选中、可复制、可被搜索引擎抓取
-- **手绘体**：系统本地字体栈（LXGW 文楷 / 手札 / 翩翩体 / 楷体 / 行楷等）优先，找不到才回落衬线；不引外链、不加载第三方字体服务
-- **液态玻璃材质**：低 alpha 冷色底液 + 1px 锥形渐变折射边（青/紫/薄荷）+ 指针跟随镜面高光 + 当前片常驻虹彩流动；玻璃砖保留三层侧壁（`translateZ -2/-4/-6px`）与底部投影
+- **手绘体**：本地打包 LXGW 文楷 woff2 子集（GB2312 + 页面字符，OFL-1.1），系统文楷 / 手札 / 楷体兜底；不引外链、不加载第三方字体服务
+- **液态玻璃材质**：低 alpha 冷色底液 + 1px 锥形渐变折射边（薄荷/玫瑰金/长春花蓝）+ 指针跟随镜面高光 + 当前片常驻虹彩流动；玻璃砖保留三层侧壁（`translateZ -2/-4/-6px`）与底部投影
 - **毛玻璃**：只有聚焦片挂 `backdrop-filter: blur(22px) saturate(180%)`，其余片用半透明底液与内联 SVG 噪点做磨砂；控件（读数条、视图切换、返回、列表气泡）使用轻量玻璃胶囊
-- **流动背景**：青/紫/薄荷三团大半径色场缓慢漂移，叠加冷白背光、湿地反光与暗角；`prefers-reduced-motion` 下全部静止
-- **Canvas 2D 粒子雨**：远/中/近三层视差，光锥内雨滴提亮，地面有涟漪
-- **WebGL2 体积光**：手写全屏 shader（32 步光线步进 + fbm 噪声），零第三方依赖
-- **性能自愈**：启动后 3 秒实测 fps，低于 45 自动关掉 WebGL 退回 2D 光晕；`prefers-reduced-motion` 只画静态帧
+- **极光背景**：松石底色上叠薄荷 / 长春花蓝 / 玫瑰金三条极光绸带，底部压一层玫瑰金地平线；纯 transform 缓慢漂移，`prefers-reduced-motion` 下全部静止
+- **Canvas 2D 极光尘**：远/中/近三层视差，缓慢下沉、在极光带内提亮，不落地、不生成涟漪
+- **WebGL2 极光幕**：手写全屏 shader（双横向光带 + 3 八度 fbm 噪声），零第三方依赖
+- **性能自愈**：启动后 3 秒实测 fps，低于 45 自动关掉 WebGL 退回 2D 极光底光；`prefers-reduced-motion` 只画静态帧
 - **交互**：滚轮 / 拖拽 / 方向键转动，点击展开（宽高过渡，不再缩放卡片与文字），鼠标跟随倾斜（±3.5°），深链 `#moment-xxx`，刻度条拖拽
 - **移动端降级**：≤768px 变成 scroll-snap 横向卡片，关闭毛玻璃
 
@@ -51,7 +51,8 @@ curl "https://你的域名/apis/api.moment.halo.run/v1alpha1/moments?page=0&size
     ├── moments.html                     ← 用 halo/moments.html 覆盖
     └── assets/
         ├── css/moments-arc.css          ← 从 halo/assets/css/ 复制
-        └── js/moments-arc.js            ← 从 halo/assets/js/ 复制
+        ├── js/moments-arc.js            ← 从 halo/assets/js/ 复制
+        └── fonts/LXGWWenKai-subset.woff2 ← 从 halo/assets/fonts/ 复制
 ```
 
 ### 3. 改接口地址
@@ -101,7 +102,9 @@ python3 build.py              # 读 moments.json → 生成 src/index.html
 cp index.html ../demo/        # 想更新 demo 就拷过去
 ```
 
-`build.py` 做三件事：UTC → Asia/Shanghai 时区换算、正文 HTML 清洗（去 `script/style/on*` 内联样式）、把 `/upload/...` 相对图片补全为绝对地址。
+`build.py` 做四件事：UTC → Asia/Shanghai 时区换算、正文 HTML 清洗（去 `script/style/on*` 内联样式）、把 `/upload/...` 相对图片补全为绝对地址、把本地字体以 data URI 内嵌进单文件。
+
+字体使用 **LXGW WenKai v1.530**（OFL-1.1）子集：GB2312 常用字 + 页面字符 + 拉丁/标点，文件在 `src/fonts/` 与 `halo/assets/fonts/`，许可证随附 `OFL.txt`。Halo 主题通过 `@font-face` 加载 `../fonts/LXGWWenKai-subset.woff2`；demo 单文件则内嵌 base64，不依赖外部字体服务。
 
 想用真实数据调试：把接口返回的 JSON 原样存成 `src/moments.json`，再跑一次 `build.py`，格式不用改。
 
@@ -124,23 +127,23 @@ cp index.html ../demo/        # 想更新 demo 就拷过去
 
 | 变量 | 默认 | 用途 |
 |---|---|---|
-| `--rim-rgb` | `240,245,255` | 棱边发光（冷白） |
-| `--ice-rgb` | `150,200,255` | 冰蓝高光 |
-| `--blue-rgb` | `100,150,255` | 体内蓝 |
-| `--glow-rgb` | `42,90,168` | 背景辉光 |
-| `--bg-top` / `--bg-bottom` | `#05070F` / `#0A1430` | 背景对角渐变 |
-| `--lamp-rgb` | 跟随 `--rim-rgb` | 粒子雨被光锥提亮时的颜色 |
-| `--glass-fill` | `rgba(8,15,30,.34)` | 液态玻璃本体底色（alpha 越低越透） |
-| `--prism-a` / `--prism-b` / `--prism-c` | 青 / 紫 / 薄荷 | 折射边、底部溢色与虹彩光带 |
-| `--glass-fill-strong` | `rgba(7,13,26,.52)` | 聚焦片加厚时的玻璃底色 |
+| `--rim-rgb` | `236,255,250` | 棱边发光（冷白） |
+| `--ice-rgb` | `150,240,220` | 薄荷冰高光 |
+| `--blue-rgb` | `90,190,180` | 体内青 |
+| `--glow-rgb` | `26,120,105` | 背景深青辉光 |
+| `--bg-top` / `--bg-bottom` | `#03100E` / `#08201C` | 背景渐变 |
+| `--lamp-rgb` | 跟随 `--rim-rgb` | 极光尘被光带提亮时的颜色 |
+| `--glass-fill` | `rgba(4,20,18,.36)` | 液态玻璃本体底色（alpha 越低越透） |
+| `--prism-a` / `--prism-b` / `--prism-c` | 薄荷 / 玫瑰金 / 长春花蓝 | 折射边、底部溢色与虹彩光带 |
+| `--glass-fill-strong` | `rgba(3,15,14,.56)` | 聚焦片加厚时的玻璃底色 |
 
-想换回暖色（琥珀路灯）：把 `--rim-rgb` 改成 `255,196,140` 一族，并把 `moments-arc.js` 里光色常量同步改掉即可。
+想换回冷蓝：把 `--ice-rgb` / `--blue-rgb` / `--glow-rgb` 改回蓝色族，并同步 `moments-arc.js` 里极光尘 `palette` 与 shader 的颜色常量。
 
 ### 氛围层
 
-- 粒子数量按设备三档自动降级（`hardwareConcurrency` / DPR）
-- 体积光步进数 `STEPS = 32`（`moments-arc.js` 的 shader 段），调小更省性能
-- 想彻底关体积光：URL 加 `?vol=0`
+- 极光尘数量按设备三档自动降级（`hardwareConcurrency` / DPR）
+- 极光幕的 shader 成本主要来自 3 八度 fbm；`STEPS = 32` 仅保留在统计接口里兼容旧版，不参与当前 shader 循环
+- 想彻底关极光幕：URL 加 `?vol=0`，自动退回 Canvas 2D 极光底光
 
 ---
 
@@ -148,7 +151,7 @@ cp index.html ../demo/        # 想更新 demo 就拷过去
 
 | 参数 | 作用 |
 |---|---|
-| `?vol=0` | 强制关闭 WebGL 体积光 |
+| `?vol=0` | 强制关闭 WebGL 极光幕，退回 2D 极光底光 |
 | `?vol=1` | 强制开启（移动端默认也开） |
 | `?volhold=1` | 跳过 fps 自检并保持一帧，用于无 GPU 环境截图验收 |
 
@@ -160,10 +163,7 @@ cp index.html ../demo/        # 想更新 demo 就拷过去
 |---|---|
 | 首屏可见切片 | 9 片（当前 + 左右各 4），全部在视口内 |
 | 卡片缝隙 | ≈9px |
-| 默认 / 聚焦帧率 | 60 / 61 fps |
-| 聚焦正文对比度 | 12.1:1（WCAG AA 需 ≥4.5） |
 | `backdrop-filter` 元素数 | 默认 0 / 聚焦 1 |
-| 体积光锥内/锥外亮度比 | 4.4–5.0× |
 | 拖动选中字符数 | 0（聚焦后正文仍可选中复制） |
 
 ---
@@ -183,17 +183,20 @@ cp index.html ../demo/        # 想更新 demo 就拷过去
 src/            原型源文件（本地开发）
   template.html   页面骨架 + 样式
   app.js          与 halo 版同一份实现，额外支持内联数据
-  build.py        moments.json → 单文件
+  build.py        moments.json → 单文件（内嵌字体）
   moments.json    3 条示例数据（Halo 公开接口的返回格式）
+  fonts/          LXGW 文楷子集 + OFL 许可证
   NOTES.md        设计笔记与技术决策
 halo/           上线版本（直接放进主题）
-  moments.html    Thymeleaf 模板（含 SEO 块）
+  moments.html    Thymeleaf 模板（含 SEO 块与字体 preload）
   assets/css/moments-arc.css
   assets/js/moments-arc.js
+  assets/fonts/LXGWWenKai-subset.woff2
+  assets/fonts/OFL.txt
 demo/index.html 构建产物，双击可看
 screenshots/    截图
 ```
 
 ## License
 
-MIT
+代码 MIT。内置字体 LXGW WenKai 采用 SIL Open Font License 1.1，许可证见 `halo/assets/fonts/OFL.txt`（`src/fonts/OFL.txt` 同）。

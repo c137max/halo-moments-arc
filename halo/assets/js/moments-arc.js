@@ -1089,7 +1089,7 @@
     observeDeferredImages(list);
   })();
 
-  /* ---------- 氛围层：Canvas 2D 冷雨 / 背光 / 镜面湿地 ----------
+  /* ---------- 氛围层：Canvas 2D 极光尘 / 暖光 / 镜面湿地 ----------
      与卡片弹簧完全解耦：本层有自己的 rAF（可常驻），卡片静止后
      window.__moments.isRunning() 仍是 false。 */
   var atm = (function () {
@@ -1114,7 +1114,6 @@
     var DPR_CAP_MOBILE = 1.5;
     var DPR_CAP_DESKTOP = 2;
     var MAX_PARTICLES = 450;
-    var MAX_RIPPLES = 220;
 
     var W = 0, H = 0, DPR = 1;
     var groundTop = 0, groundBottom = 0;
@@ -1125,67 +1124,69 @@
     var runRng = mulberry32(0x9E3779B9);
     var layers = [];
     var counts = { far: 0, mid: 0, near: 0, total: 0 };
-    var ripples = new Array(MAX_RIPPLES);
-    var rippleHead = 0;
     var lamp = { x: 0, y: 0, axis: 0, half: 0, ax: 0, ay: 1, cosHalf: 0 };
     var palette = [];
     var lampSprite = null, shadowSprite = null, reflectSprite = null;
-    var volActive = false;          // WebGL 背光接管时，关掉 2D 背光避免双份光
+    var volActive = false;          // WebGL 极光幕接管时，关掉 2D 底光避免双份光
     var rafId = 0, lastDrawTs = 0, draws = 0, litNow = 0;
     var fpsAcc = 0, fpsFrames = 0, measuredFps = 0;
     var lastDrawnAt = 0, lastDrawMs = 0, drawMsAcc = 0;
 
-    for (var ri = 0; ri < MAX_RIPPLES; ri++) {
-      ripples[ri] = { x: 0, y: 0, age: 0, life: 0, active: false, warm: 0 };
-    }
-
     var LAYER_CFG = [
-      { key: 'far', base: 300, lenMin: 6, lenMax: 14, wMin: 1, wMax: 1, aMin: .06, aMax: .14, sMin: 420, sMax: 620, segs: 1 },
-      { key: 'mid', base: 110, lenMin: 16, lenMax: 34, wMin: 1.2, wMax: 1.2, aMin: .10, aMax: .22, sMin: 700, sMax: 1000, segs: 1 },
-      { key: 'near', base: 16, lenMin: 40, lenMax: 90, wMin: 1.8, wMax: 2.4, aMin: .18, aMax: .30, sMin: 1200, sMax: 1600, segs: 4 }
+      { key: 'far', base: 220, lenMin: 1.2, lenMax: 2.2, wMin: .8, wMax: 1.3, aMin: .10, aMax: .22, sMin: 8, sMax: 18, segs: 1 },
+      { key: 'mid', base: 64, lenMin: 1.6, lenMax: 2.8, wMin: 1.2, wMax: 1.8, aMin: .16, aMax: .30, sMin: 14, sMax: 30, segs: 1 },
+      { key: 'near', base: 10, lenMin: 2.2, lenMax: 3.6, wMin: 1.8, wMax: 2.6, aMin: .22, aMax: .38, sMin: 22, sMax: 42, segs: 1 }
     ];
 
     function buildPalette() {
       palette.length = 0;
+      /* 极光尘：薄荷 → 浅青 → 玫瑰金 → 长春花蓝，和背景绸带同色系。 */
+      var stops = [
+        [126, 255, 214],
+        [208, 255, 240],
+        [255, 164, 182],
+        [150, 170, 255]
+      ];
       for (var i = 0; i < 32; i++) {
-        var t = i / 31;
-        /* 冷白细雨：背光内逐渐由冰蓝 #BED2F4 提亮到 #F8F4FF。 */
-        var r = Math.round(190 + 58 * t);
-        var g = Math.round(206 + 42 * t);
-        var b = Math.round(234 + 21 * t);
-        palette.push('rgb(' + r + ',' + g + ',' + b + ')');
+        var t = i / 31 * (stops.length - 1);
+        var j = Math.min(stops.length - 2, Math.floor(t));
+        var f = t - j;
+        var a = stops[j], b = stops[j + 1];
+        var r = Math.round(a[0] + (b[0] - a[0]) * f);
+        var g = Math.round(a[1] + (b[1] - a[1]) * f);
+        var bl = Math.round(a[2] + (b[2] - a[2]) * f);
+        palette.push('rgb(' + r + ',' + g + ',' + bl + ')');
       }
     }
 
-    /* 冷白背光：圆柱中心为圆心、半径约 0.55W 的柔和冷光晕。 */
+    /* 极光带亮度：以舞台中心为心的宽椭圆，dust 在带内更亮。 */
     function updateLamp() {
       lamp.x = W * 0.5;
-      lamp.y = H * 0.45;
-      lamp.r = Math.max(1, W * 0.55);
+      lamp.y = H * 0.38;
+      lamp.r = Math.max(1, W * 0.62);
     }
 
-    /* 背光场：中心 1，半径外 0；smoothstep 平滑衰减（正圆，半径 0.55W）。 */
     function lampFactor(x, y) {
-      var dx = x - lamp.x;
-      var dy = y - lamp.y;
-      var d = Math.sqrt(dx * dx + dy * dy) / lamp.r;
+      var dx = (x - lamp.x) / (W * 0.62);
+      var dy = (y - lamp.y) / (H * 0.42);
+      var d = Math.sqrt(dx * dx + dy * dy);
       if (d >= 1) return 0;
       var t = 1 - d;
       return t * t * (3 - 2 * t);
     }
 
     function makeParticle(cfg, rng) {
-      var p = { x: 0, y: 0, len: 0, w: 0, alpha: 0, speed: 0, wind: 0, phase: 0, gust: 0, landY: 0, dx: 0, dy: 1 };
+      var p = { x: 0, y: 0, len: 0, w: 0, alpha: 0, speed: 0, wind: 0, phase: 0, gust: 0, tone: 0, dx: 0, dy: 1 };
       p.len = cfg.lenMin + rng() * (cfg.lenMax - cfg.lenMin);
       p.w = cfg.wMin + rng() * (cfg.wMax - cfg.wMin);
       p.alpha = cfg.aMin + rng() * (cfg.aMax - cfg.aMin);
       p.speed = cfg.sMin + rng() * (cfg.sMax - cfg.sMin);
-      p.wind = (8 + rng() * 4) * Math.PI / 180;
-      p.gust = (0.25 + rng() * 0.5) * Math.PI / 180;
+      p.wind = (14 + rng() * 18) * Math.PI / 180;
+      p.gust = (0.8 + rng() * 2.0) * Math.PI / 180;
       p.phase = rng() * Math.PI * 2;
-      p.landY = groundTop + 6 + rng() * Math.max(1, groundBottom - groundTop - 12);
+      p.tone = rng();
       p.x = rng() * W;
-      p.y = rng() * p.landY;
+      p.y = rng() * H;
       return p;
     }
 
@@ -1226,25 +1227,6 @@
       }
     }
 
-    function spawnRipple(x, y) {
-      if (y < groundTop || y > groundBottom) return;   // 只在湿地面反光带
-      var r = ripples[rippleHead];
-      rippleHead = (rippleHead + 1) % MAX_RIPPLES;
-      r.x = x; r.y = y; r.age = 0;
-      r.life = 0.25 + runRng() * 0.15;
-      r.warm = lampFactor(x, y);
-      r.active = true;
-    }
-
-    function updateRipples(dt) {
-      for (var i = 0; i < MAX_RIPPLES; i++) {
-        var r = ripples[i];
-        if (!r.active) continue;
-        r.age += dt;
-        if (r.age >= r.life) r.active = false;
-      }
-    }
-
     function update(dt) {
       timeMs += dt * 1000;
       var t = timeMs;
@@ -1257,80 +1239,48 @@
           p.dy = Math.cos(ang);
           p.x += p.dx * p.speed * dt;
           p.y += p.dy * p.speed * dt;
-          if (p.x > W + 64) p.x -= W + 128;
-          else if (p.x < -64) p.x += W + 128;
-          if (p.y >= p.landY) {
-            spawnRipple(p.x, p.landY);
-            p.landY = groundTop + 6 + runRng() * Math.max(1, groundBottom - groundTop - 12);
+          if (p.x > W + 48) p.x -= W + 96;
+          else if (p.x < -48) p.x += W + 96;
+          /* 极光尘缓慢下沉，出底边后从顶部重新进入；不落地、不生成涟漪。 */
+          if (p.y > H + 24) {
+            p.y = -24;
             p.x = runRng() * W;
-            p.y = -runRng() * H * 0.22 - 8;
+            p.phase = runRng() * Math.PI * 2;
           }
         }
       }
-      updateRipples(dt);
     }
 
-    function drawRipples() {
-      ctx.lineWidth = 0.9;
-      for (var i = 0; i < MAX_RIPPLES; i++) {
-        var r = ripples[i];
-        if (!r.active) continue;
-        var t = r.age / r.life;
-        var radius = 3 + 11 * t;
-        var a = 0.35 * (1 - t);
-        var ci = (r.warm * 31 + 0.5) | 0;
-        if (ci > 31) ci = 31;
-        ctx.strokeStyle = palette[ci];
-        ctx.globalAlpha = a;
-        ctx.beginPath();
-        ctx.ellipse(r.x, r.y, radius * 1.25, radius * 0.45, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-
-    function drawRain() {
-      ctx.lineCap = 'round';
+    function drawDust() {
       litNow = 0;
       for (var li = 0; li < layers.length; li++) {
         var layer = layers[li];
-        var cfg = layer.cfg;
+        var near = layer.cfg.key === 'near';
         var parts = layer.parts;
-        var near = cfg.key === 'near';
         for (var j = 0; j < parts.length; j++) {
           var p = parts[j];
-          var midX = p.x - p.dx * p.len * 0.5;
-          var midY = p.y - p.dy * p.len * 0.5;
-          var f = lampFactor(midX, midY);
+          var f = lampFactor(p.x, p.y);
           if (f > 0.15) litNow++;
-          var ci = (f * 31 + 0.5) | 0;
+          var ci = (p.tone * 0.55 + f * 0.45) * 31;
+          ci = (ci + 0.5) | 0;
           if (ci > 31) ci = 31;
-          var a = p.alpha * 0.74 * (1 + 0.40 * f);   // 整体减淡 26%，背光内仍 +40%
+          var a = p.alpha * (0.78 + 0.50 * f);
           if (a > 1) a = 1;
-          ctx.strokeStyle = palette[ci];
-          var tailX = p.x - p.dx * p.len;
-          var tailY = p.y - p.dy * p.len;
-          ctx.lineWidth = p.w;
+          ctx.fillStyle = palette[ci];
+          ctx.globalAlpha = a;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.w, 0, Math.PI * 2);
+          ctx.fill();
           if (near) {
-            for (var s = 0; s < cfg.segs; s++) {
-              var t0 = s / cfg.segs, t1 = (s + 1) / cfg.segs;
-              ctx.globalAlpha = a * (0.18 + 0.82 * t1);   // 尾淡头亮，模拟竖向虚化
-              ctx.beginPath();
-              ctx.moveTo(tailX + (p.x - tailX) * t0, tailY + (p.y - tailY) * t0);
-              ctx.lineTo(tailX + (p.x - tailX) * t1, tailY + (p.y - tailY) * t1);
-              ctx.stroke();
-            }
-            ctx.globalAlpha = a * 0.10;
-            ctx.lineWidth = p.w * 2.6;
-            ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(p.x, p.y); ctx.stroke();
-          } else {
-            ctx.globalAlpha = a;
-            ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(p.x, p.y); ctx.stroke();
+            /* 近景尘埃带一圈极淡的柔光，增加景深，不改变粒子数量。 */
+            ctx.globalAlpha = a * 0.12;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.w * 3.4, 0, Math.PI * 2);
+            ctx.fill();
           }
         }
       }
       ctx.globalAlpha = 1;
-      ctx.lineWidth = 1;
-      ctx.lineCap = 'butt';
     }
 
     function roundRectPath(g, x, y, w, h, r) {
@@ -1369,12 +1319,12 @@
       var g = c.getContext('2d');
       if (!g) { reflectSprite = null; return; }
       var grad = g.createLinearGradient(0, 0, 0, 320);
-      grad.addColorStop(0, 'rgba(232,242,255,0)');
-      grad.addColorStop(0.045, 'rgba(232,242,255,.62)');
-      grad.addColorStop(0.14, 'rgba(208,226,252,.42)');
-      grad.addColorStop(0.34, 'rgba(166,196,236,.16)');
-      grad.addColorStop(0.64, 'rgba(134,168,212,.045)');
-      grad.addColorStop(1, 'rgba(120,152,196,0)');
+      grad.addColorStop(0, 'rgba(220,255,244,0)');
+      grad.addColorStop(0.045, 'rgba(220,255,244,.58)');
+      grad.addColorStop(0.14, 'rgba(170,245,222,.38)');
+      grad.addColorStop(0.34, 'rgba(130,210,200,.15)');
+      grad.addColorStop(0.64, 'rgba(110,180,175,.045)');
+      grad.addColorStop(1, 'rgba(90,150,145,0)');
       g.filter = 'blur(6px)';
       g.fillStyle = grad;
       roundRectPath(g, 16, 0, 208, 310, 24);
@@ -1384,15 +1334,15 @@
       g.globalCompositeOperation = 'lighter';
       var top = g.createLinearGradient(0, 0, 240, 0);
       top.addColorStop(0, 'rgba(255,255,255,0)');
-      top.addColorStop(0.12, 'rgba(214,232,255,.18)');
+      top.addColorStop(0.12, 'rgba(190,255,235,.18)');
       top.addColorStop(0.5, 'rgba(255,255,255,.46)');
-      top.addColorStop(0.88, 'rgba(214,232,255,.18)');
+      top.addColorStop(0.88, 'rgba(190,255,235,.18)');
       top.addColorStop(1, 'rgba(255,255,255,0)');
       g.fillStyle = top;
       g.fillRect(20, 4, 200, 2.4);
       var sideL = g.createLinearGradient(0, 0, 0, 220);
-      sideL.addColorStop(0, 'rgba(190,216,250,.26)');
-      sideL.addColorStop(1, 'rgba(190,216,250,0)');
+      sideL.addColorStop(0, 'rgba(170,240,220,.26)');
+      sideL.addColorStop(1, 'rgba(170,240,220,0)');
       g.fillStyle = sideL;
       g.fillRect(24, 8, 1.8, 212);
       g.fillRect(214, 8, 1.8, 212);
@@ -1406,66 +1356,75 @@
       c.height = Math.max(1, Math.round(H));
       var g = c.getContext('2d');
       if (!g) { lampSprite = null; return; }
-      var R = lamp.r;
 
-      /* 圆柱后方的冷白背光：中心约 100~125/255，向外平滑衰减。
-         用多团柔光叠加少量噪声，避免纯渐变像一块塑料。 */
-      g.globalCompositeOperation = 'source-over';
-      var rg = g.createRadialGradient(lamp.x, lamp.y, 0, lamp.x, lamp.y, R);
-      rg.addColorStop(0, 'rgba(170,200,245,.68)');
-      rg.addColorStop(0.14, 'rgba(150,190,242,.52)');
-      rg.addColorStop(0.32, 'rgba(110,160,230,.30)');
-      rg.addColorStop(0.55, 'rgba(64,112,190,.10)');
-      rg.addColorStop(0.80, 'rgba(42,90,168,.025)');
-      rg.addColorStop(1, 'rgba(42,90,168,0)');
-      g.fillStyle = rg;
-      g.beginPath(); g.arc(lamp.x, lamp.y, R, 0, Math.PI * 2); g.fill();
-
-      /* 雾噪：在光晕内部叠 46 团极淡的冷白/冰蓝，模拟体积雾的不均匀。 */
-      var nrng = mulberry32(0xBAC9F0);
+      g.clearRect(0, 0, W, H);
       g.globalCompositeOperation = 'lighter';
-      for (var k = 0; k < 46; k++) {
+
+      /* 以椭圆柔光拼出极光幕：薄荷主带、长春花蓝副带、玫瑰金地平线。
+         不依赖 WebGL，WebGL 关闭或 fps 降级时由这一层接管。 */
+      function ribbon(cx, cy, rx, ry, stops) {
+        g.save();
+        g.translate(cx, cy);
+        g.scale(1, ry / Math.max(1, rx));
+        var rg = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+        for (var i = 0; i < stops.length; i++) rg.addColorStop(stops[i][0], stops[i][1]);
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+
+      ribbon(W * 0.42, H * 0.25, W * 0.58, H * 0.20, [
+        [0, 'rgba(96,255,212,.19)'],
+        [0.42, 'rgba(72,220,186,.09)'],
+        [1, 'rgba(72,220,186,0)']
+      ]);
+      ribbon(W * 0.70, H * 0.32, W * 0.42, H * 0.16, [
+        [0, 'rgba(150,170,255,.13)'],
+        [0.50, 'rgba(138,160,240,.055)'],
+        [1, 'rgba(138,160,240,0)']
+      ]);
+      ribbon(W * 0.50, H * 0.53, W * 0.34, H * 0.12, [
+        [0, 'rgba(230,255,248,.07)'],
+        [1, 'rgba(230,255,248,0)']
+      ]);
+
+      /* 极光边缘的细碎雾团：低 alpha 随机分布，避免大片渐变显得塑料。 */
+      var nrng = mulberry32(0xBAC9F0);
+      for (var k = 0; k < 42; k++) {
         var a = nrng() * Math.PI * 2;
-        var d = R * (0.12 + 0.68 * nrng());
-        var bx = lamp.x + Math.cos(a) * d;
-        var by = lamp.y + Math.sin(a) * d;
-        var br = R * (0.10 + 0.24 * nrng());
+        var d = 0.25 + 0.75 * nrng();
+        var bx = W * 0.52 + Math.cos(a) * W * 0.44 * d;
+        var by = H * 0.30 + Math.sin(a) * H * 0.20 * d;
+        var br = W * (0.035 + 0.10 * nrng());
+        var tone = nrng();
+        var cr, cg, cb;
+        if (tone < 0.52) { cr = 110; cg = 255; cb = 214; }
+        else if (tone < 0.80) { cr = 150; cg = 170; cb = 255; }
+        else { cr = 255; cg = 170; cb = 185; }
         var ng = g.createRadialGradient(bx, by, 0, bx, by, br);
-        var warmish = nrng();
-        var cr = Math.round(150 + 40 * warmish);
-        var cg = Math.round(185 + 35 * warmish);
-        var cb = 255;
-        ng.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.020 + 0.030 * nrng()).toFixed(3) + ')');
+        ng.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (0.012 + 0.026 * nrng()).toFixed(3) + ')');
         ng.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
         g.fillStyle = ng;
         g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
       }
 
-      /* 冷色地面镜面辉光：铺在圆柱下方的椭圆冷光，不抢正文。 */
-      var poolX = W * 0.5, poolY = H * 0.83;
-      var poolRX = W * 0.40, poolRY = H * 0.17;
-      g.globalCompositeOperation = 'lighter';
-      g.save();
-      g.translate(poolX, poolY);
-      g.scale(1, poolRY / Math.max(1, poolRX));
-      var pg = g.createRadialGradient(0, 0, 0, 0, 0, poolRX);
-      pg.addColorStop(0, 'rgba(170,206,255,.18)');
-      pg.addColorStop(0.32, 'rgba(120,170,245,.095)');
-      pg.addColorStop(0.66, 'rgba(60,112,196,.03)');
-      pg.addColorStop(1, 'rgba(42,90,168,0)');
-      g.fillStyle = pg;
-      g.beginPath(); g.arc(0, 0, poolRX, 0, Math.PI * 2); g.fill();
-      g.restore();
+      /* 玫瑰金地平线 + 薄荷地面辉光：和 CSS 的 .bg__lamp/.bg__reflect 同位置。 */
+      ribbon(W * 0.50, H * 0.84, W * 0.44, H * 0.10, [
+        [0, 'rgba(255,164,178,.13)'],
+        [0.46, 'rgba(255,150,166,.055)'],
+        [1, 'rgba(255,150,166,0)']
+      ]);
+      ribbon(W * 0.42, H * 0.86, W * 0.30, H * 0.07, [
+        [0, 'rgba(120,255,220,.11)'],
+        [1, 'rgba(120,255,220,0)']
+      ]);
 
-      /* 右下角一点冰蓝辉光，呼应参考图的对角光。 */
-      var cornerX = W * 0.92, cornerY = H * 0.96;
-      var cr2 = W * 0.46;
-      var cg2 = g.createRadialGradient(cornerX, cornerY, 0, cornerX, cornerY, cr2);
-      cg2.addColorStop(0, 'rgba(86,148,230,.12)');
-      cg2.addColorStop(0.45, 'rgba(42,90,168,.045)');
-      cg2.addColorStop(1, 'rgba(42,90,168,0)');
-      g.fillStyle = cg2;
-      g.beginPath(); g.arc(cornerX, cornerY, cr2, 0, Math.PI * 2); g.fill();
+      /* 右下深青余晖 */
+      ribbon(W * 0.92, H * 0.96, W * 0.40, H * 0.22, [
+        [0, 'rgba(26,150,128,.10)'],
+        [0.45, 'rgba(20,110,95,.04)'],
+        [1, 'rgba(20,110,95,0)']
+      ]);
 
       g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
@@ -1552,7 +1511,7 @@
       ctx.globalCompositeOperation = 'source-over';
       drawGround();
 
-      /* 画布本身是透明层，冷白背光用 source-over 叠上来已经是“加光”效果；
+      /* 画布本身是透明层，极光底光用 source-over 叠上来已经是“加光”效果；
          这里不用全屏 addition 合成，省掉一次昂贵的逐像素 add（实测 60fps 的关键）。 */
       ctx.globalCompositeOperation = 'source-over';
       if (lampSprite && !volActive) {
@@ -1560,8 +1519,7 @@
         ctx.drawImage(lampSprite, 0, 0, W, H);
       }
       ctx.globalAlpha = 1;
-      drawRipples();
-      drawRain();
+      drawDust();
       ctx.globalCompositeOperation = 'source-over';
       draws++;
       lastDrawnAt = performance.now();
@@ -1628,8 +1586,6 @@
       buildShadowSprite();
       buildReflectSprite();
       buildLampSprite();
-      rippleHead = 0;
-      for (var i = 0; i < MAX_RIPPLES; i++) ripples[i].active = false;
       timeMs = 0;
       litNow = 0;
 
@@ -1666,14 +1622,8 @@
 
     refresh();
 
-    function countRipples() {
-      var n = 0;
-      for (var i = 0; i < MAX_RIPPLES; i++) if (ripples[i].active) n++;
-      return n;
-    }
-
-    /* WebGL 背光生效/降级时切换 2D 背光。
-       reduce 模式下画布是静态帧，必须立刻重绘一次才能去掉/恢复背光。 */
+    /* WebGL 极光幕生效/降级时切换 2D 底光。
+       reduce 模式下画布是静态帧，必须立刻重绘一次才能去掉/恢复底光。 */
     function setVolActive(on) {
       on = !!on;
       if (volActive === on) return;
@@ -1694,7 +1644,7 @@
           reduced: reduce, lowEnd: lowEnd, running: rafId !== 0,
           dpr: DPR, width: W, height: H,
           groundTop: groundTop, groundBottom: groundBottom,
-          litParticles: litNow, activeRipples: countRipples(),
+          litParticles: litNow,
           lampX: lamp.x, lampY: lamp.y, lampRadius: lamp.r,
           lastDrawnAt: lastDrawnAt, lastDrawMs: +lastDrawMs.toFixed(2),
           avgDrawMs: +drawMsAcc.toFixed(2)
@@ -1705,11 +1655,11 @@
     };
   })();
 
-  /* ---------- WebGL2 冷白背光（原生手写，无第三方库） ----------
-     · 一个全屏 quad + fragment shader：以圆柱中心 (0.5W,0.45H) 为圆心、
-       半径 0.55W 的柔和冷光晕，3 八度 fbm 打碎成体积雾。
-     · 中心亮度约 95~126/255，向外 smoothstep 衰减，与 atm.lampFactor 一致。
-     · 手机（≤768px）默认开启，同样跑前 3 秒 fps 自检，< 45 降级到 2D 光晕；
+  /* ---------- WebGL2 极光幕（原生手写，无第三方库） ----------
+     · 一个全屏 quad + fragment shader：两条横向极光带 + 3 八度 fbm 雾，
+       薄荷 / 长春花蓝 / 玫瑰金三色流动，与 CSS 极光底景同色系。
+     · 亮度压在中低区间，screen 叠加只提亮背景，不压正文。
+     · 手机（≤768px）默认开启，同样跑前 3 秒 fps 自检，< 45 降级到 2D 极光底光；
        ?vol=0 强制关闭，?volhold=1 跳过自检并只画一帧保持住（无 GPU 机器截图用）。
      · WebGL2 / 着色器失败静默回退，不抛未捕获异常。 */
   var vol = (function () {
@@ -1752,7 +1702,7 @@
 
     function note(reason) {
       failReason = reason;
-      try { console.info('[vol] WebGL 体积光关闭：' + reason + '，回退到 2D 光晕'); } catch (e) {}
+      try { console.info('[vol] WebGL 极光幕关闭：' + reason + '，回退到 2D 极光底光'); } catch (e) {}
     }
 
     function deactivate(reason) {
@@ -1810,23 +1760,32 @@
       '  return s;\n' +
       '}\n' +
       'void main(){\n' +
-      '  vec2 p = vec2(v_uv.x, 1.0 - v_uv.y) * u_res;\n' +
-      /* 背光圆心与 2D lampFactor 完全同点：0.5W / 0.45H，半径 0.55W */
-      '  vec2 c = u_res * vec2(0.5, 0.45);\n' +
-      '  float R = u_res.x * 0.55;\n' +
-      '  vec2 q = p - c;\n' +
-      '  float r = length(q) / max(R, 1.0);\n' +
-      '  float core = exp(-r * r * 2.4);\n' +
-      '  float body = smoothstep(1.02, 0.0, r);\n' +
-      /* 体积雾噪声：缓慢漂移，让光晕不是纯渐变 */
-      '  float fog = fbm3(q / u_res.y * 3.4 + vec2(u_time * 0.018, -u_time * 0.011));\n' +
-      '  float dens = 0.72 + 0.56 * fog;\n' +
-      '  float halo = body * (0.42 + 0.58 * core) * dens;\n' +
-      '  vec3 coldWhite = vec3(0.945, 0.972, 1.0);\n' +
-      '  vec3 ice = vec3(0.34, 0.52, 0.82);\n' +
-      '  vec3 col = mix(ice, coldWhite, clamp(core * 0.9 + 0.15, 0.0, 1.0));\n' +
-      /* 中心亮度落在 95~126/255，边缘平滑归零 */
-      '  vec3 rgb = col * halo * 0.52 * u_alpha;\n' +
+      '  vec2 uv = vec2(v_uv.x, 1.0 - v_uv.y);\n' +
+      '  vec2 p = uv * u_res;\n' +
+      '  float x = uv.x;\n' +
+      '  float y = uv.y;\n' +
+      '  float t = u_time;\n' +
+      /* 两条缓慢起伏的横向极光带，代替原来的圆形背光 */
+      '  float c1 = 0.27 + 0.045 * sin(x * 6.2831 + t * 0.10) + 0.018 * sin(x * 13.0 - t * 0.07);\n' +
+      '  float c2 = 0.43 + 0.035 * sin(x * 5.1 - t * 0.08 + 1.7);\n' +
+      '  float d1 = (y - c1) / 0.13;\n' +
+      '  float d2 = (y - c2) / 0.09;\n' +
+      '  float b1 = exp(-d1 * d1);\n' +
+      '  float b2 = exp(-d2 * d2);\n' +
+      /* fbm 打碎成流动雾，极光边缘不会像硬边渐变 */
+      '  vec2 q = vec2(p.x / max(u_res.y, 1.0) * 2.1, p.y / max(u_res.y, 1.0) * 3.2);\n' +
+      '  float fog = fbm3(q + vec2(t * 0.012, -t * 0.008));\n' +
+      '  float dens = 0.52 + 0.72 * fog;\n' +
+      '  float halo = (b1 * 0.85 + b2 * 0.38) * dens;\n' +
+      '  float side = smoothstep(0.02, 0.20, x) * (1.0 - smoothstep(0.78, 0.98, x));\n' +
+      '  halo *= 0.35 + 0.65 * side;\n' +
+      '  vec3 mint = vec3(0.36, 0.96, 0.78);\n' +
+      '  vec3 peri = vec3(0.56, 0.64, 1.0);\n' +
+      '  vec3 rose = vec3(1.0, 0.64, 0.72);\n' +
+      '  vec3 col = mix(mint, peri, smoothstep(0.35, 0.95, fog));\n' +
+      '  col = mix(col, rose, smoothstep(0.62, 1.0, b2 + 0.18 * fog));\n' +
+      /* 总亮度压在中低区间，screen 叠加只提亮背景，不压正文 */
+      '  vec3 rgb = col * halo * 0.40 * u_alpha;\n' +
       '  rgb = min(rgb, vec3(1.0));\n' +
       '  outColor = vec4(rgb, 1.0);\n' +
       '}\n';
@@ -1936,7 +1895,7 @@
       lastTs = ts;
       if (dt <= 0) return;
       /* 长帧也要计入自检：软件渲染/极低端机常出现 >1.5s 的帧，
-         过去直接 return 会让体积光永远不降级。后台恢复的单个长帧
+         过去直接 return 会让极光幕永远不降级。后台恢复的单个长帧
          由 onVisibility 重置 perfStart，不会误杀。 */
       var perfElapsedNow = 0;
       if (!perfDone) {

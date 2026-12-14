@@ -145,7 +145,7 @@ hover 扫光：`::before` 一条 44% 宽的斜向白光，`translateX(-34% → 3
 | 条件 | 行为 |
 |---|---|
 | `≤768px` | 关掉 `perspective`，`.deck` 变 `display:flex; overflow-x:auto; scroll-snap-type:x mandatory`，卡片 86vw、`transform:none !important`；原生滑动 + `scroll` 事件回写 `cur`；聚焦态原地展开（不缩放，正文直接铺开） |
-| `prefers-reduced-motion: reduce` | 不位移、不旋转：所有片叠在同一位置，只做 opacity 交叉淡入淡出；雨丝、扫光、骨架呼吸动画全部停 |
+| `prefers-reduced-motion: reduce` | 不位移、不旋转：所有片叠在同一位置，只做 opacity 交叉淡入淡出；极光尘、扫光、骨架呼吸动画全部停 |
 | 图片 404 / 被墙 | `<img>` 的 error → 父层 `.is-broken`，显示 16:10 灰占位 + 「影像未能载入」；`img { display:none }`，不撑破卡片。正文内嵌的 `<img>` 会被 JS 自动包进同样的 `.f-media` 结构 |
 | JS 关闭 | `<noscript>` 提示；列表视图虽然是同一套 JS 渲染，但也可以改造成纯 Thymeleaf 直出 |
 | 首屏 | `.skeleton` 是一个 760×132 的椭圆描边（只有上边缘亮），呼吸 3.4s；首帧画完即淡出——原型数据内联所以几乎瞬间，生产环境数据量大时它正好盖住 HTML 解析那段时间。没有转圈 spinner |

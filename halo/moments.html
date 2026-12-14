@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title th:text="'瞬间 · ' + ${site.title}">瞬间</title>
 <meta name="description" content="每一刻都值得被铭记——横向弧形堆叠的玻璃切片">
+<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous"
+      th:href="@{/assets/fonts/LXGWWenKai-subset.woff2}">
 <link rel="stylesheet" th:href="@{/assets/css/moments-arc.css?v={version}(version=${theme.spec.version})}">
 <script>window.__ARC_LIST_API='/apis/api.moment.halo.run/v1alpha1/moments';</script>
 <script th:src="@{/assets/js/moments-arc.js?v={version}(version=${theme.spec.version})}" defer></script>
@@ -16,8 +18,6 @@
   <div class="bg__mist"></div>
   <div class="bg__lamp"></div>
   <div class="bg__reflect"></div>
-  <div class="bg__rain bg__rain--far"></div>
-  <div class="bg__rain bg__rain--near"></div>
   <div class="bg__vignette"></div>
 </div>
 <canvas class="bg__vol" id="volCanvas" aria-hidden="true"></canvas>

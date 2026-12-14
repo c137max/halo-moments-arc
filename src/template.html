@@ -6,39 +6,48 @@
 <title>瞬间</title>
 <meta name="description" content="每一刻都值得被铭记——横向弧形堆叠的玻璃切片">
 <style>
+@font-face{
+  font-family:"Moments Hand";
+  /* 本地打包的 LXGW 文楷子集（GB2312 + 页面字符），OFL-1.1；
+     构建 demo 时由 build.py 替换为 data URI，主题里指向 ../fonts/。 */
+  src:url("__FONT_URL__") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
 /* ============================================================
    0. 基底
    ============================================================ */
 .moments-arc-page{
-  --bg:#05070F;
-  --ink:#eef4ff;
-  --ink-dim:rgba(226,238,255,.48);
-  --ink-faint:rgba(226,238,255,.28);
-  --hair:rgba(200,222,255,.10);
-  --rim-rgb:240,245,255;      /* 冷白边缘光 #F0F5FF */
-  --ice-rgb:150,200,255;      /* 冰蓝 #96C8FF */
-  --blue-rgb:100,150,255;     /* 体内蓝 #6496FF */
-  --glow-rgb:42,90,168;       /* 右下冰蓝辉光 */
-  --bg-top:#05070F;
-  --bg-bottom:#0A1430;
+  --bg:#03110F;
+  --ink:#effbf6;
+  --ink-dim:rgba(224,245,238,.50);
+  --ink-faint:rgba(224,245,238,.28);
+  --hair:rgba(190,235,225,.11);
+  --rim-rgb:236,255,250;      /* 冷白边缘光 */
+  --ice-rgb:150,240,220;      /* 薄荷冰 */
+  --blue-rgb:90,190,180;      /* 体内青 */
+  --glow-rgb:26,120,105;      /* 右下深青辉光 */
+  --bg-top:#03100E;
+  --bg-bottom:#08201C;
   --lamp-rgb:var(--rim-rgb);  /* 兼容旧引用：主光改为冷白 */
   --radius:640px;          /* 与 moments-arc.js 的 RADIUS 保持一致 */
   /* ---- Liquid Glass 令牌 ----
      半透明玻璃底色 / 镜面高光 / 折射彩边（青→紫→薄荷），
      所有玻璃面共用同一组颜色，保证整页材质统一。 */
-  --glass-fill:rgba(8,15,30,.34);
-  --glass-fill-strong:rgba(7,13,26,.52);
-  --prism-a:120,224,255;   /* 折射青 */
-  --prism-b:168,148,255;   /* 折射紫 */
-  --prism-c:126,255,214;   /* 折射薄荷 */
+  --glass-fill:rgba(4,20,18,.36);
+  --glass-fill-strong:rgba(3,15,14,.56);
+  --prism-a:126,255,214;   /* 折射薄荷 */
+  --prism-b:255,176,196;   /* 折射玫瑰金 */
+  --prism-c:138,170,255;   /* 折射长春花蓝 */
   --cw-brief:300px;
   --ch-brief:clamp(352px, 50vh, 420px);
   --cw-focus:clamp(420px, 36vw, 520px);
   --ch-focus:clamp(400px, 60vh, 560px);
   --ease:cubic-bezier(.22,.61,.36,1);
-  /* 手绘体：优先系统已装的文楷 / 手札 / 楷体，最后落到衬线；
-     不引外链、不加载第三方字体资源。 */
-  --font-hand:"LXGW WenKai","霞鹜文楷","Hannotate SC","HanziPen SC","Xingkai SC","Kaiti SC","STKaiti","KaiTi","楷体","STXingkai","华文行楷","AR PL UKai CN","Apple Chancery","Segoe Script","Bradley Hand","Comic Sans MS","Noto Serif CJK SC","Songti SC",serif;
+  /* 手绘体：本地打包的文楷子集优先，系统文楷/手札/楷体兜底；
+     不引外链、不加载第三方字体服务。 */
+  --font-hand:"Moments Hand","LXGW WenKai","霞鹜文楷","Hannotate SC","HanziPen SC","Xingkai SC","Kaiti SC","STKaiti","KaiTi","楷体","STXingkai","华文行楷","AR PL UKai CN","Apple Chancery","Segoe Script","Bradley Hand","Comic Sans MS","Noto Serif CJK SC","Songti SC",serif;
   /* 磨砂颗粒：内联 SVG feTurbulence，180px 平铺；白点用 alpha 承载。
      透明玻璃棱柱底色 alpha .34，颗粒 .26 / 聚焦 .19，保持棱柱内部有细微雾面。 */
   --frost-noise:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.82'%20numOctaves='3'%20stitchTiles='stitch'%20result='t'/%3E%3CfeColorMatrix%20in='t'%20type='matrix'%20values='0%200%200%200%201%200%200%200%200%201%200%200%200%200%201%20.34%20.34%20.34%200%200'/%3E%3C/filter%3E%3Crect%20width='180'%20height='180'%20filter='url(%23n)'%20opacity='.26'/%3E%3C/svg%3E");
@@ -62,30 +71,29 @@
 .moments-arc-page ::selection, .moments-arc-page::selection{background:rgba(150,190,240,.24)}
 
 /* ============================================================
-   1. 背景：雨丝 / 冷光 / 暗角
+   1. 背景：极光幕 / 暖色地平线 / 极光尘 / 暗角
    ============================================================ */
 .moments-arc-page .bg{
   position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-  /* 液态玻璃需要一层有颜色、会缓慢流动的“底液”：
-     青 / 紫 / 薄荷三团大半径色场浮在冷蓝逆光之上，
-     玻璃面降低不透明度后，透出的就是这些流动色而不是死黑。 */
+  /* 深海松石底色 + 三道低饱和极光：薄荷、长春花蓝、玫瑰金。
+     所有色场都避开卡片正文区的高亮峰值，玻璃面透出的仍是有颜色的暗底。 */
   background:
-    radial-gradient(52% 42% at 86% 12%, rgba(86,214,255,.24) 0%, rgba(86,214,255,0) 70%),
-    radial-gradient(46% 40% at 8% 70%, rgba(142,112,255,.20) 0%, rgba(142,112,255,0) 72%),
-    radial-gradient(58% 48% at 76% 90%, rgba(76,246,208,.15) 0%, rgba(76,246,208,0) 72%),
-    radial-gradient(78% 68% at 90% 96%, rgba(94,158,238,.52) 0%, rgba(42,90,168,.38) 30%, rgba(42,90,168,0) 76%),
-    radial-gradient(130% 104% at 16% -12%, #04070F 0%, #060b19 36%, #081127 64%, #0A1430 100%),
-    linear-gradient(180deg, #05070F, #0A1430);
+    radial-gradient(74% 46% at 78% 8%, rgba(66,224,184,.15) 0%, rgba(66,224,184,0) 68%),
+    radial-gradient(58% 44% at 12% 24%, rgba(106,148,255,.13) 0%, rgba(106,148,255,0) 72%),
+    radial-gradient(46% 34% at 88% 16%, rgba(138,170,255,.10) 0%, rgba(138,170,255,0) 72%),
+    radial-gradient(76% 44% at 48% 102%, rgba(255,164,178,.14) 0%, rgba(255,164,178,0) 70%),
+    radial-gradient(130% 100% at 50% 40%, #061B18 0%, #041412 52%, #020A09 100%),
+    linear-gradient(180deg, #03100E 0%, #061A17 56%, #0A241F 100%);
 }
-/* Canvas 氛围层：雨 / 湿地倒影 / 接触阴影。
-   z-index 1 —— 在 .bg(z0) 之上、体积光(z2)与卡片(z3)之下；不接收指针事件。 */
+/* Canvas 氛围层：极光尘 / 湿地倒影 / 接触阴影。
+   z-index 1 —— 在 .bg(z0) 之上、极光幕(z2)与卡片(z3)之下；不接收指针事件。 */
 .moments-arc-page .bg__rain-canvas{
   position:fixed;inset:0;width:100%;height:100%;
   display:block;pointer-events:none;z-index:1;
 }
-/* WebGL2 体积光：z2 —— 在地面倒影层(z1)之上、卡片(z3)之下。
-   光池因此压在湿地反光之上；mix-blend-mode:screen 只做加光，黑色区域
-   不改变背景，绝不会压暗正文。DPR 由 JS 封顶 2；降级时 display:none。 */
+/* WebGL2 极光幕：z2 —— 在地面倒影层(z1)之上、卡片(z3)之下。
+   mix-blend-mode:screen 只做加光，黑色区域不改变背景，绝不会压暗正文。
+   DPR 由 JS 封顶 2；降级时 display:none。 */
 .moments-arc-page .bg__vol{
   position:fixed;inset:0;width:100%;height:100%;
   display:block;pointer-events:none;z-index:2;
@@ -94,89 +102,90 @@
 }
 .moments-arc-page .bg__vol.is-on{opacity:1}
 .moments-arc-page .bg__glow{
-  position:absolute;inset:-20% -10% auto -10%;height:70%;
+  position:absolute;inset:-24% -14% auto -14%;height:76%;
   background:
-    radial-gradient(46% 62% at 24% 0%, rgba(120,224,255,.10), rgba(120,224,255,0) 72%),
-    radial-gradient(50% 66% at 76% 0%, rgba(168,148,255,.09), rgba(168,148,255,0) 72%),
-    radial-gradient(62% 68% at 50% 0%, rgba(132,196,246,.075), rgba(100,150,255,0) 72%);
+    radial-gradient(42% 58% at 20% 16%, rgba(88,235,196,.16), rgba(88,235,196,0) 72%),
+    radial-gradient(46% 60% at 72% 8%, rgba(126,150,255,.11), rgba(126,150,255,0) 72%),
+    radial-gradient(58% 68% at 48% 0%, rgba(220,255,244,.055), rgba(220,255,244,0) 70%);
 }
 .moments-arc-page .bg__mist{
-  position:absolute;inset:-14%;
+  position:absolute;inset:-18%;
   background:
-    radial-gradient(50% 44% at 36% 30%, rgba(86,206,255,.17), rgba(86,206,255,0) 72%),
-    radial-gradient(46% 42% at 70% 58%, rgba(146,118,255,.15), rgba(146,118,255,0) 74%),
-    radial-gradient(40% 38% at 84% 88%, rgba(76,246,208,.12), rgba(76,246,208,0) 74%),
-    radial-gradient(44% 40% at 86% 92%, rgba(var(--glow-rgb),.10), rgba(var(--glow-rgb),0) 74%);
-  opacity:.82;
-  animation:moments-liquidFlow 26s ease-in-out infinite alternate;
+    radial-gradient(62% 24% at 28% 16%, rgba(88,255,206,.13), rgba(88,255,206,0) 72%),
+    radial-gradient(46% 22% at 74% 30%, rgba(138,170,255,.12), rgba(138,170,255,0) 74%),
+    radial-gradient(48% 22% at 62% 58%, rgba(255,164,182,.10), rgba(255,164,182,0) 74%);
+  opacity:.90;
+  animation:moments-auroraDrift 34s ease-in-out infinite alternate;
   will-change:transform;
 }
-.moments-arc-page .bg__mist::after{
-  content:"";position:absolute;inset:0;
+/* 两条柔和的椭圆极光绸带：不用线性渐变，避免出现直的亮边。 */
+.moments-arc-page .bg__mist::before{
+  content:"";position:absolute;left:-18%;right:-18%;top:2%;height:46%;
   background:
-    radial-gradient(28% 22% at 62% 26%, rgba(220,248,255,.055), rgba(220,248,255,0) 70%),
-    radial-gradient(24% 20% at 22% 64%, rgba(190,160,255,.045), rgba(190,160,255,0) 72%);
+    radial-gradient(54% 26% at 30% 34%, rgba(116,255,218,.14), rgba(116,255,218,0) 70%),
+    radial-gradient(40% 20% at 70% 50%, rgba(255,164,182,.09), rgba(255,164,182,0) 72%);
   mix-blend-mode:screen;
+  transform:rotate(-8deg) scaleY(.86);
+  opacity:.90;
+  animation:moments-ribbonA 26s ease-in-out infinite alternate;
 }
-/* 舞台后方冷白背光：以圆柱中心为圆心的柔和冷光晕（半径约 0.55W），
-   真正的体积雾由 Canvas/WebGL 绘制，这里留一层静态底光做降级。 */
+.moments-arc-page .bg__mist::after{
+  content:"";position:absolute;left:-22%;right:-22%;top:24%;height:38%;
+  background:
+    radial-gradient(46% 22% at 68% 56%, rgba(138,170,255,.11), rgba(138,170,255,0) 72%),
+    radial-gradient(34% 18% at 38% 68%, rgba(116,255,218,.07), rgba(116,255,218,0) 72%);
+  mix-blend-mode:screen;
+  transform:rotate(6deg) scaleY(.82);
+  opacity:.78;
+  animation:moments-ribbonB 32s ease-in-out infinite alternate;
+}
+/* 玫瑰金地平线：极光沉到地面后的一层余晖，和玻璃底部的玫瑰金折射边呼应。 */
 .moments-arc-page .bg__lamp{
   position:absolute;inset:0;
   background:
-    radial-gradient(circle at 50% 45%, rgba(214,232,255,.17) 0%, rgba(120,170,255,.065) 38%, rgba(42,90,168,0) 72%);
+    radial-gradient(56% 32% at 48% 74%, rgba(255,164,178,.14) 0%, rgba(255,164,178,0) 72%),
+    radial-gradient(54% 40% at 52% 42%, rgba(100,255,214,.09) 0%, rgba(100,255,214,0) 74%),
+    radial-gradient(70% 48% at 50% 58%, rgba(255,255,255,.05) 0%, rgba(255,255,255,0) 78%);
   mix-blend-mode:screen;
-  opacity:.52;
+  opacity:.62;
   animation:moments-lampBreath 14s ease-in-out infinite;
 }
-/* 冷色镜面反光：铺在圆柱下方，让玻璃棱柱落在湿冷的镜面上。
-   Liquid Glass 加了两道青 / 紫的“折射溢色”，像玻璃把底液颜色甩到地面。 */
+/* 地面镜面：薄荷与玫瑰金的折射溢色，像玻璃把极光颜色甩到湿地。 */
 .moments-arc-page .bg__reflect{
   position:absolute;left:-12%;right:6%;bottom:-10%;height:44vh;
   background:
-    radial-gradient(48% 16% at 38% 94%, rgba(var(--prism-c),.13) 0%, rgba(var(--prism-c),0) 72%),
-    radial-gradient(34% 20% at 70% 99%, rgba(var(--prism-b),.14) 0%, rgba(var(--prism-b),0) 74%),
-    radial-gradient(58% 18% at 50% 92%, rgba(var(--ice-rgb),.17) 0%, rgba(var(--blue-rgb),.055) 46%, rgba(var(--blue-rgb),0) 74%),
-    radial-gradient(24% 54% at 50% 100%, rgba(var(--rim-rgb),.10) 0%, rgba(var(--ice-rgb),.03) 48%, rgba(var(--blue-rgb),0) 78%),
-    radial-gradient(40% 30% at 86% 96%, rgba(var(--glow-rgb),.20), rgba(var(--glow-rgb),0) 72%);
+    radial-gradient(46% 15% at 38% 94%, rgba(var(--prism-a),.13) 0%, rgba(var(--prism-a),0) 72%),
+    radial-gradient(34% 18% at 68% 99%, rgba(var(--prism-b),.12) 0%, rgba(var(--prism-b),0) 74%),
+    radial-gradient(58% 18% at 50% 92%, rgba(var(--ice-rgb),.15) 0%, rgba(var(--blue-rgb),.05) 46%, rgba(var(--blue-rgb),0) 74%),
+    radial-gradient(24% 54% at 50% 100%, rgba(var(--rim-rgb),.09) 0%, rgba(var(--ice-rgb),.03) 48%, rgba(var(--blue-rgb),0) 78%),
+    radial-gradient(40% 30% at 86% 96%, rgba(var(--glow-rgb),.18), rgba(var(--glow-rgb),0) 72%);
   transform:scaleY(1.3);
   transform-origin:50% 100%;
   mix-blend-mode:screen;
   opacity:.62;
 }
-/* 旧 CSS 条纹雨只在 canvas 不可用时作为降级（.moments-arc-page.no-rain-canvas）。 */
-.moments-arc-page .bg__rain{display:none;position:absolute;inset:-10% -3%;will-change:transform;opacity:.8}
-/* 远/近雨合并到同一层（两条渐变、一个 animation），少一个全屏合成层。
-   远：2px 线宽、周期 44px，1280 宽约 29 条；近：2.2px、周期 130px，约 10 条。
-   不用 mask，全屏可见。纯 CSS transform，不进 JS rAF。 */
-.moments-arc-page .bg__rain--far{
-  background-image:
-    repeating-linear-gradient(101deg,
-      rgba(220,232,255,.145) 0 2px,
-      rgba(220,232,255,0) 2px 44px),
-    repeating-linear-gradient(98deg,
-      rgba(220,232,255,.16) 0 2.2px,
-      rgba(220,232,255,0) 2.2px 130px);
-  animation:moments-rainFallNear 11s linear infinite;
-  opacity:.78;
+/* 极光缓慢漂移：只动大色场，纯 transform，不参与 JS rAF。 */
+@keyframes moments-auroraDrift{
+  0%{transform:translate3d(-1.8%,-1.2%,0) scale(1.04)}
+  50%{transform:translate3d(1.6%,1.4%,0) scale(1.08)}
+  100%{transform:translate3d(-0.4%,2%,0) scale(1.05)}
 }
-.moments-arc-page .bg__rain--near{display:none}
-@keyframes moments-rainFallFar{
-  from{transform:translate3d(0,-3%,0)}
-  to{transform:translate3d(-1.6%,5%,0)}
+@keyframes moments-ribbonA{
+  0%{transform:translate3d(-2.5%,-1%,0) rotate(-8deg) scale(1.04,.72)}
+  100%{transform:translate3d(2.5%,2%,0) rotate(-6deg) scale(1.02,.78)}
 }
-@keyframes moments-rainFallNear{
-  from{transform:translate3d(0,-5%,0)}
-  to{transform:translate3d(-2.6%,8%,0)}
+@keyframes moments-ribbonB{
+  0%{transform:translate3d(2%,1%,0) rotate(6deg) scale(1.03,.62)}
+  100%{transform:translate3d(-2.5%,-2%,0) rotate(8deg) scale(1.06,.66)}
 }
-/* 底液缓慢流动：只动一层大色场，纯 transform，不参与 JS rAF。 */
 @keyframes moments-liquidFlow{
   0%{transform:translate3d(-1.2%,-1.4%,0) scale(1.02)}
   50%{transform:translate3d(1.4%,1.0%,0) scale(1.06)}
   100%{transform:translate3d(-0.6%,1.8%,0) scale(1.03)}
 }
 @keyframes moments-lampBreath{
-  0%,100%{opacity:.50}
-  50%{opacity:.60}
+  0%,100%{opacity:.56}
+  50%{opacity:.68}
 }
 @keyframes moments-glassFlow{
   0%{transform:translate3d(-2%,-1%,0) scale(1.04)}
@@ -185,8 +194,8 @@
 .moments-arc-page .bg__vignette{
   position:absolute;inset:0;
   background:
-    radial-gradient(120% 90% at 50% 40%, rgba(0,0,0,0) 34%, rgba(1,4,12,.38) 74%, rgba(1,3,10,.64) 100%),
-    linear-gradient(180deg, rgba(2,4,12,.52), rgba(0,0,0,0) 24%, rgba(0,0,0,0) 66%, rgba(2,5,18,.40));
+    radial-gradient(120% 90% at 50% 42%, rgba(0,0,0,0) 34%, rgba(1,8,7,.40) 74%, rgba(0,5,4,.68) 100%),
+    linear-gradient(180deg, rgba(1,8,7,.56), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 66%, rgba(1,8,7,.44));
 }
 
 /* ============================================================
@@ -207,7 +216,7 @@
 .moments-arc-page .brand__title{
   margin:0;font-size:clamp(19px,2.4vw,25px);font-weight:400;letter-spacing:.18em;
   color:rgba(240,246,255,.95);line-height:1;
-  text-shadow:0 1px 0 rgba(255,255,255,.16), 0 0 24px rgba(150,214,255,.22);
+  text-shadow:0 1px 0 rgba(255,255,255,.16), 0 0 24px rgba(150,255,224,.22);
 }
 .moments-arc-page .brand__en{
   font-size:8px;letter-spacing:.20em;color:var(--ink-faint);
@@ -558,7 +567,7 @@
   content:"";position:absolute;inset:7px 8px;z-index:0;pointer-events:none;
   border-radius:12px;
   background:
-    linear-gradient(180deg, rgba(9,15,30,.46), rgba(3,8,18,.58)),
+    linear-gradient(180deg, rgba(4,16,14,.46), rgba(2,10,9,.62)),
     radial-gradient(120% 80% at 16% 0%, rgba(255,255,255,.04), rgba(255,255,255,0) 62%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
 }
@@ -611,7 +620,7 @@
   background:
     var(--frost-noise-soft) 0 0 / 180px 180px repeat,
     radial-gradient(100% 76% at 14% -6%, rgba(255,255,255,.12), rgba(255,255,255,0) 58%),
-    linear-gradient(165deg, rgba(10,18,34,.50), rgba(4,9,20,.66));
+    linear-gradient(165deg, rgba(6,24,21,.52), rgba(2,10,9,.68));
 }
 /* 聚焦玻璃的液态折射：跟随指针的镜面光斑 + 缓慢流动的斜向光带。 */
 .moments-arc-page .slice__glass::before,
@@ -985,32 +994,29 @@
   .moments-arc-page .backlink,
   .moments-arc-page .ruler__bubble,
   .moments-arc-page .stage-error{-webkit-backdrop-filter:none;backdrop-filter:none}
-  /* 移动端：雨量减半、光晕收小，优先保证正文可读 */
-  .moments-arc-page .bg__mist{opacity:.60;animation:none}
+  /* 移动端：极光减弱、暖光收小，优先保证正文可读 */
+  .moments-arc-page .bg__mist{opacity:.58;animation:none}
+  .moments-arc-page .bg__mist::before,
+  .moments-arc-page .bg__mist::after{animation:none}
   .moments-arc-page .bg__lamp{
-    opacity:.45;animation:none;
+    opacity:.50;animation:none;
     background:
-      radial-gradient(circle at 50% 45%, rgba(214,232,255,.18) 0%, rgba(120,170,255,.075) 38%, rgba(42,90,168,0) 72%);
+      radial-gradient(56% 30% at 48% 74%, rgba(255,164,178,.12) 0%, rgba(255,164,178,0) 72%),
+      radial-gradient(54% 38% at 52% 42%, rgba(100,255,214,.08) 0%, rgba(100,255,214,0) 74%);
   }
-  .moments-arc-page .bg__reflect{height:30vh;opacity:.55}
-  .moments-arc-page .bg__rain--far{
-    opacity:.34;
-    background-image:repeating-linear-gradient(101deg,
-      rgba(220,232,255,.14) 0 2px,
-      rgba(220,232,255,0) 2px 44px);
-  }
-.moments-arc-page .bg__rain--near{display:none}
-/* 无 Canvas 2D 时的降级：只恢复远层 CSS 雨，避免和近层叠成双层。 */
-.moments-arc-page.no-rain-canvas .bg__rain--far{display:block;opacity:.55}
-.moments-arc-page.no-rain-canvas .bg__rain--near{display:none}
+  .moments-arc-page .bg__reflect{height:30vh;opacity:.52}
+  /* 无 Canvas 2D 时保留完整的静态极光底景，不额外加载任何资源。 */
+  .moments-arc-page.no-rain-canvas .bg__mist{opacity:.76}
+  .moments-arc-page.no-rain-canvas .bg__glow{opacity:1}
 }
 
 /* ============================================================
    8. 减弱动效
    ============================================================ */
 @media (prefers-reduced-motion:reduce){
-  .moments-arc-page .bg__rain{animation:none;will-change:auto}
   .moments-arc-page .bg__lamp, .moments-arc-page .bg__reflect, .moments-arc-page .bg__mist{animation:none}
+  .moments-arc-page .bg__mist::before,
+  .moments-arc-page .bg__mist::after{animation:none}
   .moments-arc-page .bg__mist{will-change:auto}
   .moments-arc-page.is-focused .slice.is-focus .slice__glass::after{animation:none}
   .moments-arc-page .slice[aria-current="true"] .slice__sheen::after,
@@ -1094,8 +1100,6 @@
   <div class="bg__mist"></div>
   <div class="bg__lamp"></div>
   <div class="bg__reflect"></div>
-  <div class="bg__rain bg__rain--far"></div>
-  <div class="bg__rain bg__rain--near"></div>
   <div class="bg__vignette"></div>
 </div>
 <canvas class="bg__vol" id="volCanvas" aria-hidden="true"></canvas>

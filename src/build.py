@@ -5,11 +5,13 @@
 - 时间统一换算到 Asia/Shanghai（Halo 的 releaseTime 是 UTC）
 - 正文 HTML 做保守清洗（去 script/style/on* 属性/style 内联色）
 - 相对图片路径补全为 https://yijianhao.cn 绝对地址
+- 本地手绘字体子集以 data URI 内嵌，保证 demo 单文件离线可用
 """
 import json
 import re
 import html as htmllib
 import datetime
+import base64
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -144,9 +146,11 @@ def main() -> None:
 
     tpl = (BASE / "template.html").read_text(encoding="utf-8")
     app = (BASE / "app.js").read_text(encoding="utf-8")
+    font = BASE / "fonts" / "LXGWWenKai-subset.woff2"
+    font_url = "data:font/woff2;base64," + base64.b64encode(font.read_bytes()).decode("ascii")
 
     out = tpl.replace("__COUNT__", str(n)).replace("/*__DATA__*/", data_json).replace("__DATA__", data_json)
-    out = out.replace("__APP__", app)
+    out = out.replace("__APP__", app).replace("__FONT_URL__", font_url)
     (BASE / "index.html").write_text(out, encoding="utf-8")
 
     years = {}
