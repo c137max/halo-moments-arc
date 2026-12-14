@@ -23,6 +23,14 @@
   --bg-bottom:#0A1430;
   --lamp-rgb:var(--rim-rgb);  /* 兼容旧引用：主光改为冷白 */
   --radius:640px;          /* 与 moments-arc.js 的 RADIUS 保持一致 */
+  /* ---- Liquid Glass 令牌 ----
+     半透明玻璃底色 / 镜面高光 / 折射彩边（青→紫→薄荷），
+     所有玻璃面共用同一组颜色，保证整页材质统一。 */
+  --glass-fill:rgba(8,15,30,.34);
+  --glass-fill-strong:rgba(7,13,26,.52);
+  --prism-a:120,224,255;   /* 折射青 */
+  --prism-b:168,148,255;   /* 折射紫 */
+  --prism-c:126,255,214;   /* 折射薄荷 */
   --cw-brief:300px;
   --ch-brief:clamp(352px, 50vh, 420px);
   --cw-focus:clamp(420px, 34vw, 500px);
@@ -55,9 +63,15 @@
    ============================================================ */
 .moments-arc-page .bg{
   position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  /* 液态玻璃需要一层有颜色、会缓慢流动的“底液”：
+     青 / 紫 / 薄荷三团大半径色场浮在冷蓝逆光之上，
+     玻璃面降低不透明度后，透出的就是这些流动色而不是死黑。 */
   background:
-    radial-gradient(78% 68% at 90% 96%, rgba(94,158,238,.56) 0%, rgba(42,90,168,.40) 30%, rgba(42,90,168,0) 76%),
-    radial-gradient(130% 104% at 16% -12%, #05070F 0%, #060b19 36%, #081127 64%, #0A1430 100%),
+    radial-gradient(52% 42% at 86% 12%, rgba(86,214,255,.24) 0%, rgba(86,214,255,0) 70%),
+    radial-gradient(46% 40% at 8% 70%, rgba(142,112,255,.20) 0%, rgba(142,112,255,0) 72%),
+    radial-gradient(58% 48% at 76% 90%, rgba(76,246,208,.15) 0%, rgba(76,246,208,0) 72%),
+    radial-gradient(78% 68% at 90% 96%, rgba(94,158,238,.52) 0%, rgba(42,90,168,.38) 30%, rgba(42,90,168,0) 76%),
+    radial-gradient(130% 104% at 16% -12%, #04070F 0%, #060b19 36%, #081127 64%, #0A1430 100%),
     linear-gradient(180deg, #05070F, #0A1430);
 }
 /* Canvas 氛围层：雨 / 湿地倒影 / 接触阴影。
@@ -78,15 +92,28 @@
 .moments-arc-page .bg__vol.is-on{opacity:1}
 .moments-arc-page .bg__glow{
   position:absolute;inset:-20% -10% auto -10%;height:70%;
-  background:radial-gradient(62% 68% at 50% 0%, rgba(132,178,246,.075), rgba(100,150,255,0) 72%);
+  background:
+    radial-gradient(46% 62% at 24% 0%, rgba(120,224,255,.10), rgba(120,224,255,0) 72%),
+    radial-gradient(50% 66% at 76% 0%, rgba(168,148,255,.09), rgba(168,148,255,0) 72%),
+    radial-gradient(62% 68% at 50% 0%, rgba(132,196,246,.075), rgba(100,150,255,0) 72%);
 }
 .moments-arc-page .bg__mist{
-  position:absolute;inset:-12%;
+  position:absolute;inset:-14%;
   background:
-    radial-gradient(58% 50% at 36% 30%, rgba(120,164,236,.050), rgba(120,164,236,0) 72%),
-    radial-gradient(52% 46% at 72% 60%, rgba(86,138,216,.042), rgba(86,138,216,0) 74%),
+    radial-gradient(50% 44% at 36% 30%, rgba(86,206,255,.17), rgba(86,206,255,0) 72%),
+    radial-gradient(46% 42% at 70% 58%, rgba(146,118,255,.15), rgba(146,118,255,0) 74%),
+    radial-gradient(40% 38% at 84% 88%, rgba(76,246,208,.12), rgba(76,246,208,0) 74%),
     radial-gradient(44% 40% at 86% 92%, rgba(var(--glow-rgb),.10), rgba(var(--glow-rgb),0) 74%);
-  opacity:.65;
+  opacity:.82;
+  animation:moments-liquidFlow 26s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.moments-arc-page .bg__mist::after{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(28% 22% at 62% 26%, rgba(220,248,255,.055), rgba(220,248,255,0) 70%),
+    radial-gradient(24% 20% at 22% 64%, rgba(190,160,255,.045), rgba(190,160,255,0) 72%);
+  mix-blend-mode:screen;
 }
 /* 舞台后方冷白背光：以圆柱中心为圆心的柔和冷光晕（半径约 0.55W），
    真正的体积雾由 Canvas/WebGL 绘制，这里留一层静态底光做降级。 */
@@ -96,11 +123,15 @@
     radial-gradient(circle at 50% 45%, rgba(214,232,255,.17) 0%, rgba(120,170,255,.065) 38%, rgba(42,90,168,0) 72%);
   mix-blend-mode:screen;
   opacity:.52;
+  animation:moments-lampBreath 14s ease-in-out infinite;
 }
-/* 冷色镜面反光：铺在圆柱下方，让玻璃棱柱落在湿冷的镜面上。 */
+/* 冷色镜面反光：铺在圆柱下方，让玻璃棱柱落在湿冷的镜面上。
+   Liquid Glass 加了两道青 / 紫的“折射溢色”，像玻璃把底液颜色甩到地面。 */
 .moments-arc-page .bg__reflect{
   position:absolute;left:-12%;right:6%;bottom:-10%;height:44vh;
   background:
+    radial-gradient(48% 16% at 38% 94%, rgba(var(--prism-c),.13) 0%, rgba(var(--prism-c),0) 72%),
+    radial-gradient(34% 20% at 70% 99%, rgba(var(--prism-b),.14) 0%, rgba(var(--prism-b),0) 74%),
     radial-gradient(58% 18% at 50% 92%, rgba(var(--ice-rgb),.17) 0%, rgba(var(--blue-rgb),.055) 46%, rgba(var(--blue-rgb),0) 74%),
     radial-gradient(24% 54% at 50% 100%, rgba(var(--rim-rgb),.10) 0%, rgba(var(--ice-rgb),.03) 48%, rgba(var(--blue-rgb),0) 78%),
     radial-gradient(40% 30% at 86% 96%, rgba(var(--glow-rgb),.20), rgba(var(--glow-rgb),0) 72%);
@@ -134,6 +165,20 @@
   from{transform:translate3d(0,-5%,0)}
   to{transform:translate3d(-2.6%,8%,0)}
 }
+/* 底液缓慢流动：只动一层大色场，纯 transform，不参与 JS rAF。 */
+@keyframes moments-liquidFlow{
+  0%{transform:translate3d(-1.2%,-1.4%,0) scale(1.02)}
+  50%{transform:translate3d(1.4%,1.0%,0) scale(1.06)}
+  100%{transform:translate3d(-0.6%,1.8%,0) scale(1.03)}
+}
+@keyframes moments-lampBreath{
+  0%,100%{opacity:.50}
+  50%{opacity:.60}
+}
+@keyframes moments-glassFlow{
+  0%{transform:translate3d(-2%,-1%,0) scale(1.04)}
+  100%{transform:translate3d(2.4%,1.6%,0) scale(1.08)}
+}
 .moments-arc-page .bg__vignette{
   position:absolute;inset:0;
   background:
@@ -159,15 +204,29 @@
 .moments-arc-page .brand__title{
   margin:0;font-size:clamp(24px,3.1vw,32px);font-weight:300;letter-spacing:.30em;
   color:rgba(240,246,255,.95);line-height:1;
+  text-shadow:0 1px 0 rgba(255,255,255,.16), 0 0 24px rgba(150,214,255,.22);
 }
 .moments-arc-page .brand__en{
   font-size:9.5px;letter-spacing:.30em;color:var(--ink-faint);
   padding-bottom:4px;text-transform:uppercase;
 }
+/* 读数条做成一颗小玻璃胶囊：液体玻璃控件的最小样板。 */
 .moments-arc-page .readout{
   display:flex;align-items:baseline;gap:10px;
   font-variant-numeric:tabular-nums;
   font-size:12px;letter-spacing:.12em;color:var(--ink-dim);
+  padding:7px 15px 6px;border-radius:999px;
+  border:1px solid rgba(214,240,255,.16);
+  background:
+    radial-gradient(120% 180% at 18% -40%, rgba(255,255,255,.28), rgba(255,255,255,0) 58%),
+    linear-gradient(158deg, rgba(255,255,255,.10), rgba(120,190,255,.045) 48%, rgba(10,20,40,.10));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.42),
+    inset 0 -1px 0 rgba(120,200,255,.14),
+    0 12px 26px -18px rgba(0,0,0,.8),
+    0 0 22px rgba(120,200,255,.08);
+  -webkit-backdrop-filter:blur(12px) saturate(170%);
+  backdrop-filter:blur(12px) saturate(170%);
 }
 .moments-arc-page .readout__year{font-size:15px;color:rgba(236,243,252,.86);letter-spacing:.06em}
 .moments-arc-page .readout__sep{color:var(--ink-faint)}
@@ -214,35 +273,38 @@
   width:var(--cw-brief);height:var(--ch-brief);
   margin:0;padding:0;
   border:1px solid transparent;
-  border-top-color:rgba(240,245,255,.26);
-  border-left-color:rgba(150,200,255,.22);
-  border-right-color:rgba(150,200,255,.24);
-  border-bottom-color:rgba(100,150,255,.14);
+  border-top-color:rgba(248,252,255,.40);
+  border-left-color:rgba(188,230,255,.30);
+  border-right-color:rgba(188,230,255,.30);
+  border-bottom-color:rgba(120,186,255,.18);
   border-radius:16px;
-  /* 透明玻璃棱柱：低 alpha 黑蓝底（0.60，可在 0.58~0.64 调），
-     面内顶部 +8% 冷白、底部 -6% 压暗，再叠 180px 细密磨砂颗粒。 */
+  /* Liquid Glass 本体：低 alpha 冷色底液 + 顶部镜面泛光 + 右下折射溢色，
+     再叠 180px 细密磨砂颗粒。玻璃不再“灰”，而是能透出背景的青紫流动色。 */
   background:
     var(--frost-noise) 0 0 / 180px 180px repeat,
-    linear-gradient(180deg,
-      rgba(224,238,255,.080) 0%,
-      rgba(180,210,255,.018) 34%,
-      rgba(20,36,64,0) 58%,
-      rgba(0,6,18,.060) 100%);
-  background-color:rgba(6,10,20,.58);
+    radial-gradient(118% 86% at 16% -10%, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 34%, rgba(255,255,255,0) 62%),
+    radial-gradient(102% 80% at 104% 108%, rgba(var(--prism-a),.16) 0%, rgba(var(--prism-b),.09) 42%, rgba(var(--prism-a),0) 72%),
+    linear-gradient(168deg,
+      rgba(226,240,255,.14) 0%,
+      rgba(150,196,255,.05) 32%,
+      rgba(18,32,58,.04) 62%,
+      rgba(2,7,18,.16) 100%);
+  background-color:var(--glass-fill);
   box-shadow:
-    inset 0 1px 0 rgba(240,248,255,.38),
-    inset 2px 0 0 rgba(240,245,255,.16),
-    inset -2px 0 0 rgba(240,245,255,.18),
-    inset 0 -1px 0 rgba(100,150,255,.14),
-    inset 0 0 0 1px rgba(198,226,255,.07),
-    inset 0 0 30px rgba(100,150,255,.07),
-    inset 0 0 26px rgba(3,7,16,.20),
-    0 1px 2px -1px rgba(0,0,0,.55),
-    0 12px 22px rgba(0,0,0,.46),
-    0 4px 10px -8px rgba(0,0,0,.72);
+    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 1.5px 0 0 rgba(255,255,255,.24),
+    inset -1.5px 0 0 rgba(255,255,255,.26),
+    inset 0 -1px 0 rgba(130,206,255,.20),
+    inset 0 0 0 1px rgba(212,238,255,.06),
+    inset 0 0 34px rgba(120,190,255,.08),
+    inset 0 -26px 44px -26px rgba(var(--prism-b),.20),
+    0 1px 2px -1px rgba(0,0,0,.50),
+    0 18px 34px -14px rgba(0,0,0,.55),
+    0 6px 18px -12px rgba(0,0,0,.70);
   color:var(--ink);
   text-align:left;
   overflow:visible;
+  isolation:isolate;
   cursor:zoom-in;
   user-select:none;-webkit-user-select:none;
   -webkit-tap-highlight-color:transparent;
@@ -261,21 +323,59 @@
     opacity .42s var(--ease),
     scale .42s var(--ease);
 }
-.moments-arc-page .slice:hover{
-  border-top-color:rgba(240,247,255,.42);
-  border-left-color:rgba(170,212,255,.40);
-  border-right-color:rgba(170,212,255,.42);
+/* 液态玻璃折射边：1px 渐变环，青 / 紫 / 薄荷随角度变化，
+   用 mask 只留描边，避免盖住正文。--gx/--gy 由 JS 跟随指针更新。 */
+.moments-arc-page .slice::before{
+  content:"";position:absolute;inset:-1px;z-index:6;
+  border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from 205deg at 50% 50%,
+    rgba(255,255,255,.92) 0deg,
+    rgba(var(--prism-a),.55) 52deg,
+    rgba(255,255,255,.08) 96deg,
+    rgba(var(--prism-b),.48) 148deg,
+    rgba(255,255,255,.12) 196deg,
+    rgba(var(--prism-c),.58) 250deg,
+    rgba(255,255,255,.86) 306deg,
+    rgba(255,255,255,.92) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  opacity:.7;
+  transition:opacity .35s ease;
 }
+/* 镜面高光：跟随指针的柔光斑 + 右下折射色 + 斜向光带。
+   z-index:-1 让高光留在内容之下，正文对比度不受影响。 */
+.moments-arc-page .slice::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  border-radius:inherit;pointer-events:none;
+  background:
+    radial-gradient(30% 20% at var(--gx,18%) var(--gy,6%), rgba(255,255,255,.30), rgba(255,255,255,0) 70%),
+    radial-gradient(52% 38% at 86% 96%, rgba(var(--prism-a),.26), rgba(var(--prism-a),0) 70%),
+    radial-gradient(40% 34% at 6% 98%, rgba(var(--prism-c),.14), rgba(var(--prism-c),0) 72%),
+    linear-gradient(112deg, rgba(255,255,255,0) 30%, rgba(230,248,255,.10) 45%, rgba(255,255,255,0) 60%);
+  mix-blend-mode:screen;
+  opacity:.92;
+}
+.moments-arc-page .slice:hover{
+  border-top-color:rgba(255,255,255,.62);
+  border-left-color:rgba(204,240,255,.48);
+  border-right-color:rgba(204,240,255,.50);
+}
+.moments-arc-page .slice:hover::before{opacity:.9}
 .moments-arc-page .slice:focus-visible{
-  border-top-color:rgba(240,248,255,.70);
-  border-left-color:rgba(180,216,255,.66);
-  border-right-color:rgba(180,216,255,.68);
+  border-top-color:rgba(255,255,255,.78);
+  border-left-color:rgba(208,244,255,.70);
+  border-right-color:rgba(208,244,255,.72);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.30),
+    inset 0 1px 0 rgba(255,255,255,.60),
+    inset 0 0 0 1px rgba(186,222,250,.38),
+    inset 0 0 30px rgba(120,200,255,.12),
     0 0 0 1px rgba(186,214,250,.38),
     0 1px 2px -1px rgba(0,0,0,.55),
     0 4px 10px -8px rgba(0,0,0,.72);
 }
+.moments-arc-page .slice:focus-visible::before{opacity:1}
 
 /* 左右垂直棱边：默认 60% 冷白→冰蓝→透明，聚焦拉到 100% 并加 8px 外发光。 */
 .moments-arc-page .slice__tilt::before,
@@ -315,73 +415,85 @@
 }
 .moments-arc-page .slice__wall{
   position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  border:1px solid rgba(150,200,255,.18);
-  background:linear-gradient(180deg, rgba(150,200,255,.055), rgba(2,5,14,.17));
+  border:1px solid rgba(188,232,255,.22);
+  background:linear-gradient(180deg, rgba(188,232,255,.10), rgba(2,5,14,.17));
   transform-origin:50% 50%;
 }
 .moments-arc-page .slice__wall--1{
   margin:-1.2px;transform:translateZ(-2px);
-  opacity:.58;border-color:rgba(190,220,255,.28);
+  opacity:.62;border-color:rgba(224,248,255,.34);
 }
 .moments-arc-page .slice__wall--2{
   margin:-2.4px;transform:translateZ(-4px);
-  opacity:.36;border-color:rgba(150,200,255,.20);
+  opacity:.40;border-color:rgba(160,214,255,.24);
 }
 .moments-arc-page .slice__wall--3{
   margin:-3.6px;transform:translateZ(-6px);
-  opacity:.22;border-color:rgba(100,150,255,.16);
+  opacity:.26;border-color:rgba(var(--prism-b),.20);
 }
 .moments-arc-page .slice.is-focus .slice__wall--1{
   margin:-2px;transform:translateZ(-4px);
-  opacity:.80;border-color:rgba(210,234,255,.40);
+  opacity:.86;border-color:rgba(228,250,255,.46);
 }
 .moments-arc-page .slice.is-focus .slice__wall--2{
   margin:-4px;transform:translateZ(-8px);
-  opacity:.54;border-color:rgba(170,210,255,.30);
+  opacity:.58;border-color:rgba(178,226,255,.32);
 }
 .moments-arc-page .slice.is-focus .slice__wall--3{
   margin:-6px;transform:translateZ(-12px);
-  opacity:.32;border-color:rgba(120,170,255,.22);
+  opacity:.36;border-color:rgba(var(--prism-b),.26);
 }
 
-/* 顶面 1px 冷白高光带 + 冷调渐隐 */
+/* 顶面 1px 冷白高光带 + 底部折射溢色 */
 .moments-arc-page .slice__edge{
   position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden;
   transform:translateZ(0.1px);
-  background:linear-gradient(180deg, rgba(160,205,255,.16) 0%, rgba(100,150,255,.05) 44%, rgba(100,150,255,.20) 100%);
+  background:
+    radial-gradient(120% 42% at 50% 104%, rgba(var(--prism-a),.16) 0%, rgba(var(--prism-a),0) 68%),
+    linear-gradient(180deg,
+      rgba(190,230,255,.18) 0%,
+      rgba(140,200,255,.04) 44%,
+      rgba(var(--prism-c),.09) 82%,
+      rgba(var(--prism-a),.18) 100%);
 }
 .moments-arc-page .slice__edge::before{
-  content:"";position:absolute;left:6%;right:6%;top:0;height:1px;
+  content:"";position:absolute;left:5%;right:5%;top:0;height:1px;
   background:linear-gradient(90deg,
-    rgba(206,228,255,0),
-    rgba(224,240,255,.60) 18%,
-    rgba(224,240,255,.60) 82%,
-    rgba(206,228,255,0));
+    rgba(206,240,255,0),
+    rgba(248,252,255,.78) 16%,
+    rgba(220,246,255,.70) 40%,
+    rgba(240,236,255,.66) 62%,
+    rgba(248,252,255,.78) 84%,
+    rgba(206,240,255,0));
 }
 .moments-arc-page .slice.is-focus .slice__edge::before{
-  left:4%;right:4%;height:1.5px;
+  left:3%;right:3%;height:1.5px;
   background:linear-gradient(90deg,
-    rgba(214,236,255,0),
-    rgba(240,248,255,.90) 18%,
-    rgba(240,248,255,.90) 82%,
-    rgba(214,236,255,0));
-  box-shadow:0 0 10px rgba(210,236,255,.40);
+    rgba(214,240,255,0),
+    rgba(255,255,255,.95) 16%,
+    rgba(214,246,255,.82) 40%,
+    rgba(236,230,255,.80) 62%,
+    rgba(255,255,255,.95) 84%,
+    rgba(214,240,255,0));
+  box-shadow:0 0 12px rgba(210,240,255,.55), 0 0 26px rgba(120,224,255,.20);
 }
 .moments-arc-page .slice__edge::after{
   content:"";position:absolute;left:0;right:0;top:0;height:58px;
   background:
-    linear-gradient(180deg, rgba(232,244,255,.10), rgba(232,244,255,0)),
-    radial-gradient(82% 42% at 50% 0%, rgba(var(--ice-rgb),.10), rgba(var(--ice-rgb),0) 62%);
+    linear-gradient(180deg, rgba(236,248,255,.12), rgba(236,248,255,0)),
+    radial-gradient(82% 42% at 50% 0%, rgba(var(--ice-rgb),.12), rgba(var(--ice-rgb),0) 62%);
 }
 
-/* 色温：年龄越冷越暗，最近一片带冰蓝高光 */
+/* 色温：年龄越冷越暗，最近一片带青蓝 / 薄荷高光 */
 .moments-arc-page .slice__tint{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .moments-arc-page .slice__tint--cold{
-  background:linear-gradient(168deg, rgba(86,130,206,.16), rgba(6,12,26,.54));
+  background:linear-gradient(168deg, rgba(70,160,255,.20), rgba(8,14,30,.46));
   opacity:calc(var(--age,0) * .82);
 }
 .moments-arc-page .slice__tint--warm{
-  background:radial-gradient(130% 92% at 50% 0%, rgba(150,200,255,.20), rgba(100,150,255,0) 62%);
+  background:
+    radial-gradient(130% 92% at 50% 0%, rgba(150,220,255,.24), rgba(120,224,255,0) 62%),
+    radial-gradient(90% 70% at 12% 106%, rgba(var(--prism-c),.10), rgba(var(--prism-c),0) 68%);
   opacity:calc(var(--warm,0) * .85);
 }
 .moments-arc-page.is-focused .slice:not(.is-focus) .slice__tint--cold{opacity:calc(var(--age,0) * .82 + .16)}
@@ -392,12 +504,36 @@
   content:"";position:absolute;top:-45%;bottom:-45%;left:-62%;width:44%;
   background:linear-gradient(100deg,
     rgba(255,255,255,0),
-    rgba(222,238,255,.16) 38%,
-    rgba(240,248,255,.30) 58%,
+    rgba(180,240,255,.18) 34%,
+    rgba(255,255,255,.34) 54%,
+    rgba(210,180,255,.16) 70%,
     rgba(255,255,255,0));
   mix-blend-mode:screen;
   transform:translateX(-40%) skewX(-14deg);
   opacity:0;
+}
+/* 常驻的液态虹彩：一条极淡的青→紫→薄荷光带缓慢来回，
+   让玻璃在没有交互时也有“流动”感。 */
+.moments-arc-page .slice__sheen::after{
+  content:"";position:absolute;inset:-22%;
+  background:linear-gradient(115deg,
+    rgba(120,224,255,0) 18%,
+    rgba(120,224,255,.07) 36%,
+    rgba(168,148,255,.08) 50%,
+    rgba(126,255,214,.06) 64%,
+    rgba(120,224,255,0) 82%);
+  mix-blend-mode:screen;
+  opacity:.55;
+}
+/* 只让当前 / 聚焦片常驻流动，避免 30+ 张隐藏卡片同时跑背景动画。 */
+.moments-arc-page .slice[aria-current="true"] .slice__sheen::after,
+.moments-arc-page .slice.is-focus .slice__sheen::after{
+  opacity:.8;
+  animation:moments-liquidSheen 18s ease-in-out infinite alternate;
+}
+@keyframes moments-liquidSheen{
+  0%{transform:translate3d(-7%,-2%,0) rotate(-1.5deg)}
+  100%{transform:translate3d(7%,2.5%,0) rotate(1.5deg)}
 }
 @media (hover:hover){
   .moments-arc-page .slice:hover .slice__sheen::before{opacity:1;animation:moments-sheen .95s cubic-bezier(.3,.7,.3,1)}
@@ -416,11 +552,15 @@
   opacity:calc(1 - var(--age,0) * .22);
   transition:opacity .26s ease;
 }
-/* 正文 scrim：让 0.60 透明度的玻璃底仍能保证文字对比度 ≥4.5:1。 */
+/* 正文 scrim：让半透明玻璃底仍能保证文字对比度 ≥4.5:1。 */
 .moments-arc-page .slice__brief::before,
 .moments-arc-page .slice__full::before{
   content:"";position:absolute;inset:7px 8px;z-index:0;pointer-events:none;
-  border-radius:12px;background:rgba(6,10,20,.38);
+  border-radius:12px;
+  background:
+    linear-gradient(180deg, rgba(9,15,30,.46), rgba(3,8,18,.58)),
+    radial-gradient(120% 80% at 16% 0%, rgba(255,255,255,.04), rgba(255,255,255,0) 62%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
 }
 .moments-arc-page .slice__brief > *,
 .moments-arc-page .slice__full > *{position:relative;z-index:1}
@@ -445,10 +585,13 @@
   display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;
 }
 .moments-arc-page .b-thumb{
-  position:relative;margin-top:auto;width:82px;height:82px;border-radius:11px;
+  position:relative;margin-top:auto;width:82px;height:82px;border-radius:12px;
   overflow:hidden;flex:0 0 auto;
-  background:linear-gradient(150deg, rgba(120,160,220,.20), rgba(16,28,50,.46));
-  border:1px solid rgba(255,255,255,.10);
+  background:
+    radial-gradient(120% 120% at 18% 0%, rgba(255,255,255,.20), rgba(255,255,255,0) 58%),
+    linear-gradient(150deg, rgba(120,200,255,.22), rgba(14,26,48,.44));
+  border:1px solid rgba(224,246,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30), 0 8px 18px -14px rgba(0,0,0,.7);
   display:flex;align-items:center;justify-content:center;
 }
 .moments-arc-page .b-thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -463,17 +606,42 @@
 /* ---- 聚焦态（全文） ---- */
 .moments-arc-page .slice__glass{
   position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  opacity:0;visibility:hidden;
+  opacity:0;visibility:hidden;overflow:hidden;
   transition:opacity .5s ease, visibility .5s;
   background:
     var(--frost-noise-soft) 0 0 / 180px 180px repeat,
-    linear-gradient(165deg, rgba(8,14,30,.48), rgba(4,8,20,.62));
+    radial-gradient(100% 76% at 14% -6%, rgba(255,255,255,.12), rgba(255,255,255,0) 58%),
+    linear-gradient(165deg, rgba(10,18,34,.50), rgba(4,9,20,.66));
+}
+/* 聚焦玻璃的液态折射：跟随指针的镜面光斑 + 缓慢流动的斜向光带。 */
+.moments-arc-page .slice__glass::before,
+.moments-arc-page .slice__glass::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  mix-blend-mode:screen;
+}
+.moments-arc-page .slice__glass::before{
+  background:
+    radial-gradient(42% 30% at var(--gx,18%) var(--gy,4%), rgba(255,255,255,.30), rgba(255,255,255,0) 68%),
+    radial-gradient(50% 40% at 86% 100%, rgba(var(--prism-a),.20), rgba(var(--prism-a),0) 72%),
+    radial-gradient(36% 30% at 8% 96%, rgba(var(--prism-c),.12), rgba(var(--prism-c),0) 72%);
+}
+.moments-arc-page .slice__glass::after{
+  background:linear-gradient(112deg,
+    rgba(255,255,255,0) 16%,
+    rgba(210,246,255,.12) 40%,
+    rgba(255,255,255,.02) 50%,
+    rgba(var(--prism-b),.10) 66%,
+    rgba(255,255,255,0) 82%);
+  opacity:.8;
+}
+.moments-arc-page.is-focused .slice.is-focus .slice__glass::after{
+  animation:moments-glassFlow 9s ease-in-out infinite alternate;
 }
 /* backdrop-filter 只在聚焦那一片启用（同一时刻最多 1 片，成本可控） */
 .moments-arc-page.is-focused .slice.is-focus .slice__glass{
   visibility:visible;
-  -webkit-backdrop-filter:blur(14px) saturate(115%);
-  backdrop-filter:blur(14px) saturate(115%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%) brightness(1.06);
+  backdrop-filter:blur(22px) saturate(180%) brightness(1.06);
 }
 .moments-arc-page .slice__full{
   position:absolute;inset:0;
@@ -486,21 +654,22 @@
   width:var(--cw-focus);height:var(--ch-focus);
   border-radius:21px;
   scale:1.28;
-  border-top-color:rgba(240,248,255,.52);
-  border-left-color:rgba(190,222,255,.56);
-  border-right-color:rgba(190,222,255,.56);
-  border-bottom-color:rgba(120,170,255,.24);
+  background-color:var(--glass-fill-strong);
+  border-top-color:rgba(255,255,255,.72);
+  border-left-color:rgba(208,244,255,.62);
+  border-right-color:rgba(208,244,255,.62);
+  border-bottom-color:rgba(140,206,255,.28);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.44),
-    inset 3px 0 0 rgba(210,234,255,.42),
-    inset -3px 0 0 rgba(210,234,255,.42),
-    inset 0 -1px 0 rgba(120,170,255,.18),
-    inset 0 0 0 1px rgba(198,226,255,.10),
-    inset 0 0 34px rgba(3,7,18,.30),
+    inset 0 1px 0 rgba(255,255,255,.62),
+    inset 2.5px 0 0 rgba(214,244,255,.40),
+    inset -2.5px 0 0 rgba(214,244,255,.38),
+    inset 0 -1px 0 rgba(120,206,255,.22),
+    inset 0 0 0 1px rgba(198,230,255,.10),
+    inset 0 0 44px rgba(120,190,255,.10),
     0 2px 5px -3px rgba(0,0,0,.66),
-    0 16px 30px rgba(0,0,0,.50),
-    0 9px 20px -16px rgba(0,0,0,.82),
-    0 0 34px rgba(120,170,255,.10);
+    0 22px 44px -18px rgba(0,0,0,.55),
+    0 0 48px rgba(120,200,255,.16),
+    0 0 90px rgba(150,140,255,.10);
   cursor:default;
 }
 /* 聚焦片正文可选中复制；其余卡片保持不可选，拖动不会误选。 */
@@ -516,8 +685,8 @@
 .moments-arc-page .slice.is-focus .slice__tint--warm{opacity:calc(var(--warm,0) * .55)}
 
 .moments-arc-page .f-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex:0 0 auto}
-.moments-arc-page .f-date{font-size:11px;letter-spacing:.18em;color:rgba(230,240,252,.62);font-variant-numeric:tabular-nums}
-.moments-arc-page .f-sub{font-size:10.5px;letter-spacing:.13em;color:rgba(226,236,248,.34);font-variant-numeric:tabular-nums}
+.moments-arc-page .f-date{font-size:11px;letter-spacing:.18em;color:rgba(238,248,255,.78);font-variant-numeric:tabular-nums}
+.moments-arc-page .f-sub{font-size:10.5px;letter-spacing:.13em;color:rgba(228,242,255,.52);font-variant-numeric:tabular-nums}
 .moments-arc-page .f-rule{height:1px;margin:14px 0 16px;background:linear-gradient(90deg, rgba(255,255,255,.20), rgba(255,255,255,.05) 62%, rgba(255,255,255,0));flex:0 0 auto}
 
 .moments-arc-page .slice__scroll{
@@ -548,14 +717,14 @@
 .moments-arc-page .f-foot{
   flex:0 0 auto;display:flex;align-items:center;gap:16px;
   margin-top:14px;padding-top:13px;
-  border-top:1px solid rgba(255,255,255,.07);
-  font-size:10.5px;letter-spacing:.14em;color:rgba(226,236,248,.40);
+  border-top:1px solid rgba(255,255,255,.10);
+  font-size:10.5px;letter-spacing:.14em;color:rgba(230,242,255,.58);
   font-variant-numeric:tabular-nums;
 }
 .moments-arc-page .f-foot .sp{flex:1}
-.moments-arc-page .f-count{letter-spacing:.18em;color:rgba(226,236,248,.28)}
-.moments-arc-page .f-link{color:rgba(198,222,250,.66);text-decoration:none;letter-spacing:.10em}
-.moments-arc-page .f-link:hover{color:rgba(214,233,255,.95)}
+.moments-arc-page .f-count{letter-spacing:.18em;color:rgba(228,242,255,.42)}
+.moments-arc-page .f-link{color:rgba(212,240,255,.82);text-decoration:none;letter-spacing:.10em}
+.moments-arc-page .f-link:hover{color:rgba(248,253,255,.98);text-shadow:0 0 12px rgba(160,230,255,.45)}
 
 /* 首屏骨架：薄圆柱轮廓 */
 .moments-arc-page .skeleton{
@@ -566,10 +735,13 @@
 }
 .moments-arc-page .skeleton__ring{
   width:min(760px,84vw);height:132px;
-  border:1px solid rgba(255,255,255,.055);
-  border-top-color:rgba(206,224,246,.30);
+  border:1px solid rgba(255,255,255,.06);
+  border-top-color:rgba(226,248,255,.42);
   border-radius:50%;
-  box-shadow:0 -1px 0 rgba(255,255,255,.05) inset;
+  box-shadow:
+    inset 0 -1px 0 rgba(255,255,255,.06),
+    0 -2px 14px rgba(120,224,255,.10),
+    0 0 40px rgba(120,200,255,.08);
   animation:moments-ringBreath 3.4s ease-in-out infinite;
 }
 .moments-arc-page .skeleton__label{
@@ -594,13 +766,18 @@
 .moments-arc-page .ruler__track{position:absolute;left:26px;right:26px;top:0;bottom:0}
 .moments-arc-page .ruler__axis{
   position:absolute;left:26px;right:26px;bottom:16px;height:1px;
-  background:linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.16) 22%, rgba(255,255,255,.16) 78%, rgba(255,255,255,.04));
+  background:linear-gradient(90deg,
+    rgba(255,255,255,.04),
+    rgba(200,240,255,.22) 22%,
+    rgba(190,220,255,.16) 50%,
+    rgba(200,240,255,.22) 78%,
+    rgba(255,255,255,.04));
 }
 .moments-arc-page .tick{
   position:absolute;bottom:16px;width:1px;height:7px;
-  background:rgba(255,255,255,.17);transform:translateX(-.5px);
+  background:rgba(206,236,255,.20);transform:translateX(-.5px);
 }
-.moments-arc-page .tick--year{height:14px;background:rgba(206,224,246,.46)}
+.moments-arc-page .tick--year{height:14px;background:rgba(216,244,255,.50)}
 .moments-arc-page .tick__label{
   position:absolute;bottom:34px;transform:translateX(-50%);
   font-size:10px;letter-spacing:.18em;color:rgba(216,231,250,.58);
@@ -608,21 +785,30 @@
 }
 .moments-arc-page .ruler__cursor{
   position:absolute;bottom:0;width:1px;height:44px;
-  background:linear-gradient(180deg, rgba(255,255,255,0), rgba(214,233,255,.85));
+  background:linear-gradient(180deg, rgba(255,255,255,0), rgba(224,250,255,.9));
   transform:translateX(-.5px);
   will-change:left;
   pointer-events:none;
 }
 .moments-arc-page .ruler__cursor::after{
   content:"";position:absolute;bottom:0;left:-2.5px;width:6px;height:6px;border-radius:50%;
-  background:rgba(224,240,255,.95);box-shadow:0 0 12px rgba(180,214,255,.75);
+  background:rgba(240,253,255,.98);
+  box-shadow:0 0 12px rgba(180,230,255,.85), 0 0 26px rgba(var(--prism-a),.45);
 }
 .moments-arc-page .ruler__bubble{
   position:absolute;bottom:46px;left:50%;transform:translateX(-50%);
-  font-size:10px;letter-spacing:.16em;color:rgba(232,244,255,.82);
+  font-size:10px;letter-spacing:.16em;color:rgba(240,250,255,.88);
   font-variant-numeric:tabular-nums;white-space:nowrap;
-  padding:3px 8px;border-radius:5px;
-  background:rgba(12,18,28,.72);border:1px solid rgba(255,255,255,.10);
+  padding:4px 9px;border-radius:7px;
+  background:
+    radial-gradient(140% 200% at 20% -40%, rgba(255,255,255,.26), rgba(255,255,255,0) 60%),
+    rgba(12,20,34,.66);
+  border:1px solid rgba(220,244,255,.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.40),
+    0 8px 18px -12px rgba(0,0,0,.7);
+  -webkit-backdrop-filter:blur(10px) saturate(160%);
+  backdrop-filter:blur(10px) saturate(160%);
 }
 .moments-arc-page .hint{
   margin:6px auto 0;max-width:1000px;text-align:center;
@@ -635,18 +821,35 @@
 .moments-arc-page .viewswitch{
   position:fixed;right:clamp(18px,3.4vw,44px);bottom:clamp(18px,3vh,30px);z-index:20;
   display:flex;gap:2px;padding:3px;border-radius:999px;
-  background:rgba(13,19,29,.84);
-  border:1px solid rgba(255,255,255,.10);
-  box-shadow:0 6px 20px -10px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.05);
+  background:
+    radial-gradient(120% 200% at 16% -40%, rgba(255,255,255,.28), rgba(255,255,255,0) 58%),
+    linear-gradient(155deg, rgba(255,255,255,.12), rgba(255,255,255,.03) 46%, rgba(120,190,255,.06));
+  border:1px solid rgba(220,242,255,.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.42),
+    inset 0 -1px 0 rgba(120,200,255,.12),
+    0 14px 30px -16px rgba(0,0,0,.8),
+    0 0 26px rgba(120,200,255,.10);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);
+  backdrop-filter:blur(16px) saturate(180%);
 }
 .moments-arc-page .viewswitch button{
-  appearance:none;border:0;background:transparent;color:rgba(226,236,248,.42);
+  appearance:none;border:0;background:transparent;color:rgba(226,236,248,.48);
   font:inherit;font-size:10.5px;letter-spacing:.18em;
   padding:7px 15px;border-radius:999px;cursor:pointer;
-  transition:color .3s, background .3s;
+  transition:color .3s, background .3s, box-shadow .3s, text-shadow .3s;
 }
-.moments-arc-page .viewswitch button:hover{color:rgba(236,244,255,.82)}
-.moments-arc-page .viewswitch button.is-on{color:rgba(244,249,255,.95);background:rgba(255,255,255,.10)}
+.moments-arc-page .viewswitch button:hover{color:rgba(240,247,255,.90)}
+.moments-arc-page .viewswitch button.is-on{
+  color:rgba(248,252,255,.98);
+  background:linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.58),
+    inset 0 -1px 0 rgba(120,200,255,.16),
+    0 2px 8px -2px rgba(0,0,0,.5),
+    0 0 16px rgba(150,220,255,.18);
+  text-shadow:0 0 10px rgba(190,236,255,.35);
+}
 .moments-arc-page .viewswitch button:focus-visible{outline:1px solid rgba(186,214,250,.6);outline-offset:2px}
 
 /* ============================================================
@@ -666,14 +869,52 @@
 .moments-arc-page .list{max-width:648px;margin:0 auto;display:flex;flex-direction:column;gap:13px}
 .moments-arc-page .bubble{
   position:relative;
-  border:1px solid rgba(255,255,255,.10);border-radius:15px;
-  background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+  isolation:isolate;
+  border:1px solid rgba(214,240,255,.16);border-radius:15px;
+  background:
+    radial-gradient(120% 100% at 12% -10%, rgba(255,255,255,.16), rgba(255,255,255,0) 60%),
+    linear-gradient(158deg, rgba(255,255,255,.09), rgba(140,200,255,.03) 45%, rgba(10,20,40,.10));
+  background-color:rgba(8,15,30,.30);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -1px 0 rgba(120,200,255,.12),
+    0 14px 30px -18px rgba(0,0,0,.6);
   padding:20px 22px 17px;
   text-align:left;
   cursor:pointer;
-  transition:border-color .3s, background .3s, transform .3s;
+  transition:border-color .3s, background .3s, transform .3s, box-shadow .3s;
 }
-.moments-arc-page .bubble:hover{border-color:rgba(255,255,255,.20);background:linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.022))}
+.moments-arc-page .bubble::before{
+  content:"";position:absolute;inset:-1px;z-index:2;border-radius:inherit;padding:1px;
+  pointer-events:none;
+  background:conic-gradient(from 205deg at 50% 50%,
+    rgba(255,255,255,.70) 0deg,
+    rgba(var(--prism-a),.28) 64deg,
+    rgba(255,255,255,.04) 112deg,
+    rgba(var(--prism-b),.24) 176deg,
+    rgba(var(--prism-c),.26) 260deg,
+    rgba(255,255,255,.62) 330deg,
+    rgba(255,255,255,.70) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  opacity:.42;
+  transition:opacity .3s ease;
+}
+.moments-arc-page .bubble:hover{
+  border-color:rgba(220,246,255,.30);
+  background:
+    radial-gradient(120% 100% at 12% -10%, rgba(255,255,255,.22), rgba(255,255,255,0) 60%),
+    linear-gradient(158deg, rgba(255,255,255,.12), rgba(140,200,255,.045) 45%, rgba(10,20,40,.10));
+  transform:translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.48),
+    inset 0 -1px 0 rgba(120,200,255,.16),
+    0 20px 38px -20px rgba(0,0,0,.65),
+    0 0 26px rgba(120,200,255,.08);
+}
+.moments-arc-page .bubble:hover::before{opacity:.78}
 .moments-arc-page .bubble__head{display:flex;align-items:baseline;gap:10px;font-variant-numeric:tabular-nums}
 .moments-arc-page .bubble__date{font-size:11px;letter-spacing:.16em;color:rgba(226,236,248,.52)}
 .moments-arc-page .bubble__day{font-size:10px;letter-spacing:.10em;color:rgba(226,236,248,.26)}
@@ -685,7 +926,7 @@
 .moments-arc-page .bubble__media .f-media img{height:100%;max-height:none}
 .moments-arc-page .bubble__foot{margin-top:11px;font-size:10px;letter-spacing:.14em;color:rgba(226,236,248,.28);font-variant-numeric:tabular-nums}
 .moments-arc-page .list__title{
-  text-align:center;font-size:10px;letter-spacing:.34em;color:rgba(226,236,248,.26);
+  text-align:center;font-size:10px;letter-spacing:.34em;color:rgba(228,242,255,.38);
   margin:0 0 26px;text-transform:uppercase;
 }
 
@@ -731,17 +972,25 @@
   .moments-arc-page .deck .slice .slice__glass{display:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .moments-arc-page .slice__full{padding:22px 20px 18px}
   .moments-arc-page .f-body{font-size:14.5px;line-height:1.8}
-  .moments-arc-page .masthead{padding-top:20px}
   .moments-arc-page .brand__en, .moments-arc-page .readout__rule{display:none}
   .moments-arc-page .timeline{padding-bottom:16px}
   .moments-arc-page .ruler{height:56px}
   .moments-arc-page .ruler__bubble{display:none}
   .moments-arc-page .hint{display:none}
   .moments-arc-page .viewswitch{bottom:14px;right:14px}
+  /* 移动端：液态玻璃保留半透明与高光，但关掉实时模糊，优先滚动流畅度 */
+  .moments-arc-page .masthead{padding-top:20px;padding-left:16px;padding-right:16px;gap:14px}
+  .moments-arc-page .readout{padding:4px 9px 3px;gap:6px}
+  .moments-arc-page .readout__index{font-size:9.5px;letter-spacing:.14em}
+  .moments-arc-page .viewswitch,
+  .moments-arc-page .readout,
+  .moments-arc-page .backlink,
+  .moments-arc-page .ruler__bubble,
+  .moments-arc-page .stage-error{-webkit-backdrop-filter:none;backdrop-filter:none}
   /* 移动端：雨量减半、光晕收小，优先保证正文可读 */
-  .moments-arc-page .bg__mist{opacity:.55}
+  .moments-arc-page .bg__mist{opacity:.60;animation:none}
   .moments-arc-page .bg__lamp{
-    opacity:.45;
+    opacity:.45;animation:none;
     background:
       radial-gradient(circle at 50% 45%, rgba(214,232,255,.18) 0%, rgba(120,170,255,.075) 38%, rgba(42,90,168,0) 72%);
   }
@@ -764,6 +1013,10 @@
 @media (prefers-reduced-motion:reduce){
   .moments-arc-page .bg__rain{animation:none;will-change:auto}
   .moments-arc-page .bg__lamp, .moments-arc-page .bg__reflect, .moments-arc-page .bg__mist{animation:none}
+  .moments-arc-page .bg__mist{will-change:auto}
+  .moments-arc-page.is-focused .slice.is-focus .slice__glass::after{animation:none}
+  .moments-arc-page .slice[aria-current="true"] .slice__sheen::after,
+  .moments-arc-page .slice.is-focus .slice__sheen::after{animation:none;opacity:.45}
   .moments-arc-page .skeleton__ring{animation:none}
   .moments-arc-page .slice__sheen::before{animation:none !important;opacity:0 !important}
   .moments-arc-page .slice{transition:opacity .35s ease, border-color .3s}
@@ -777,10 +1030,17 @@
 .moments-arc-page .stage-error{
   position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
   z-index:8;max-width:min(420px,84vw);
-  padding:18px 26px;border-radius:14px;
-  border:1px solid rgba(255,255,255,.12);
-  background:rgba(7,11,18,.94);
-  color:rgba(233,241,251,.92);
+  padding:18px 26px;border-radius:16px;
+  border:1px solid rgba(220,244,255,.22);
+  background:
+    radial-gradient(120% 120% at 18% -20%, rgba(255,255,255,.16), rgba(255,255,255,0) 58%),
+    rgba(7,13,26,.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.34),
+    0 18px 36px -20px rgba(0,0,0,.8);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%);
+  color:rgba(240,247,255,.94);
   font-size:14px;line-height:1.7;letter-spacing:.08em;text-align:center;
 }
 .moments-arc-page .stage-error__hint{
@@ -793,15 +1053,37 @@
 .moments-arc-page .backlink{
   position: fixed; left: 28px; bottom: 140px; z-index: 40;
   font-size: 12px; letter-spacing: .08em; text-decoration: none;
-  color: rgba(226,234,245,.55);
-  padding: 6px 12px; border-radius: 999px;
-  border: 1px solid rgba(200,220,245,.14);
-  background: rgba(10,15,23,.80);
-  transition: color .25s ease, border-color .25s ease, background .25s ease;
+  color: rgba(230,242,255,.66);
+  padding:7px 14px; border-radius: 999px;
+  border: 1px solid rgba(214,240,255,.16);
+  background:
+    radial-gradient(140% 200% at 18% -40%, rgba(255,255,255,.24), rgba(255,255,255,0) 58%),
+    linear-gradient(158deg, rgba(255,255,255,.09), rgba(120,190,255,.04) 52%, rgba(10,20,40,.12));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.36),
+    0 10px 22px -14px rgba(0,0,0,.7);
+  -webkit-backdrop-filter:blur(12px) saturate(170%);
+  backdrop-filter:blur(12px) saturate(170%);
+  transition: color .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease;
 }
-.moments-arc-page .backlink:hover{ color: rgba(230,242,255,.94); border-color: rgba(150,200,255,.40); background: rgba(12,22,40,.55); }
+.moments-arc-page .backlink:hover{
+  color: rgba(248,252,255,.98);
+  border-color: rgba(190,232,255,.46);
+  background:
+    radial-gradient(140% 200% at 18% -40%, rgba(255,255,255,.30), rgba(255,255,255,0) 58%),
+    linear-gradient(158deg, rgba(255,255,255,.14), rgba(120,190,255,.07) 52%, rgba(10,20,40,.12));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.48),
+    0 0 24px rgba(120,200,255,.16),
+    0 10px 22px -14px rgba(0,0,0,.7);
+}
 @media (max-width: 768px){
   .moments-arc-page .backlink{ left: 14px; bottom: 124px; font-size: 11px; padding: 5px 10px; }
+}
+/* 不支持 mask 描边的浏览器：隐藏渐变环，避免整面彩光盖住正文 */
+@supports not ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+  .moments-arc-page .slice::before,
+  .moments-arc-page .bubble::before{display:none}
 }
 
 </style>

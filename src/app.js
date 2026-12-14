@@ -507,6 +507,28 @@
 
     wrapInlineImages(el.querySelector('.slice__full'));
 
+    /* Liquid Glass：镜面高光跟随指针。
+       只写 --gx/--gy 两个 CSS 变量，由 .slice::after 与 .slice__glass::before
+       消费；rAF 合并事件，每帧最多一次 getBoundingClientRect。 */
+    var glareRaf = 0, glareX = 0, glareY = 0;
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      glareX = e.clientX; glareY = e.clientY;
+      if (glareRaf) return;
+      glareRaf = requestAnimationFrame(function () {
+        glareRaf = 0;
+        var r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        el.style.setProperty('--gx', (clamp((glareX - r.left) / r.width, 0, 1) * 100).toFixed(1) + '%');
+        el.style.setProperty('--gy', (clamp((glareY - r.top) / r.height, 0, 1) * 100).toFixed(1) + '%');
+      });
+    }, { passive: true });
+    el.addEventListener('pointerleave', function () {
+      if (glareRaf) { cancelAnimationFrame(glareRaf); glareRaf = 0; }
+      el.style.removeProperty('--gx');
+      el.style.removeProperty('--gy');
+    });
+
     el.querySelectorAll('img').forEach(function (img) {
       img.addEventListener('error', function () {
         var box = img.closest('.b-thumb, .f-media');
