@@ -1,0 +1,75 @@
+{
+  "note": "Halo SinglePage 备份：旧 /about 页面（重复 slug）。删除前只读导出，用于回滚。",
+  "exportedAt": "2026-12-15",
+  "site": "https://yijianhao.cn",
+  "kind": "SinglePage",
+  "name": "373a5f79-f44f-441a-9df1-85a4f553ece8",
+  "page": {
+    "apiVersion": "content.halo.run/v1alpha1",
+    "kind": "SinglePage",
+    "metadata": {
+      "name": "373a5f79-f44f-441a-9df1-85a4f553ece8"
+    },
+    "spec": {
+      "allowComment": true,
+      "baseSnapshot": "4f67c850-1960-4353-ae4b-c6d579539506",
+      "cover": "",
+      "deleted": true,
+      "excerpt": {
+        "autoGenerate": false,
+        "raw": "这是一个自定义页面，你可以在后台的 页面 -> 自定义页面 找到它，你可以用于新建关于页面、联系我们页面等等。"
+      },
+      "headSnapshot": "1aae78d2-3677-4a19-81c8-335bba001093",
+      "htmlMetas": [],
+      "owner": "yijianhao",
+      "pinned": false,
+      "priority": 0,
+      "publish": true,
+      "publishTime": "2023-05-12T04:00:48.271565864Z",
+      "releaseSnapshot": "1aae78d2-3677-4a19-81c8-335bba001093",
+      "slug": "about",
+      "template": "",
+      "title": "关于",
+      "visible": "PUBLIC"
+    },
+    "status": {
+      "phase": "PUBLISHED",
+      "permalink": "/about",
+      "inProgress": false,
+      "excerpt": "这是一个自定义页面，你可以在后台的 页面 -> 自定义页面 找到它，你可以用于新建关于页面、联系我们页面等等。",
+      "contributors": ["yijianhao"],
+      "lastModifyTime": "2026-12-15T02:13:14.089357055Z",
+      "conditions": [
+        {
+          "type": "PUBLISHED",
+          "status": "TRUE",
+          "reason": "Published",
+          "message": "SinglePage published successfully.",
+          "lastTransitionTime": "2023-05-12T04:00:48.271522786Z"
+        },
+        {
+          "type": "DRAFT",
+          "status": "TRUE",
+          "reason": "DraftedSuccessfully",
+          "message": "Drafted page successfully",
+          "lastTransitionTime": "2023-05-12T04:00:48.137440266Z"
+        }
+      ]
+    }
+  },
+  "renderedContentHtml": "<h2><strong>关于页面</strong></h2><p>这是一个自定义页面，你可以在后台的 <code>页面</code> -&gt; <code>自定义页面</code> 找到它，你可以用于新建关于页面、联系我们页面等等。</p><blockquote><p>这是一篇自动生成的页面，你可以在后台删除它。</p></blockquote>",
+  "snapshot": {
+    "name": "1aae78d2-3677-4a19-81c8-335bba001093",
+    "parentSnapshotName": "4f67c850-1960-4353-ae4b-c6d579539506",
+    "rawType": "markdown",
+    "patchedRawMarkdown": "这里是「易健豪的博客-日月逝矣岁不我与」，一个用文字记录技术笔记与日常片段的个人站点。\n\n## 站点说明\n\n副标题：寒蝉凄切 对长亭晚，骤雨初歇。域名 yijianhao.cn，内容以文章与瞬间两种形态呈现。\n\n## 可以看什么\n\n- [文章](/archives)：按时间归档的长文与技术笔记。\n- [瞬间](/moments)：短句、片段与零散记录，弧面切片方式浏览。\n- [分类](/categories) 与 [标签](/tags)：按主题横向查找内容。\n\n## 关于本页\n\n本页是站点唯一的独立页面，用于说明站点定位与浏览入口；内容会随站点演进调整。",
+    "rawPatch": "[{\"source\":{\"position\":0,\"lines\":[\"<h2><strong>关于页面</strong></h2>...\"]},\"target\":{\"position\":0,\"lines\":[\"...\"]},\"type\":\"CHANGE\"}]",
+    "subjectRef": {
+      "group": "content.halo.run",
+      "kind": "SinglePage",
+      "name": "373a5f79-f44f-441a-9df1-85a4f553ece8",
+      "version": "v1alpha1"
+    }
+  },
+  "restore": "如需恢复：POST /apis/content.halo.run/v1alpha1/singlepages 提交 page 对象（去掉 metadata.uid/resourceVersion，spec.deleted 改 false），再用 PUT /apis/api.console.halo.run/v1alpha1/singlepages/{name}/content 写入 renderedContentHtml，最后 PUT .../publish。"
+}
