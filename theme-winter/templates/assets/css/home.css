@@ -29,3 +29,13 @@
 
 /* 深色卡片自带夜间令牌，避免日间模式下深底配深字 */
 .hero__poster,.mcard{--c-text:#F3F8FF;--c-text-2:rgba(231,242,255,.70);--c-text-3:rgba(226,238,255,.58);--c-text-4:rgba(226,238,255,.40);--c-ice-2:#E3F0FF;--c-aqua-2:#A5EFE9;--c-hair:rgba(200,224,255,.12)}
+
+/* 暖冬：低角度暖阳 + 蜜桃光束（覆盖冰蓝光带） */
+.hero__band{background:linear-gradient(100deg,transparent 18%,rgba(226,160,82,.13) 38%,rgba(255,196,142,.18) 52%,rgba(227,178,95,.10) 66%,transparent 84%)}
+.hero::after{content:"";position:absolute;left:-10%;bottom:-30%;width:70vw;height:70vw;max-width:760px;max-height:760px;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(255,176,110,.16),rgba(255,176,110,.05) 46%,transparent 68%)}
+@media (max-width:880px){.hero::after{display:none}}
+/* 雪帽：卡片顶部一层薄雪 */
+.hero__poster::before,.mcard::before,.card__cover::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,248,236,.55),rgba(255,248,236,0));border-radius:var(--r-lg) var(--r-lg) 0 0}
+.card__cover::before{border-radius:var(--r-md) var(--r-md) 0 0}

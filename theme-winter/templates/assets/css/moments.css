@@ -4,24 +4,24 @@ html,body{margin:0;padding:0}
 body{background:var(--c-void);color:var(--c-text);font-family:var(--f-sans);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%}
 /* 冰海页固定夜间令牌：日间模式也不会反色（页面自带暗色冰海背景） */
-.m-page{--c-void:#04080F;--c-surface:#08111E;--c-hair:rgba(198,224,255,.10);--c-hair-2:rgba(198,224,255,.20);--c-hair-3:rgba(210,232,255,.34);
-  --c-text:#F3F8FF;--c-text-2:rgba(231,242,255,.68);--c-text-3:rgba(231,242,255,.46);--c-text-4:rgba(231,242,255,.28);
-  --c-ice:#B7D9FF;--c-ice-2:#E3F0FF;--c-aqua:#49D2C8;--c-aqua-2:#A5EFE9;--glass:rgba(9,18,32,.58);
+.m-page{--c-void:#0B0E0B;--c-surface:#14150F;--c-hair:rgba(244,224,196,.10);--c-hair-2:rgba(244,224,196,.20);--c-hair-3:rgba(248,230,204,.34);
+  --c-text:#F8F0E2;--c-text-2:rgba(248,240,226,.70);--c-text-3:rgba(248,240,226,.48);--c-text-4:rgba(248,240,226,.30);
+  --c-ice:#EFCB92;--c-ice-2:#FFE9C7;--c-aqua:#E2A052;--c-aqua-2:#F5C98D;--c-gold:#E3B25F;--c-red:#B8503F;--glass:rgba(18,19,14,.58);
   color:var(--c-text);color-scheme:dark}
-.m-page .nav.is-scrolled{background:rgba(5,8,16,.72)}
-.m-page .nav__drawer{background:rgba(6,10,20,.97)}
+.m-page .nav.is-scrolled{background:rgba(12,12,9,.74)}
+.m-page .nav__drawer{background:rgba(12,12,9,.97)}
 .m-page{padding-bottom:120px}
 .m-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
-  radial-gradient(120% 80% at 50% -10%,#0B1A2E 0%,#060D18 46%,#04080F 100%)}
+  radial-gradient(120% 80% at 50% -10%,#1A1810 0%,#0E0F0B 48%,#0B0E0B 100%)}
 .m-bg__aurora{position:absolute;left:50%;top:-38vh;width:150vw;height:80vh;transform:translateX(-50%) rotate(-8deg);
   background:
-    radial-gradient(38% 46% at 32% 40%,rgba(73,210,200,.20),transparent 70%),
-    radial-gradient(34% 42% at 62% 32%,rgba(183,217,255,.18),transparent 72%),
-    radial-gradient(30% 40% at 78% 48%,rgba(165,239,233,.14),transparent 70%);
+    radial-gradient(38% 46% at 30% 38%,rgba(226,160,82,.22),transparent 70%),
+    radial-gradient(34% 42% at 60% 30%,rgba(255,196,142,.18),transparent 72%),
+    radial-gradient(30% 40% at 80% 46%,rgba(184,80,63,.12),transparent 70%);
   filter:saturate(.9);opacity:.9;pointer-events:none}
 .m-bg__glow{position:absolute;left:50%;bottom:-30vh;width:120vw;height:60vh;transform:translateX(-50%);
-  background:radial-gradient(50% 60% at 50% 60%,rgba(73,210,200,.10),transparent 70%);pointer-events:none}
-.m-bg__vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,transparent 50%,rgba(2,5,10,.72) 100%)}
+  background:radial-gradient(50% 60% at 50% 60%,rgba(226,160,82,.12),transparent 70%);pointer-events:none}
+.m-bg__vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,transparent 50%,rgba(6,6,4,.74) 100%)}
 
 /* 雪尘：纯 CSS，两层不同速度 */
 .m-snow{position:absolute;inset:-12% -12% 0;pointer-events:none;opacity:.55;
@@ -52,7 +52,7 @@ img{max-width:100%}
 .m-head{max-width:var(--w-read);margin:0 auto 42px}
 .m-head__eyebrow{font:600 11px/1 var(--f-mono);letter-spacing:.2em;color:var(--c-aqua-2);text-transform:uppercase}
 .m-head__title{font-size:var(--fs-display);line-height:1;letter-spacing:-.03em;margin:18px 0 14px;
-  background:linear-gradient(180deg,#FFFFFF 0%,#CFE6FF 42%,rgba(183,217,255,.55) 100%);
+  background:linear-gradient(180deg,#FFF8EC 0%,#FFE3BC 42%,rgba(239,203,146,.62) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .m-head__lede{color:var(--c-text-2);font-size:16px;line-height:1.85;max-width:36em}
 .m-head__meta{display:flex;gap:10px;align-items:center;margin-top:18px;font:500 12px/1 var(--f-mono);color:var(--c-text-3);letter-spacing:.08em}
@@ -61,7 +61,7 @@ img{max-width:100%}
 /* 冰层列表 */
 .m-ice{max-width:760px;margin:0 auto;position:relative}
 .m-ice::before{content:"";position:absolute;left:7px;top:6px;bottom:0;width:1px;
-  background:linear-gradient(to bottom,rgba(183,217,255,.26),rgba(73,210,200,.16) 40%,transparent)}
+  background:linear-gradient(to bottom,rgba(239,203,146,.28),rgba(226,160,82,.16) 40%,transparent)}
 .m-year{position:sticky;top:calc(var(--nav-h) + 8px);z-index:2;display:flex;align-items:center;gap:12px;margin:30px 0 14px;padding-left:24px}
 .m-year:first-child{margin-top:0}
 .m-year__label{font:600 12px/1 var(--f-mono);letter-spacing:.14em;color:var(--c-ice-2);
@@ -73,13 +73,13 @@ img{max-width:100%}
 .floe{position:relative;margin:0 0 12px;padding-left:24px}
 .floe::before{content:"";position:absolute;left:3px;top:26px;width:9px;height:9px;border-radius:50%;
   background:#0B1728;border:1px solid var(--c-hair-3);transition:background var(--t-2) var(--e-out),box-shadow var(--t-2) var(--e-out)}
-.floe.is-open::before,.floe:hover::before{background:var(--c-aqua);box-shadow:0 0 0 4px rgba(73,210,200,.12),0 0 14px rgba(73,210,200,.5)}
-.floe__card{border-radius:var(--r-lg);border:1px solid var(--c-hair);background:
-  linear-gradient(180deg,rgba(18,32,52,.62),rgba(9,17,30,.52));
+.floe.is-open::before,.floe:hover::before{background:var(--c-aqua);box-shadow:0 0 0 4px rgba(226,160,82,.12),0 0 14px rgba(226,160,82,.45)}
+.floe__card{position:relative;border-radius:var(--r-lg);border:1px solid var(--c-hair);background:
+  linear-gradient(180deg,rgba(38,32,22,.62),rgba(18,17,12,.55));
   box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 18px 34px -22px rgba(0,0,0,.9);
   overflow:hidden;transition:border-color var(--t-2) var(--e-out),transform var(--t-2) var(--e-out),box-shadow var(--t-2) var(--e-out)}
 .floe__card:hover{border-color:var(--c-hair-2);transform:translateY(-1px)}
-.floe.is-open .floe__card{border-color:rgba(73,210,200,.28);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 24px 48px -26px rgba(0,0,0,.95),0 0 0 1px rgba(73,210,200,.08)}
+.floe.is-open .floe__card{border-color:rgba(226,160,82,.30);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 24px 48px -26px rgba(0,0,0,.95),0 0 0 1px rgba(73,210,200,.08)}
 .floe__head{display:flex;gap:16px;align-items:flex-start;width:100%;text-align:left;padding:18px 20px;background:none;border:0;cursor:pointer;color:inherit;font:inherit}
 .floe__date{flex:0 0 62px;display:flex;flex-direction:column;gap:3px;font-family:var(--f-mono)}
 .floe__date b{font-size:19px;line-height:1;letter-spacing:-.01em;color:var(--c-ice-2);font-weight:600}
@@ -93,7 +93,7 @@ img{max-width:100%}
 .floe__chev{flex:0 0 22px;height:22px;margin-top:2px;position:relative;border-radius:50%;border:1px solid var(--c-hair-2);transition:transform var(--t-3) var(--e-out),border-color var(--t-2)}
 .floe__chev::before,.floe__chev::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:1px;background:var(--c-ice);transform:translate(-50%,-50%)}
 .floe__chev::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform var(--t-3) var(--e-out)}
-.floe.is-open .floe__chev{transform:rotate(180deg);border-color:rgba(73,210,200,.4)}
+.floe.is-open .floe__chev{transform:rotate(180deg);border-color:rgba(226,160,82,.4)}
 .floe.is-open .floe__chev::after{transform:translate(-50%,-50%) rotate(0)}
 
 .floe__body{display:none;padding:0 20px 20px}
@@ -133,3 +133,17 @@ img{max-width:100%}
   .m-snow,.m-snow::after,.m-loading__bar{animation:none}
   .floe__card,.floe__chev{transition:none}
 }
+
+/* 雪帽：卡片顶部薄雪（不遮挡文字） */
+.floe__card::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,249,238,.55),rgba(255,249,238,0));border-radius:var(--r-lg) var(--r-lg) 0 0}
+/* 金色回纹角饰 */
+.floe__card::after{content:"";position:absolute;right:10px;bottom:10px;width:13px;height:13px;pointer-events:none;
+  border-right:1px solid rgba(227,178,95,.38);border-bottom:1px solid rgba(227,178,95,.38);border-radius:0 0 4px 0}
+.floe.is-open .floe__card::after{display:none}
+/* 折叠态缩略图 */
+.floe__thumb{flex:0 0 64px;width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--c-hair-2);background:#14150F;position:relative}
+.floe__thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.floe__thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,246,232,.18),transparent 40%);pointer-events:none}
+@media (max-width:880px){.floe__thumb{flex:0 0 54px;width:54px;height:54px;border-radius:10px}}
+@media (prefers-reduced-motion:reduce){.m-snow,.m-snow::after{animation:none;opacity:.35}}
