@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(head = ~{::head-extra}, content = ~{::content})}">
+<th:block th:fragment="head-extra">
+  <title th:text="'标签 - ' + ${site.title}">标签</title>
+  <meta name="description" th:content="'浏览 ' + ${site.title} + ' 的全部标签。'" />
+  <link rel="stylesheet" th:href="@{/assets/css/ui.css?v={v}(v=${theme.spec.version})}" />
+  <link rel="stylesheet" th:href="@{/assets/css/list.css?v={v}(v=${theme.spec.version})}" />
+</th:block>
+<th:block th:fragment="content">
+<div class="wrap">
+  <header class="page-head">
+    <span class="eyebrow" th:text="'Tags · ' + ${tags.size()}">Tags</span>
+    <h1 class="page-head__title">标签</h1>
+    <p class="page-head__desc">字号与上标数字代表该标签下的文章数量。</p>
+  </header>
+
+  <div class="tag-cloud">
+    <a th:each="tag : ${tags}" th:href="@{${tag.status.permalink}}"
+       th:attr="data-w=${tag.status.visiblePostCount >= 10 ? '3' : (tag.status.visiblePostCount >= 4 ? '2' : '1')}">
+      <span th:text="${tag.spec.displayName}">标签</span>
+      <sup th:text="${tag.status.visiblePostCount}">0</sup>
+    </a>
+  </div>
+</div>
+</th:block>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org">
+<body>
+<footer class="footer" th:fragment="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <div class="footer__name" th:text="${site.title}">易健豪的博客</div>
+        <div class="footer__slogan" th:text="${site.subtitle != null and site.subtitle != '' ? site.subtitle : '日月逝矣 岁不我与'}">日月逝矣 岁不我与</div>
+      </div>
+      <div class="footer__col">
+        <h4>Navigate</h4>
+        <a th:href="@{/archives}">文章</a>
+        <a th:href="@{/archives#years}">归档</a>
+        <a th:href="@{/categories}">分类</a>
+        <a th:href="@{/moments}">瞬间</a>
+        <a th:href="@{/about}">关于</a>
+      </div>
+      <div class="footer__col">
+        <h4>Elsewhere</h4>
+        <a th:href="@{/rss.xml}">RSS</a>
+        <a th:href="@{/search}">搜索</a>
+        <a th:href="@{/tags}">标签</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span th:text="'© 2026 ' + ${site.title} + ' · Powered by Halo'">© 2026 · Powered by Halo</span>
+      <span>桂ICP备2022003186号 · 桂公网安备45072202000579号</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

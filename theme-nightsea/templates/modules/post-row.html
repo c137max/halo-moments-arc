@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org">
+<body>
+<li th:fragment="row (post)" class="post-row">
+  <div class="post-row__date">
+    <b th:text="${#temporals.format(post.spec.publishTime, 'MM-dd')}">01-01</b>
+    <span th:text="${#temporals.format(post.spec.publishTime, 'yyyy')}">2026</span>
+  </div>
+  <div class="post-row__main">
+    <h3 class="post-row__title">
+      <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}">文章标题</a>
+    </h3>
+    <p class="post-row__excerpt" th:text="${post.status.excerpt}">摘要</p>
+  </div>
+  <div class="post-row__side">
+    <span class="chip" th:if="${post.categories != null and !post.categories.isEmpty()}"
+          th:text="${post.categories[0].spec.displayName}">分类</span>
+    <span th:text="${post.stats.visit} + ' 阅读'">0 阅读</span>
+  </div>
+</li>
+</body>
+</html>

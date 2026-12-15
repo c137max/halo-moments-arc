@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(head = ~{::head-extra}, content = ~{::content})}">
+<th:block th:fragment="head-extra">
+  <title th:text="'搜索 - ' + ${site.title}">搜索</title>
+  <meta name="description" th:content="'在 ' + ${site.title} + ' 中搜索文章、页面与瞬间。'" />
+  <link rel="stylesheet" th:href="@{/assets/css/ui.css?v={v}(v=${theme.spec.version})}" />
+  <link rel="stylesheet" th:href="@{/assets/css/search.css?v={v}(v=${theme.spec.version})}" />
+</th:block>
+<th:block th:fragment="content">
+<div class="wrap">
+  <header class="page-head">
+    <span class="eyebrow">Search</span>
+    <h1 class="page-head__title">搜索</h1>
+    <p class="page-head__desc">输入关键词，检索文章、独立页面与瞬间。</p>
+  </header>
+
+  <form class="search-form" th:action="@{/search}" method="get" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+    <input type="text" name="keyword" th:value="${searchResult.keyword}" placeholder="输入关键词搜索…"
+           autocomplete="off" aria-label="搜索关键词" />
+    <button type="submit">搜索</button>
+  </form>
+
+  <p class="search-stat" th:if="${searchResult.keyword != null and searchResult.keyword != ''}"
+     th:text="'“' + ${searchResult.keyword} + '” 共 ' + ${searchResult.total} + ' 条结果 · ' + ${searchResult.processingTimeMillis} + 'ms'">共 0 条结果</p>
+
+  <div class="search-empty" th:if="${searchResult.keyword == null or searchResult.keyword == ''}">
+    输入关键词开始搜索。
+  </div>
+
+  <div class="search-empty" th:if="${searchResult.keyword != null and searchResult.keyword != '' and (searchResult.hits == null or searchResult.hits.isEmpty())}">
+    <span th:text="'没有找到与 “' + ${searchResult.keyword} + '” 相关的内容，换个词试试。'">没有找到相关内容。</span>
+  </div>
+
+  <div class="search-list" th:if="${searchResult.hits != null and !searchResult.hits.isEmpty()}">
+    <article class="search-hit reveal" th:each="item : ${searchResult.hits}">
+      <div class="search-hit__head">
+        <a class="search-hit__title" th:href="@{${item.permalink}}" th:utext="${item.title}">结果标题</a>
+        <span class="search-hit__type"
+              th:text="${#strings.contains(item.type, 'post') ? '文章' : (#strings.contains(item.type, 'page') ? '页面' : (#strings.contains(item.type, 'moment') ? '瞬间' : (#strings.contains(item.type, 'category') ? '分类' : (#strings.contains(item.type, 'tag') ? '标签' : '内容'))))}">文章</span>
+      </div>
+      <p class="search-hit__desc" th:utext="${item.description}">结果描述</p>
+      <div class="search-hit__meta">
+        <time th:if="${item.creationTimestamp != null}" th:text="${#temporals.format(item.creationTimestamp, 'yyyy-MM-dd')}">2026-01-01</time>
+      </div>
+    </article>
+  </div>
+</div>
+</th:block>
+</html>

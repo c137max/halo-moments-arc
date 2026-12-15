@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org">
+<body>
+<article th:fragment="postCard (post, featured)" class="card reveal" th:classappend="${featured ? 'card--featured' : ''}">
+  <a class="card__cover" th:href="@{${post.status.permalink}}" th:aria-label="${post.spec.title}">
+    <th:block th:if="${post.spec.cover != null and post.spec.cover != ''}"
+              th:with="cos=${#strings.contains(post.spec.cover, 'myqcloud.com')}, sep=${#strings.contains(post.spec.cover, '?') ? '&#38;' : '?'}">
+      <img th:src="${cos ? post.spec.cover + sep + 'imageMogr2/format/webp/thumbnail/960x/quality/82' : post.spec.cover}"
+           th:attr="srcset=${cos ? post.spec.cover + sep + 'imageMogr2/format/webp/thumbnail/480x/quality/80 480w, ' + post.spec.cover + sep + 'imageMogr2/format/webp/thumbnail/960x/quality/82 960w, ' + post.spec.cover + sep + 'imageMogr2/format/webp/thumbnail/1440x/quality/82 1440w' : null},
+                    sizes=${featured ? '(max-width:560px) 92vw, (max-width:880px) 88vw, 560px' : '(max-width:560px) 92vw, (max-width:880px) 44vw, 340px'},
+                    loading=${featured ? 'eager' : 'lazy'},
+                    fetchpriority=${featured ? 'high' : 'auto'},
+                    decoding='async'"
+           th:alt="${post.spec.title}" />
+    </th:block>
+    <div th:if="${post.spec.cover == null or post.spec.cover == ''}"
+         class="art"
+         th:classappend="${#strings.length(post.spec.title) % 3 == 0 ? 'art--ice' : (#strings.length(post.spec.title) % 3 == 1 ? 'art--aqua' : 'art--dusk')}">
+      <span class="art__glyph" th:text="${#strings.length(post.spec.title) > 0 ? #strings.substring(post.spec.title, 0, 1) : '文'}">文</span>
+      <span class="art__tag" th:text="${post.categories != null and !post.categories.isEmpty() ? post.categories[0].spec.displayName : '笔记'}">笔记</span>
+    </div>
+  </a>
+  <div class="card__body">
+    <div class="card__kicker">
+      <span th:if="${post.categories != null and !post.categories.isEmpty()}" th:text="${post.categories[0].spec.displayName}">分类</span>
+      <span th:if="${post.categories == null or post.categories.isEmpty()}" th:text="${site.subtitle}">随笔</span>
+      <span th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}">2026-01-01</span>
+    </div>
+    <h3 class="card__title"><a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}">文章标题</a></h3>
+    <p class="card__excerpt" th:text="${post.status.excerpt}">摘要</p>
+    <div class="card__meta">
+      <span th:text="${post.stats.visit} + ' 阅读'">0 阅读</span>
+      <span class="dot"></span>
+      <span th:if="${post.stats.comment > 0}" th:text="${post.stats.comment} + ' 评论'">0 评论</span>
+      <span th:if="${post.stats.comment == 0}">未评论</span>
+    </div>
+  </div>
+</article>
+</body>
+</html>
