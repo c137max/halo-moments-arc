@@ -39,13 +39,13 @@ if (badge) badge.textContent = '最新瞬间 · ' + p.y + '.' + p.md.split('.')[
 var strip = document.getElementById('mstrip');
 if (!strip) return;
 strip.innerHTML = list.slice(0, 5).map(function (m, i) {
-return '<a class="mcard reveal is-in" role="listitem" href="/moments">' +
+return '<article class="mcard reveal is-in" role="listitem">' +
 '<div class="mcard__top"><span>' + m.y + '</span><span>' + ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + d.total).slice(-2) + '</span></div>' +
 '<div class="mcard__date">' + m.md + '</div>' +
 '<div class="mcard__sub">' + m.sub + '</div>' +
 '<p class="mcard__text"></p>' +
-'<div class="mcard__foot">玻璃切片 · 弧面</div>' +
-'</a>';
+'<div class="mcard__foot">冰海切片 · 冬季</div>' +
+'</article>';
 }).join('');
 var ps = strip.querySelectorAll('.mcard__text');
 list.slice(0, 5).forEach(function (m, i) { if (ps[i]) ps[i].textContent = m.brief; });
