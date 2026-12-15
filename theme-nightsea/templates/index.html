@@ -3,7 +3,7 @@
       th:replace="~{modules/layout :: html(head = ~{::head-extra}, content = ~{::content})}">
 <th:block th:fragment="head-extra">
   <title th:text="${site.title} + ' - ' + ${site.subtitle}">夜海</title>
-  <meta name="description" th:content="${site.description != null and site.description != '' ? site.description : site.subtitle}" />
+  <meta name="description" th:content="${site.subtitle}" />
   <link rel="stylesheet" th:href="@{/assets/css/ui.css?v={v}(v=${theme.spec.version})}" />
   <link rel="stylesheet" th:href="@{/assets/css/home.css?v={v}(v=${theme.spec.version})}" />
 </th:block>
@@ -15,8 +15,8 @@
     <div>
       <span class="eyebrow" th:text="${site.title} + ' · NIGHT SEA'">易健豪的博客 · NIGHT SEA</span>
       <h1 class="hero__title">日月逝矣<em>岁不我与</em></h1>
-      <p class="hero__lede" th:if="${site.description != null and site.description != ''}" th:text="${site.description}">记录技术笔记与生活切片。</p>
-      <p class="hero__lede" th:unless="${site.description != null and site.description != ''}" th:text="${site.subtitle}">日月逝矣，岁不我与。</p>
+      <p class="hero__lede" th:if="${site.subtitle != null and site.subtitle != ''}" th:text="${site.subtitle}">记录技术笔记与生活切片。</p>
+      <p class="hero__lede" th:unless="${site.subtitle != null and site.subtitle != ''}" th:text="${site.subtitle}">日月逝矣，岁不我与。</p>
       <div class="hero__actions">
         <a class="btn btn--primary" th:href="@{/moments}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>

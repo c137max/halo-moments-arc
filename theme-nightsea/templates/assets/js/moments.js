@@ -30,10 +30,10 @@ function esc(s) {
 return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 function pad(n) { return ('0' + n).slice(-2); }
-var strip = document.createElement('div');
 function text(html) {
-strip.innerHTML = html || '';
-return (strip.textContent || '').replace(/\s+/g, ' ').trim();
+return String(html || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
+.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
 }
 function fmt(iso) {
 return new Intl.DateTimeFormat('zh-CN', {
@@ -55,7 +55,7 @@ sub: (f.weekday || '') + ' · ' + f.hour + ':' + f.minute,
 fullDate: parseInt(f.year, 10) + ' 年 ' + parseInt(f.month, 10) + ' 月 ' + parseInt(f.day, 10) + ' 日 · ' + (f.weekday || ''),
 tag: 'Moment · ' + pad(i + 1) + ' / ' + pad(total),
 brief: text(c.html),
-html: c.html || '',
+html: (c.html || '').replace(/<img[^>]*>/gi, ''),
 media: media
 };
 });

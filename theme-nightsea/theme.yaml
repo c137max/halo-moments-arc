@@ -11,7 +11,7 @@ spec:
   homepage: https://yijianhao.cn
   repo: https://github.com/c137max/halo-moments-arc
   issues: https://github.com/c137max/halo-moments-arc/issues
-  version: 1.0.0
+  version: 1.0.4
   requires: ">=2.27.0"
   license:
     - name: MIT

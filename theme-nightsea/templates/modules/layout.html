@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title th:text="${site.title}">夜海</title>
-  <meta name="description" th:content="${site.description != null and site.description != '' ? site.description : site.subtitle}" />
+  <meta name="description" th:content="${site.subtitle}" />
   <meta name="theme-color" content="#04060C" />
   <meta property="og:site_name" th:content="${site.title}" />
   <meta property="og:type" content="website" />
   <meta property="og:title" th:content="${site.title}" />
-  <meta property="og:description" th:content="${site.description != null and site.description != '' ? site.description : site.subtitle}" />
+  <meta property="og:description" th:content="${site.subtitle}" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg?v={v}(v=${theme.spec.version})}" />
   <link rel="alternate" type="application/rss+xml" th:title="${site.title}" th:href="@{/rss.xml}" />
@@ -17,7 +17,7 @@
     (function () {
       try {
         var s = localStorage.getItem('nightsea-theme');
-        var dark = s ? s === 'dark' : !window.matchMedia('(prefers-color-scheme: light)').matches;
+        var dark = s ? s === 'dark' : true;
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'dark');

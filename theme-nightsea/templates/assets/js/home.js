@@ -1,10 +1,10 @@
 (function () {
 'use strict';
 var api = '/apis/api.moment.halo.run/v1alpha1/moments?page=1&size=6';
-var strip = document.createElement('div');
 function text(html) {
-strip.innerHTML = html || '';
-return (strip.textContent || '').replace(/\s+/g, ' ').trim();
+return String(html || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
+.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
 }
 function part(m) {
 var d = new Date(m.spec.releaseTime || m.metadata.creationTimestamp);
