@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(head = ~{::head-extra}, content = ~{::content})}">
+<th:block th:fragment="head-extra">
+  <title th:text="${post.spec.title} + ' - ' + ${site.title}">文章</title>
+  <meta name="description" th:content="${post.status.excerpt != null and post.status.excerpt != '' ? post.status.excerpt : site.description}" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" th:content="${post.spec.title}" />
+  <meta property="og:description" th:content="${post.status.excerpt}" />
+  <meta property="og:image" th:if="${post.spec.cover != null and post.spec.cover != ''}" th:content="${post.spec.cover}" />
+  <link rel="stylesheet" th:href="@{/assets/css/post.css?v={v}(v=${theme.spec.version})}" />
+</th:block>
+<th:block th:fragment="content">
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="crumbs" aria-label="面包屑">
+    <a th:href="@{/}">首页</a><span class="sep">/</span>
+    <a th:if="${post.categories != null and !post.categories.isEmpty()}" th:href="@{${post.categories[0].status.permalink}}"
+       th:text="${post.categories[0].spec.displayName}">分类</a>
+    <a th:if="${post.categories == null or post.categories.isEmpty()}" th:href="@{/archives}">文章</a>
+    <span class="sep">/</span>
+    <span th:text="${post.spec.title}">标题</span>
+  </nav>
+
+  <header class="post-head">
+    <div class="post-head__kicker">
+      <a class="chip chip--aqua" th:if="${post.categories != null and !post.categories.isEmpty()}"
+         th:href="@{${post.categories[0].status.permalink}}" th:text="${post.categories[0].spec.displayName}">分类</a>
+      <a class="chip" th:each="tag : ${post.tags}" th:href="@{${tag.status.permalink}}" th:text="'#' + ${tag.spec.displayName}">#标签</a>
+    </div>
+    <h1 class="post-head__title" th:text="${post.spec.title}">文章标题</h1>
+    <div class="post-head__meta">
+      <span th:text="${post.owner != null ? post.owner.displayName : '作者'}">作者</span>
+      <span class="dot"></span>
+      <time th:datetime="${post.spec.publishTime}" th:text="${#temporals.format(post.spec.publishTime, 'yyyy 年 M 月 d 日')}">2026 年 1 月 1 日</time>
+      <span class="dot"></span>
+      <span data-readtime>约 1 分钟</span>
+      <span class="dot"></span>
+      <span th:text="${post.stats.visit} + ' 阅读'">0 阅读</span>
+    </div>
+  </header>
+
+  <figure class="cover" th:if="${post.spec.cover != null and post.spec.cover != ''}"
+          th:with="cos=${#strings.contains(post.spec.cover, 'myqcloud.com')}, sep=${#strings.contains(post.spec.cover, '?') ? '&#38;' : '?'}">
+    <img th:src="${cos ? post.spec.cover + sep + 'imageMogr2/format/webp/thumbnail/960x/quality/82' : post.spec.cover}"
+         th:attr="srcset=${cos ? post.spec.cover + sep + 'imageMogr2/format/webp/thumbnail/480x/quality/80 480w, ' + post.spec.cover + sep + 'imageMogr2/format/webp/thumbnail/960x/quality/82 960w, ' + post.spec.cover + sep + 'imageMogr2/format/webp/thumbnail/1440x/quality/82 1440w' : null},
+                  sizes='(max-width:980px) 100vw, 980px',
+                  decoding='async'"
+         loading="eager" fetchpriority="high" th:alt="${post.spec.title}" />
+  </figure>
+
+  <div class="reading">
+    <article class="article">
+      <p class="article__lede" th:if="${post.status.excerpt != null and post.status.excerpt != ''}" th:text="${post.status.excerpt}">摘要</p>
+
+      <details class="toc-mobile">
+        <summary>目录</summary>
+        <nav></nav>
+      </details>
+
+      <div class="prose" th:utext="${post.content.content}">
+        正文
+      </div>
+
+      <div class="article__foot">
+        <div class="chips">
+          <a class="chip" th:each="tag : ${post.tags}" th:href="@{${tag.status.permalink}}" th:text="'#' + ${tag.spec.displayName}">#标签</a>
+        </div>
+        <span class="label" th:text="'最后更新 · ' + ${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}">最后更新</span>
+      </div>
+
+      <nav class="postnav" aria-label="上下篇" th:with="cursor=${postFinder.cursor(post.metadata.name)}">
+        <a th:if="${cursor.hasPrevious}" th:href="@{${cursor.previous.status.permalink}}">
+          <span class="label">← 上一篇</span>
+          <span class="t" th:text="${cursor.previous.spec.title}">上一篇</span>
+        </a>
+        <a class="next" th:if="${cursor.hasNext}" th:href="@{${cursor.next.status.permalink}}">
+          <span class="label">下一篇 →</span>
+          <span class="t" th:text="${cursor.next.spec.title}">下一篇</span>
+        </a>
+      </nav>
+
+      <section class="comments" th:if="${haloCommentEnabled}" data-comments
+               data-group="content.halo.run" data-kind="Post" th:attr="data-name=${post.metadata.name}">
+        <div class="comments__head">
+          <h3>评论</h3>
+          <span class="comments__hint">点击后才加载评论组件</span>
+        </div>
+        <button class="comments__load" type="button">加载评论 · 约 500KB，按需下载</button>
+      </section>
+    </article>
+
+    <aside class="toc" aria-label="本文目录">
+      <div class="toc__title">Contents</div>
+    </aside>
+  </div>
+</div>
+
+<script th:src="@{/assets/js/post.js?v={v}(v=${theme.spec.version})}" defer></script>
+</th:block>
+</html>
