@@ -1,50 +1,48 @@
-/* 冬夜·冰海 — moments.css：冰海切片（纵向冰层时间线） */
+/* 晨光雪原 — moments.css：冰层时间线（冷底 + 雪帽 + 低角度太阳） */
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:var(--c-void);color:var(--c-text);font-family:var(--f-sans);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%}
-/* 冰海页固定夜间令牌：日间模式也不会反色（页面自带暗色冰海背景） */
-.m-page{--c-void:#0B0E0B;--c-surface:#14150F;--c-hair:rgba(244,224,196,.10);--c-hair-2:rgba(244,224,196,.20);--c-hair-3:rgba(248,230,204,.34);
-  --c-text:#F8F0E2;--c-text-2:rgba(248,240,226,.70);--c-text-3:rgba(248,240,226,.48);--c-text-4:rgba(248,240,226,.30);
-  --c-ice:#EFCB92;--c-ice-2:#FFE9C7;--c-aqua:#E2A052;--c-aqua-2:#F5C98D;--c-gold:#E3B25F;--c-red:#B8503F;--glass:rgba(18,19,14,.58);
-  color:var(--c-text);color-scheme:dark}
-.m-page .nav.is-scrolled{background:rgba(12,12,9,.74)}
-.m-page .nav__drawer{background:rgba(12,12,9,.97)}
-.m-page{padding-bottom:120px}
-.m-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
-  radial-gradient(120% 80% at 50% -10%,#1A1810 0%,#0E0F0B 48%,#0B0E0B 100%)}
-.m-bg__aurora{position:absolute;left:50%;top:-38vh;width:150vw;height:80vh;transform:translateX(-50%) rotate(-8deg);
-  background:
-    radial-gradient(38% 46% at 30% 38%,rgba(226,160,82,.22),transparent 70%),
-    radial-gradient(34% 42% at 60% 30%,rgba(255,196,142,.18),transparent 72%),
-    radial-gradient(30% 40% at 80% 46%,rgba(184,80,63,.12),transparent 70%);
-  filter:saturate(.9);opacity:.9;pointer-events:none}
-.m-bg__glow{position:absolute;left:50%;bottom:-30vh;width:120vw;height:60vh;transform:translateX(-50%);
-  background:radial-gradient(50% 60% at 50% 60%,rgba(226,160,82,.12),transparent 70%);pointer-events:none}
-.m-bg__vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,transparent 50%,rgba(6,6,4,.74) 100%)}
+/* 瞬间页固定夜间令牌：日间模式也不会反色（页面自带暗色雪原背景） */
+.m-page{--c-void:#08120F;--c-surface:#0C1A18;--c-hair:rgba(200,225,220,.10);--c-hair-2:rgba(200,225,220,.20);--c-hair-3:rgba(214,236,230,.34);
+  --c-text:#EAF2F0;--c-text-2:rgba(234,242,240,.70);--c-text-3:rgba(234,242,240,.48);--c-text-4:rgba(234,242,240,.30);
+  --c-ice:#A9C7D9;--c-ice-2:#F6FAF8;--c-aqua:#7FA394;--c-aqua-2:#BFD9CC;--c-sun:#FFF4D6;--c-seal:#9E3B33;--glass:rgba(8,18,16,.58);
+  color:var(--c-text);color-scheme:dark;padding-bottom:120px}
+.m-page .nav.is-scrolled{background:rgba(6,14,12,.74)}
+.m-page .nav__drawer{background:rgba(6,14,12,.97)}
 
-/* 雪尘：纯 CSS，两层不同速度 */
-.m-snow{position:absolute;inset:-12% -12% 0;pointer-events:none;opacity:.55;
+/* 雪原底：墨青渐变 + 暖白光晕 + 冷雾 */
+.m-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% -10%,#0F211D 0%,#0A1613 46%,#08120F 100%)}
+.m-bg__aurora{position:absolute;left:50%;top:-38vh;width:150vw;height:80vh;transform:translateX(-50%) rotate(-8deg);pointer-events:none;opacity:.95;
+  background:
+    radial-gradient(40% 48% at 68% 34%,rgba(255,244,214,.20),transparent 68%),
+    radial-gradient(36% 44% at 40% 40%,rgba(169,199,217,.16),transparent 72%),
+    radial-gradient(30% 40% at 80% 50%,rgba(127,163,148,.14),transparent 70%)}
+.m-bg__vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,transparent 50%,rgba(4,10,8,.74) 100%)}
+
+/* 静态雪尘点阵：纯 CSS，无动画 */
+.m-snow{position:absolute;inset:0;pointer-events:none;opacity:.22;
   background-image:
-    radial-gradient(1.5px 1.5px at 18% 12%,rgba(255,255,255,.85),transparent 62%),
-    radial-gradient(1.2px 1.2px at 42% 38%,rgba(226,244,255,.7),transparent 62%),
-    radial-gradient(1.8px 1.8px at 68% 22%,rgba(255,255,255,.75),transparent 62%),
-    radial-gradient(1.1px 1.1px at 84% 56%,rgba(210,236,255,.7),transparent 62%),
-    radial-gradient(1.4px 1.4px at 28% 74%,rgba(255,255,255,.6),transparent 62%),
-    radial-gradient(1px 1px at 58% 88%,rgba(226,244,255,.65),transparent 62%);
-  background-size:520px 520px,640px 640px,460px 460px,720px 720px,560px 560px,600px 600px;
-  animation:mSnow 120s linear infinite;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 62%,transparent 96%);
-  mask-image:linear-gradient(to bottom,#000 0%,#000 62%,transparent 96%)}
-.m-snow::after{content:"";position:absolute;inset:0;opacity:.7;
-  background-image:
-    radial-gradient(2.2px 2.2px at 34% 16%,rgba(255,255,255,.6),transparent 60%),
-    radial-gradient(2.6px 2.6px at 72% 44%,rgba(213,238,255,.5),transparent 62%),
-    radial-gradient(2px 2px at 12% 62%,rgba(255,255,255,.45),transparent 60%);
-  background-size:900px 900px,1100px 1100px,820px 820px;
-  animation:mSnow2 200s linear infinite}
-@keyframes mSnow{to{background-position:-520px 520px,-640px 640px,-460px 460px,-720px 720px,-560px 560px,-600px 600px}}
-@keyframes mSnow2{to{background-position:900px 900px,-1100px 1100px,820px 820px}}
+    radial-gradient(1.4px 1.4px at 18% 22%,rgba(255,255,255,.8),transparent 62%),
+    radial-gradient(1.1px 1.1px at 46% 58%,rgba(234,242,240,.7),transparent 62%),
+    radial-gradient(1.6px 1.6px at 72% 34%,rgba(255,255,255,.65),transparent 62%),
+    radial-gradient(1px 1px at 86% 72%,rgba(214,236,230,.6),transparent 62%);
+  background-size:520px 520px,640px 640px,460px 460px,720px 720px}
+
+/* 晨光雪原：低角度太阳 + 柔和光束 */
+.m-sun{position:absolute;right:12%;top:6vh;width:150px;height:150px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#FFFDF4 0%,#FFF4D6 24%,rgba(255,244,214,.28) 48%,rgba(255,244,214,0) 70%);
+  animation:mSun 20s ease-in-out infinite}
+.m-beams{position:absolute;left:0;right:0;top:-6vh;height:70vh;pointer-events:none;
+  background:
+    linear-gradient(102deg,transparent 42%,rgba(255,244,214,.17) 50%,transparent 58%),
+    linear-gradient(112deg,transparent 56%,rgba(214,236,230,.13) 64%,transparent 72%);
+  -webkit-mask-image:radial-gradient(110% 80% at 76% 14%,#000 0%,rgba(0,0,0,.45) 48%,transparent 78%);
+  mask-image:radial-gradient(110% 80% at 76% 14%,#000 0%,rgba(0,0,0,.45) 48%,transparent 78%);
+  animation:mBeam 28s ease-in-out infinite alternate}
+@keyframes mSun{50%{transform:translateY(8px) scale(1.04)}}
+@keyframes mBeam{to{transform:translateX(-22px) rotate(-1.4deg)}}
 
 .m-main{position:relative;padding-top:calc(var(--nav-h) + 48px)}
 
@@ -52,34 +50,59 @@ img{max-width:100%}
 .m-head{max-width:var(--w-read);margin:0 auto 42px}
 .m-head__eyebrow{font:600 11px/1 var(--f-mono);letter-spacing:.2em;color:var(--c-aqua-2);text-transform:uppercase}
 .m-head__title{font-size:var(--fs-display);line-height:1;letter-spacing:-.03em;margin:18px 0 14px;
-  background:linear-gradient(180deg,#FFF8EC 0%,#FFE3BC 42%,rgba(239,203,146,.62) 100%);
+  background:linear-gradient(180deg,#FFFFFF 0%,#F2FAF8 40%,rgba(169,199,217,.72) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .m-head__lede{color:var(--c-text-2);font-size:16px;line-height:1.85;max-width:36em}
 .m-head__meta{display:flex;gap:10px;align-items:center;margin-top:18px;font:500 12px/1 var(--f-mono);color:var(--c-text-3);letter-spacing:.08em}
-.m-head__meta .dot{color:var(--c-text-4)}
 
 /* 冰层列表 */
 .m-ice{max-width:760px;margin:0 auto;position:relative}
 .m-ice::before{content:"";position:absolute;left:7px;top:6px;bottom:0;width:1px;
-  background:linear-gradient(to bottom,rgba(239,203,146,.28),rgba(226,160,82,.16) 40%,transparent)}
+  background:linear-gradient(to bottom,rgba(255,244,214,.26),rgba(169,199,217,.16) 40%,transparent)}
 .m-year{position:sticky;top:calc(var(--nav-h) + 8px);z-index:2;display:flex;align-items:center;gap:12px;margin:30px 0 14px;padding-left:24px}
 .m-year:first-child{margin-top:0}
-.m-year__label{font:600 12px/1 var(--f-mono);letter-spacing:.14em;color:var(--c-ice-2);
+.m-year__label{position:relative;font:600 12px/1 var(--f-mono);letter-spacing:.14em;color:var(--c-ice-2);
   padding:7px 12px;border-radius:var(--r-pill);border:1px solid var(--c-hair-2);
-  background:rgba(10,20,34,.72);box-shadow:0 8px 20px -12px rgba(0,0,0,.8)}
+  background:rgba(10,24,21,.72);box-shadow:0 8px 20px -12px rgba(0,0,0,.8)}
+/* 年份牌挂雪 */
+.m-year__label::before{content:"";position:absolute;left:4px;right:22px;top:-5px;height:9px;pointer-events:none;
+  background:
+    radial-gradient(12px 9px at 10% -4%,#FFFFFF 96%,rgba(255,255,255,0) 100%),
+    radial-gradient(14px 10px at 46% -6%,#FFFFFF 96%,rgba(255,255,255,0) 100%),
+    radial-gradient(12px 9px at 84% -4%,#FFFFFF 96%,rgba(255,255,255,0) 100%);
+  filter:drop-shadow(0 2px 2px rgba(96,126,138,.55))}
 .m-year__line{flex:1;height:1px;background:linear-gradient(90deg,var(--c-hair-2),transparent)}
 
 /* 单条冰片 */
 .floe{position:relative;margin:0 0 12px;padding-left:24px}
 .floe::before{content:"";position:absolute;left:3px;top:26px;width:9px;height:9px;border-radius:50%;
-  background:#0B1728;border:1px solid var(--c-hair-3);transition:background var(--t-2) var(--e-out),box-shadow var(--t-2) var(--e-out)}
-.floe.is-open::before,.floe:hover::before{background:var(--c-aqua);box-shadow:0 0 0 4px rgba(226,160,82,.12),0 0 14px rgba(226,160,82,.45)}
-.floe__card{position:relative;border-radius:var(--r-lg);border:1px solid var(--c-hair);background:
-  linear-gradient(180deg,rgba(38,32,22,.62),rgba(18,17,12,.55));
+  background:#0B1720;border:1px solid var(--c-hair-3);box-shadow:0 0 0 1px rgba(234,242,240,.10);
+  transition:background var(--t-2) var(--e-out),box-shadow var(--t-2) var(--e-out)}
+.floe.is-open::before,.floe:hover::before{background:var(--c-aqua);box-shadow:0 0 0 4px rgba(127,163,148,.14),0 0 14px rgba(127,163,148,.42)}
+.floe__card{position:relative;border-radius:var(--r-lg);border:1px solid var(--c-hair);
+  background:linear-gradient(180deg,rgba(24,40,36,.62),rgba(10,20,17,.55));
   box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 18px 34px -22px rgba(0,0,0,.9);
   overflow:hidden;transition:border-color var(--t-2) var(--e-out),transform var(--t-2) var(--e-out),box-shadow var(--t-2) var(--e-out)}
 .floe__card:hover{border-color:var(--c-hair-2);transform:translateY(-1px)}
-.floe.is-open .floe__card{border-color:rgba(226,160,82,.30);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 24px 48px -26px rgba(0,0,0,.95),0 0 0 1px rgba(73,210,200,.08)}
+.floe.is-open .floe__card{border-color:rgba(169,199,217,.30);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 24px 48px -26px rgba(0,0,0,.95),0 0 0 1px rgba(127,163,148,.08)}
+/* 积雪：顶部起伏雪帽（上层雪白 + 下层冷灰蓝投影，不压文字） */
+.floe__card::before{content:"";position:absolute;left:-2px;right:-2px;top:-6px;height:24px;z-index:4;pointer-events:none;
+  background:
+    radial-gradient(56px 24px at 0% -8%,#FFFFFF 0%,#FBFDFC 58%,#E4EFED 90%,rgba(228,239,237,0) 100%),
+    radial-gradient(52px 22px at 19% -13%,#FFFFFF 0%,#FBFDFC 58%,#E4EFED 90%,rgba(228,239,237,0) 100%),
+    radial-gradient(48px 25px at 38% -7%,#FFFFFF 0%,#FBFDFC 58%,#E4EFED 90%,rgba(228,239,237,0) 100%),
+    radial-gradient(54px 21px at 57% -14%,#FFFFFF 0%,#FBFDFC 58%,#E4EFED 90%,rgba(228,239,237,0) 100%),
+    radial-gradient(50px 24px at 76% -8%,#FFFFFF 0%,#FBFDFC 58%,#E4EFED 90%,rgba(228,239,237,0) 100%),
+    radial-gradient(56px 23px at 100% -12%,#FFFFFF 0%,#FBFDFC 58%,#E4EFED 90%,rgba(228,239,237,0) 100%),
+    radial-gradient(16px 12px at 12% 2%,#FFFFFF 0%,#FBFDFC 60%,#E4EFED 92%,rgba(228,239,237,0) 100%),
+    radial-gradient(14px 10px at 46% 3%,#FFFFFF 0%,#FBFDFC 60%,#E4EFED 92%,rgba(228,239,237,0) 100%),
+    radial-gradient(17px 13px at 86% 1%,#FFFFFF 0%,#FBFDFC 60%,#E4EFED 92%,rgba(228,239,237,0) 100%),
+    linear-gradient(180deg,#FFFFFF 0 11px,rgba(255,255,255,0) 11px);
+  filter:drop-shadow(0 2px 3px rgba(118,148,158,.45))}
+/* 雾蓝角标 */
+.floe__card::after{content:"";position:absolute;right:10px;bottom:10px;width:13px;height:13px;pointer-events:none;
+  border-right:1px solid rgba(169,199,217,.30);border-bottom:1px solid rgba(169,199,217,.30);border-radius:0 0 4px 0}
+.floe.is-open .floe__card::after{display:none}
 .floe__head{display:flex;gap:16px;align-items:flex-start;width:100%;text-align:left;padding:18px 20px;background:none;border:0;cursor:pointer;color:inherit;font:inherit}
 .floe__date{flex:0 0 62px;display:flex;flex-direction:column;gap:3px;font-family:var(--f-mono)}
 .floe__date b{font-size:19px;line-height:1;letter-spacing:-.01em;color:var(--c-ice-2);font-weight:600}
@@ -93,8 +116,13 @@ img{max-width:100%}
 .floe__chev{flex:0 0 22px;height:22px;margin-top:2px;position:relative;border-radius:50%;border:1px solid var(--c-hair-2);transition:transform var(--t-3) var(--e-out),border-color var(--t-2)}
 .floe__chev::before,.floe__chev::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:1px;background:var(--c-ice);transform:translate(-50%,-50%)}
 .floe__chev::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform var(--t-3) var(--e-out)}
-.floe.is-open .floe__chev{transform:rotate(180deg);border-color:rgba(226,160,82,.4)}
+.floe.is-open .floe__chev{transform:rotate(180deg);border-color:rgba(169,199,217,.4)}
 .floe.is-open .floe__chev::after{transform:translate(-50%,-50%) rotate(0)}
+
+/* 折叠态缩略图 */
+.floe__thumb{flex:0 0 64px;width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--c-hair-2);background:#101A17;position:relative}
+.floe__thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.floe__thumb::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 42%)}
 
 .floe__body{display:none;padding:0 20px 20px}
 .floe.is-open .floe__body{display:block}
@@ -102,14 +130,9 @@ img{max-width:100%}
 .floe__full p{margin:14px 0}
 .floe__full a{color:var(--c-aqua-2);text-decoration:underline;text-underline-offset:3px}
 .floe__full code{font-family:var(--f-mono);font-size:.92em;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:6px}
-.floe__full img{max-width:100%;height:auto;border-radius:var(--r-sm)}
 .floe__media{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
-.floe__media img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--c-hair);background:#08111E}
-.floe__media img:only-child{grid-column:1 / -1;aspect-ratio:16/9}
+.floe__media img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--c-hair);background:#08110E}
 
-.m-loading{display:flex;align-items:center;gap:12px;padding:18px 0 18px 24px;color:var(--c-text-3);font:500 12px/1 var(--f-mono);letter-spacing:.1em}
-.m-loading__bar{width:64px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--c-aqua),transparent);background-size:200% 100%;animation:mScan 1.4s linear infinite}
-@keyframes mScan{to{background-position:-200% 0}}
 .m-empty{color:var(--c-text-3);padding:16px 0 16px 24px}
 .m-empty a{color:var(--c-aqua-2)}
 
@@ -119,31 +142,21 @@ img{max-width:100%}
   .m-head__title{font-size:clamp(40px,12vw,56px)}
   .m-head__lede{font-size:15px}
   .m-ice::before{left:5px}
+  .m-sun{width:92px;height:92px;right:6%;top:4vh}
+  .m-beams{display:none}
+  .m-year__label::before{height:7px}
   .floe{padding-left:18px}
   .floe::before{left:1px;top:22px}
   .floe__head{gap:12px;padding:15px 15px}
   .floe__date{flex:0 0 54px}
   .floe__date b{font-size:17px}
   .floe__text{font-size:14.5px;-webkit-line-clamp:3}
+  .floe__thumb{flex:0 0 54px;width:54px;height:54px;border-radius:10px}
   .floe__body{padding:0 15px 16px}
   .floe__media{grid-template-columns:1fr}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .m-snow,.m-snow::after,.m-loading__bar{animation:none}
+  .m-sun,.m-beams{animation:none}
   .floe__card,.floe__chev{transition:none}
 }
-
-/* 雪帽：卡片顶部薄雪（不遮挡文字） */
-.floe__card::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;z-index:2;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,249,238,.55),rgba(255,249,238,0));border-radius:var(--r-lg) var(--r-lg) 0 0}
-/* 金色回纹角饰 */
-.floe__card::after{content:"";position:absolute;right:10px;bottom:10px;width:13px;height:13px;pointer-events:none;
-  border-right:1px solid rgba(227,178,95,.38);border-bottom:1px solid rgba(227,178,95,.38);border-radius:0 0 4px 0}
-.floe.is-open .floe__card::after{display:none}
-/* 折叠态缩略图 */
-.floe__thumb{flex:0 0 64px;width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--c-hair-2);background:#14150F;position:relative}
-.floe__thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.floe__thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,246,232,.18),transparent 40%);pointer-events:none}
-@media (max-width:880px){.floe__thumb{flex:0 0 54px;width:54px;height:54px;border-radius:10px}}
-@media (prefers-reduced-motion:reduce){.m-snow,.m-snow::after{animation:none;opacity:.35}}

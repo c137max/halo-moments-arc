@@ -44,7 +44,7 @@ return '<article class="mcard reveal is-in" role="listitem">' +
 '<div class="mcard__date">' + m.md + '</div>' +
 '<div class="mcard__sub">' + m.sub + '</div>' +
 '<p class="mcard__text"></p>' +
-'<div class="mcard__foot">冰海切片 · 冬季</div>' +
+'<div class="mcard__foot">雪原切片 · 冬季</div>' +
 '</article>';
 }).join('');
 var ps = strip.querySelectorAll('.mcard__text');

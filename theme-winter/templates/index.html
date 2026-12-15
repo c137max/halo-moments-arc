@@ -13,9 +13,11 @@
   <div class="aurora" aria-hidden="true"></div>
   <div class="hero__band" aria-hidden="true"></div>
   <div class="hero__snow" aria-hidden="true"></div>
+  <div class="hero__sun" aria-hidden="true"></div>
+  <div class="hero__beams" aria-hidden="true"></div>
   <div class="wrap hero__inner">
     <div>
-      <span class="eyebrow" th:text="${site.title} + ' · WINTER SEA'">易健豪的博客 · NIGHT SEA</span>
+      <span class="eyebrow" th:text="${site.title} + ' · SNOWFIELD'">易健豪的博客 · NIGHT SEA</span>
       <h1 class="hero__title">日月逝矣<em>岁不我与</em></h1>
       <p class="hero__lede" th:if="${site.subtitle != null and site.subtitle != ''}" th:text="${site.subtitle}">记录技术笔记与生活切片。</p>
       <p class="hero__lede" th:unless="${site.subtitle != null and site.subtitle != ''}" th:text="${site.subtitle}">日月逝矣，岁不我与。</p>
@@ -46,7 +48,7 @@
         <div class="poster__date" data-poster-date>--.--</div>
         <div class="poster__sub" data-poster-sub>夜海 · 冷光</div>
         <p class="poster__text" data-poster-text>瞬间正在从夜色里运过来。</p>
-        <div class="poster__foot"><span>冰海切片</span><span>WINTER</span></div>
+        <div class="poster__foot"><span>雪原切片</span><span>WINTER</span></div>
       </div>
       <div class="hero__badge" id="heroBadge">最新瞬间</div>
     </div>
@@ -110,6 +112,7 @@
   </div>
 </section>
 
-<script th:src="@{/assets/js/home.js?v={v}(v=${theme.spec.version})}" defer></script>
+<script th:src="@{/assets/js/snow.js?v={v}(v=${theme.spec.version})}" defer></script>
+  <script th:src="@{/assets/js/home.js?v={v}(v=${theme.spec.version})}" defer></script>
 </th:block>
 </html>

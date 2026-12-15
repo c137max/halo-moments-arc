@@ -3,15 +3,15 @@ kind: Theme
 metadata:
   name: theme-winter
 spec:
-  displayName: 冬夜冰海 WinterSea
+  displayName: 晨光雪原 Snowfield
   author:
     name: yijianhao
     website: https://yijianhao.cn
-  description: 冬季主题「冬夜·冰海」：深夜蓝、松石、冰青与霜白，冰霜玻璃切片，雪尘为纯 CSS，普通页不加载 Canvas/WebGL。
+  description: 冬季主题「晨光雪原」：墨青冷底、雪白文字、雾蓝与松针绿层次，低角度暖白日光与光束，Canvas 飘雪只在首页与瞬间页加载。
   homepage: https://yijianhao.cn
   repo: https://github.com/c137max/halo-moments-arc
   issues: https://github.com/c137max/halo-moments-arc/issues
-  version: 1.2.3
+  version: 1.3.8
   requires: ">=2.27.0"
   license:
     - name: MIT
