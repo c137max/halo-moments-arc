@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>瞬间 · 易健豪的博客 — 弧面玻璃原型</title>
+<meta name="description" content="瞬间页原型：横向弧形堆叠的玻璃切片、松石极光、时间刻度与列表回退。">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/moments.css">
+</head>
+<body class="m-page" data-view="arc">
+
+<!-- 背景 -->
+<div class="m-bg" aria-hidden="true">
+  <div class="m-bg__glow"></div>
+  <div class="m-bg__lamp"></div>
+  <div class="m-bg__reflect"></div>
+  <div class="m-bg__vig"></div>
+</div>
+<canvas class="m-rain" id="rain" aria-hidden="true"></canvas>
+
+<!-- 顶栏 -->
+<header class="m-nav">
+  <div class="m-brand">
+    <span class="m-brand__mark">琉光</span>
+    <h1 class="m-brand__title">瞬间</h1>
+    <span class="m-brand__en">Moments · 玻璃切片</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end">
+    <div class="m-readout" aria-live="polite">
+      <b id="readoutYear">2026</b>
+      <span>/</span>
+      <b id="readoutMonth">11</b>
+      <span class="rule"></span>
+      <span class="idx" id="readoutIndex">01 / 10</span>
+    </div>
+    <a class="m-nav__back" href="home.html">← 首页</a>
+  </div>
+</header>
+
+<!-- 舞台 -->
+<main class="m-stage" id="stage">
+  <div class="m-deck" id="deck" role="group" aria-label="瞬间弧面堆叠"></div>
+  <div class="m-skeleton" aria-hidden="true">
+    <div class="m-skeleton__ring"></div>
+    <div class="m-skeleton__label">整理记忆中</div>
+  </div>
+</main>
+
+<!-- 时间刻度 -->
+<section class="m-timeline" aria-label="时间刻度">
+  <div class="m-ruler" id="ruler" role="slider" tabindex="0"
+       aria-label="时间刻度" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1">
+    <div class="m-ruler__track">
+      <div class="m-ruler__axis"></div>
+      <div id="ticks"></div>
+      <div class="m-cursor" id="cursor"><span class="m-bubble" id="bubble">2026.11</span></div>
+    </div>
+  </div>
+  <div class="m-hint">滚轮 / 拖拽 / ← → 转动　·　点击切片展开　·　Esc 退出</div>
+</section>
+
+<!-- 视图切换 -->
+<div class="m-switch" role="tablist" aria-label="视图切换">
+  <button type="button" data-view="arc" class="is-on" role="tab" aria-selected="true">弧面</button>
+  <button type="button" data-view="list" role="tab" aria-selected="false">列表</button>
+</div>
+
+<!-- 列表视图（无 JS 时的阅读回退 + 低性能设备默认视图） -->
+<section class="m-listview" aria-label="瞬间列表">
+  <p class="m-list__title">全部瞬间 · 由新至旧</p>
+  <div class="m-list" id="list"></div>
+</section>
+
+<noscript>
+  <div style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;padding:18px 24px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:#070B12;color:#E9F1FB;font-size:14px">
+    需要启用 JavaScript 才能转动弧面；也可直接访问 <a href="home.html" style="color:#9BEDE3">首页</a>。
+  </div>
+</noscript>
+
+<script src="assets/moments.js" defer></script>
+</body>
+</html>

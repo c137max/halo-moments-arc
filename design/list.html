@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>文章 · 归档 · 分类 · 标签 — 列表页原型</title>
+<meta name="description" content="文章列表 / 归档 / 分类索引 / 标签页的静态原型。">
+<script>
+(function () {
+  try {
+    var s = localStorage.getItem('liuguang-theme');
+    var dark = s ? s === 'dark' : true;
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="brand" href="home.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">流</span>
+      <span class="brand__text">日月逝矣<span class="brand__sub">yijianhao.cn</span></span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a href="home.html">首页</a>
+      <a href="list.html" class="is-active" aria-current="page">文章</a>
+      <a href="#archive">归档</a>
+      <a href="#cats">分类</a>
+      <a href="#tags">标签</a>
+      <a href="moments.html">瞬间</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="icon-btn" type="button" aria-label="搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+      </button>
+      <button class="icon-btn" type="button" id="themeBtn" aria-label="切换为日间模式">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 13.2A8.6 8.6 0 1 1 10.8 3a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+      </button>
+      <a class="btn btn--sm btn--ghost" href="moments.html">看瞬间</a>
+      <button class="icon-btn nav__menu" type="button" id="menuBtn" aria-label="菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="nav__drawer">
+    <a href="home.html">首页</a>
+    <a href="list.html">文章</a>
+    <a href="#archive">归档</a>
+    <a href="#cats">分类</a>
+    <a href="#tags">标签</a>
+    <a href="moments.html">瞬间</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <header class="page-head">
+      <span class="eyebrow">Writing · 71 posts</span>
+      <h1 class="page-head__title">文章与归档</h1>
+      <p class="page-head__desc">技术笔记、周报与生活随笔。按时间倒序排列，也可直接跳到分类或标签。</p>
+      <div class="page-head__meta">
+        <span>共 <b>71</b> 篇</span>
+        <span>跨度 <b>2023 — 2026</b></span>
+        <span>最近更新 <b>2026-05-25</b></span>
+      </div>
+    </header>
+
+    <!-- ============ 文章列表 ============ -->
+    <section aria-labelledby="listTitle">
+      <div class="section__head" id="listTitle">
+        <div>
+          <div class="section__eyebrow">01 — Latest</div>
+          <h2 class="section__title">全部文章</h2>
+        </div>
+        <span class="dim" style="font-size:11px;letter-spacing:.16em">按发布时间倒序</span>
+      </div>
+
+      <div class="toolbar">
+        <span class="toolbar__label">Year</span>
+        <a class="chip chip--on" href="#">全部</a>
+        <a class="chip" href="#y2026">2026 <span class="dim">12</span></a>
+        <a class="chip" href="#y2025">2025 <span class="dim">18</span></a>
+        <a class="chip" href="#y2024">2024 <span class="dim">15</span></a>
+        <a class="chip" href="#y2023">2023 <span class="dim">26</span></a>
+      </div>
+
+      <!-- 2026 -->
+      <div class="arc-group" id="y2026">
+        <div class="arc-group__year">2026<small>12 POSTS</small></div>
+        <div class="arc-group__body">
+          <ul class="post-list">
+            <li class="post-row">
+              <div class="post-row__date"><b>05-25</b>2026</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">AI 周报 | 2026 年第 22 周</a></h3>
+                <p class="post-row__excerpt">Google Omni 全模态模型发布、DeepSeek 永久降价 75%、Karpathy 加入 Anthropic。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">AI</span><span>6 min</span></div>
+            </li>
+            <li class="post-row">
+              <div class="post-row__date"><b>05-18</b>2026</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">AI 周报 | 2026 年第 20 周</a></h3>
+                <p class="post-row__excerpt">Microsoft AI CEO 预测 18 个月内实现人类级 AI；OpenAI 与 Musk 诉讼收官。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">AI</span><span>7 min</span></div>
+            </li>
+            <li class="post-row">
+              <div class="post-row__date"><b>05-15</b>2026</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">Halo 2.x 主题开发踩坑记</a></h3>
+                <p class="post-row__excerpt">Thymeleaf 安全导航陷阱、StatsVo 字段名坑、缓存刷新策略。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">Java</span><span>8 min</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 2025 -->
+      <div class="arc-group" id="y2025">
+        <div class="arc-group__year">2025<small>18 POSTS</small></div>
+        <div class="arc-group__body">
+          <ul class="post-list">
+            <li class="post-row">
+              <div class="post-row__date"><b>11-02</b>2025</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">三川花祭</a></h3>
+                <p class="post-row__excerpt">灯串从神棚一路挂到河边，风一过，整条街的影子都在晃。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">随笔</span><span>4 min</span></div>
+            </li>
+            <li class="post-row">
+              <div class="post-row__date"><b>03-06</b>2025</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">Arch 镜像源 404 的一次排查</a></h3>
+                <p class="post-row__excerpt">community.db 合并进 extra 之后，旧镜像没跟上，pacman 一直报 404。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">运维</span><span>3 min</span></div>
+            </li>
+            <li class="post-row">
+              <div class="post-row__date"><b>02-23</b>2025</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">WSLg 高分屏下窗口过小的处理</a></h3>
+                <p class="post-row__excerpt">改 .wslconfig 与 GDK_SCALE，顺手记下 HiDPI 的几个坑。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">环境</span><span>4 min</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 2024 -->
+      <div class="arc-group" id="y2024">
+        <div class="arc-group__year">2024<small>15 POSTS</small></div>
+        <div class="arc-group__body">
+          <ul class="post-list">
+            <li class="post-row">
+              <div class="post-row__date"><b>11-08</b>2024</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">Filter 之后为什么还会进 Interceptor</a></h3>
+                <p class="post-row__excerpt">把 Spring MVC 的过滤链和执行顺序一次讲清楚，附一张时序图。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">Java</span><span>5 min</span></div>
+            </li>
+            <li class="post-row">
+              <div class="post-row__date"><b>09-12</b>2024</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">理解 Java 9 模块系统</a></h3>
+                <p class="post-row__excerpt">module-info.java 到底解决了什么问题，以及为什么大多数项目还不需要它。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">Java</span><span>11 min</span></div>
+            </li>
+            <li class="post-row">
+              <div class="post-row__date"><b>08-30</b>2024</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">Gradle 打包后资源目录的坑</a></h3>
+                <p class="post-row__excerpt">jar 运行时 resources 目录到底在哪，怎么在代码里稳定读到。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">构建</span><span>6 min</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 2023 -->
+      <div class="arc-group" id="y2023">
+        <div class="arc-group__year">2023<small>26 POSTS</small></div>
+        <div class="arc-group__body">
+          <ul class="post-list">
+            <li class="post-row">
+              <div class="post-row__date"><b>05-23</b>2023</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">JUnit 测试类的执行顺序</a></h3>
+                <p class="post-row__excerpt">@TestMethodOrder 与 @Order 的区别，以及为什么不应该依赖执行顺序。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">测试</span><span>5 min</span></div>
+            </li>
+            <li class="post-row">
+              <div class="post-row__date"><b>05-12</b>2023</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">Java 线程的一些个人理解</a></h3>
+                <p class="post-row__excerpt">从内存模型到线程池参数，一份写给自己的复习提纲。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">Java</span><span>9 min</span></div>
+            </li>
+            <li class="post-row">
+              <div class="post-row__date"><b>05-12</b>2023</div>
+              <div class="post-row__main">
+                <h3 class="post-row__title"><a href="post.html">MySQL / MariaDB 如何伪装版本号</a></h3>
+                <p class="post-row__excerpt">为了兼容旧客户端，临时改掉 version_comment 的做法与风险。</p>
+              </div>
+              <div class="post-row__side"><span class="chip">数据库</span><span>3 min</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <nav class="pager" aria-label="分页">
+        <span class="is-disabled" aria-disabled="true">←</span>
+        <span class="is-current" aria-current="page">1</span>
+        <a href="#">2</a>
+        <a href="#">3</a>
+        <a href="#">4</a>
+        <span class="gap">…</span>
+        <a href="#">8</a>
+        <a href="#">→</a>
+      </nav>
+    </section>
+
+    <!-- ============ 分类索引 ============ -->
+    <section class="section" id="cats">
+      <div class="section__head">
+        <div>
+          <div class="section__eyebrow">02 — Categories</div>
+          <h2 class="section__title">分类</h2>
+        </div>
+        <a class="section__link" href="#">RSS 订阅分类</a>
+      </div>
+
+      <div class="cat-grid">
+        <div class="cat-card">
+          <div class="cat-card__head"><a class="cat-card__name" href="#">Java</a><span class="cat-card__count">22 篇</span></div>
+          <div class="cat-card__posts">
+            <a href="post.html">Filter 之后为什么还会进 Interceptor</a>
+            <a href="post.html">理解 Java 9 模块系统</a>
+            <a href="post.html">Java 线程的一些个人理解</a>
+          </div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-card__head"><a class="cat-card__name" href="#">Halo</a><span class="cat-card__count">9 篇</span></div>
+          <div class="cat-card__posts">
+            <a href="post.html">Halo 2.x 主题开发踩坑记</a>
+            <a href="post.html">从 Ying 迁到月见</a>
+            <a href="post.html">主题缓存与版本号</a>
+          </div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-card__head"><a class="cat-card__name" href="#">AI 周报</a><span class="cat-card__count">7 篇</span></div>
+          <div class="cat-card__posts">
+            <a href="post.html">AI 周报 | 2026 年第 22 周</a>
+            <a href="post.html">AI 周报 | 2026 年第 20 周</a>
+            <a href="post.html">AI 周报 | 2026 年第 18 周</a>
+          </div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-card__head"><a class="cat-card__name" href="#">随笔</a><span class="cat-card__count">6 篇</span></div>
+          <div class="cat-card__posts">
+            <a href="post.html">三川花祭</a>
+            <a href="post.html">雨天的铁皮屋顶</a>
+            <a href="post.html">关于「坚持」</a>
+          </div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-card__head"><a class="cat-card__name" href="#">运维</a><span class="cat-card__count">5 篇</span></div>
+          <div class="cat-card__posts">
+            <a href="post.html">Arch 镜像源 404 的一次排查</a>
+            <a href="post.html">WSL2 使用外部网络</a>
+            <a href="post.html">Docker 日志定位</a>
+          </div>
+        </div>
+        <div class="cat-card">
+          <div class="cat-card__head"><a class="cat-card__name" href="#">前端</a><span class="cat-card__count">4 篇</span></div>
+          <div class="cat-card__posts">
+            <a href="post.html">CSS 3D 圆柱排布</a>
+            <a href="post.html">backdrop-filter 的代价</a>
+            <a href="post.html">scroll-snap 横向卡片</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 标签 ============ -->
+    <section class="section" id="tags">
+      <div class="section__head">
+        <div>
+          <div class="section__eyebrow">03 — Tags</div>
+          <h2 class="section__title">标签</h2>
+        </div>
+        <span class="dim" style="font-size:11px;letter-spacing:.14em">字号 = 文章数</span>
+      </div>
+
+      <div class="tag-cloud">
+        <a href="#" data-w="3">Java<sup>22</sup></a>
+        <a href="#" data-w="3">Halo<sup>9</sup></a>
+        <a href="#" data-w="2">Spring<sup>7</sup></a>
+        <a href="#" data-w="2">Thymeleaf<sup>5</sup></a>
+        <a href="#" data-w="2">AI 创作<sup>7</sup></a>
+        <a href="#" data-w="2">原神<sup>4</sup></a>
+        <a href="#">MySQL<sup>3</sup></a>
+        <a href="#">Redis<sup>3</sup></a>
+        <a href="#">WSL<sup>3</sup></a>
+        <a href="#">Gradle<sup>2</sup></a>
+        <a href="#">Spring Boot<sup>4</sup></a>
+        <a href="#">前端<sup>3</sup></a>
+        <a href="#">CSS<sup>2</sup></a>
+        <a href="#">Vue<sup>2</sup></a>
+        <a href="#">嵌入式<sup>2</sup></a>
+        <a href="#">调度<sup>1</sup></a>
+        <a href="#">GUI<sup>1</sup></a>
+        <a href="#">Idea<sup>1</sup></a>
+        <a href="#">Win Server<sup>1</sup></a>
+        <a href="#">设备<sup>1</sup></a>
+      </div>
+
+      <!-- 标签详情（示意：选中某个标签后的列表形态） -->
+      <div class="section__head" style="margin-top:44px">
+        <div>
+          <div class="section__eyebrow">Tag Detail</div>
+          <h2 class="section__title"># Halo <span class="dim" style="font-size:13px;letter-spacing:.1em">9 篇文章</span></h2>
+        </div>
+        <a class="section__link" href="#tags">回到标签云</a>
+      </div>
+
+      <ul class="post-list">
+        <li class="post-row">
+          <div class="post-row__date"><b>05-15</b>2026</div>
+          <div class="post-row__main">
+            <h3 class="post-row__title"><a href="post.html">Halo 2.x 主题开发踩坑记</a></h3>
+            <p class="post-row__excerpt">Thymeleaf 安全导航陷阱、StatsVo 字段名坑、缓存刷新策略。</p>
+          </div>
+          <div class="post-row__side"><span>8 min</span></div>
+        </li>
+        <li class="post-row">
+          <div class="post-row__date"><b>11-20</b>2025</div>
+          <div class="post-row__main">
+            <h3 class="post-row__title"><a href="post.html">把瞬间页做成玻璃切片</a></h3>
+            <p class="post-row__excerpt">3D 圆柱、毛玻璃与体积光的取舍，以及性能自愈。</p>
+          </div>
+          <div class="post-row__side"><span>12 min</span></div>
+        </li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <div class="footer__name">易健豪的博客 · 日月逝矣岁不我与</div>
+        <div class="footer__slogan">寒蝉凄切 对长亭晚 骤雨初歇</div>
+      </div>
+      <div class="footer__col">
+        <h4>Navigate</h4>
+        <a href="home.html">首页</a>
+        <a href="list.html">文章</a>
+        <a href="moments.html">瞬间</a>
+      </div>
+      <div class="footer__col">
+        <h4>Elsewhere</h4>
+        <a href="#">GitHub</a>
+        <a href="#">RSS</a>
+        <a href="#">Email</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 易健豪的博客 · Powered by Halo</span>
+      <span>桂ICP备2022003186号 · 桂公网安备45072202000579号</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>

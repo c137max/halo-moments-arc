@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>琉光 · 夜海 设计系统 v2.0 — yijianhao.cn</title>
+<meta name="description" content="整站设计系统与页面方案：色彩、字体、间距、玻璃、动效、页面矩阵与性能预算。">
+<script>
+(function () {
+  try {
+    var s = localStorage.getItem('liuguang-theme');
+    var dark = s ? s === 'dark' : true;
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* 仅本页使用的文档排版 */
+  .doc { padding-top: calc(var(--nav-h) + clamp(40px, 7vw, 76px)); }
+  .doc-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 40px; align-items: end; padding-bottom: 44px; border-bottom: 1px solid var(--c-hair); }
+  .doc-hero h1 { margin-top: 16px; font-size: clamp(34px, 5vw, 58px); font-weight: 300; letter-spacing: .06em; line-height: 1.2; }
+  .doc-hero p { margin-top: 18px; max-width: 36em; color: var(--c-text-2); font-size: 15.5px; line-height: 1.9; }
+  .doc-hero__meta { display: flex; flex-direction: column; gap: 10px; font-size: 11.5px; letter-spacing: .14em; color: var(--c-text-3); font-variant-numeric: tabular-nums; }
+  .doc-hero__meta b { color: var(--c-text); font-weight: 400; }
+  .doc-sec { padding: clamp(44px, 6vw, 72px) 0 0; }
+  .doc-sec__head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--c-hair); margin-bottom: 26px; }
+  .doc-sec__no { font-size: 11px; letter-spacing: .18em; color: var(--c-aqua-2); font-variant-numeric: tabular-nums; }
+  .doc-sec__title { font-size: 21px; font-weight: 500; letter-spacing: .06em; }
+  .doc-sec__note { margin-left: auto; font-size: 11px; letter-spacing: .10em; color: var(--c-text-4); }
+  .doc p, .doc li { color: var(--c-text-2); font-size: 14.5px; line-height: 1.9; }
+  .doc strong { color: var(--c-text); font-weight: 500; }
+  .doc-grid { display: grid; gap: 18px; }
+  .doc-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doc-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .doc-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .doc-card { padding: 20px 20px 18px; border-radius: var(--r-md); border: 1px solid var(--c-hair); background: rgba(255, 255, 255, .018); }
+  .doc-card h4 { font-size: 13.5px; font-weight: 500; letter-spacing: .06em; margin-bottom: 8px; }
+  .doc-card p { font-size: 13px; line-height: 1.8; color: var(--c-text-3); }
+  .doc-card code, .doc code { font-family: var(--f-mono); font-size: .86em; color: var(--c-ice); }
+  .swatch { border-radius: var(--r-sm); border: 1px solid var(--c-hair); overflow: hidden; }
+  .swatch__chip { height: 74px; }
+  .swatch__meta { padding: 10px 12px 11px; background: rgba(255, 255, 255, .02); }
+  .swatch__name { font-size: 12px; letter-spacing: .08em; }
+  .swatch__hex { margin-top: 3px; font-family: var(--f-mono); font-size: 10.5px; color: var(--c-text-4); }
+  .swatch__use { margin-top: 4px; font-size: 10.5px; color: var(--c-text-3); }
+  .spec { padding: 18px 0; border-bottom: 1px solid var(--c-hair); }
+  .spec:last-child { border-bottom: 0; }
+  .spec__row { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+  .spec__tag { font-family: var(--f-mono); font-size: 10.5px; color: var(--c-text-4); white-space: nowrap; }
+  .spec__sample { margin-top: 8px; }
+  .scale-row { display: flex; align-items: center; gap: 14px; padding: 7px 0; }
+  .scale-row__label { width: 64px; font-family: var(--f-mono); font-size: 10.5px; color: var(--c-text-4); flex: 0 0 auto; }
+  .scale-row__bar { height: 10px; border-radius: 3px; background: linear-gradient(90deg, rgba(95, 212, 198, .55), rgba(95, 212, 198, .12)); }
+  .scale-row__use { font-size: 11.5px; color: var(--c-text-3); }
+  .radius-row { display: flex; flex-wrap: wrap; gap: 18px; }
+  .radius-demo { width: 108px; text-align: center; }
+  .radius-demo i { display: block; height: 62px; border: 1px solid var(--c-hair-2); background: rgba(255, 255, 255, .04); }
+  .radius-demo span { display: block; margin-top: 7px; font-family: var(--f-mono); font-size: 10px; color: var(--c-text-4); }
+  .glass-demo { height: 148px; display: flex; align-items: flex-end; padding: 14px; position: relative; overflow: hidden; border-radius: var(--r-md); }
+  .glass-demo__bg { position: absolute; inset: 0; background: radial-gradient(60% 80% at 20% 10%, rgba(169, 205, 255, .40), transparent 60%), radial-gradient(60% 80% at 90% 90%, rgba(95, 212, 198, .38), transparent 62%), linear-gradient(150deg, #16294A, #05080F 70%); }
+  .glass-demo .glass { position: relative; width: 78%; padding: 14px 16px; font-size: 11.5px; letter-spacing: .10em; color: var(--c-text-2); }
+  .doc-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .doc-table th, .doc-table td { padding: 11px 12px; border-bottom: 1px solid var(--c-hair); text-align: left; vertical-align: top; line-height: 1.7; }
+  .doc-table th { font-weight: 500; color: var(--c-text-3); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+  .doc-table td { color: var(--c-text-2); }
+  .doc-table td:first-child { color: var(--c-text); white-space: nowrap; }
+  .doc-table code { font-family: var(--f-mono); font-size: 11px; color: var(--c-ice); }
+  .doc-table tr:last-child td { border-bottom: 0; }
+  .tag-ok { color: var(--c-aqua-2); }
+  .tag-no { color: #F09A9A; }
+  .note { padding: 16px 18px; border-left: 2px solid rgba(95, 212, 198, .5); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: rgba(95, 212, 198, .045); font-size: 13.5px; line-height: 1.85; color: var(--c-text-2); }
+  .note b { color: var(--c-aqua-2); font-weight: 500; }
+  .comp-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .toc-demo { max-width: 200px; padding-left: 18px; border-left: 1px solid var(--c-hair); }
+  .toc-demo a { display: block; padding: 5px 0; font-size: 12px; color: var(--c-text-3); }
+  .toc-demo a.on { color: var(--c-aqua-2); }
+  .link-list { display: flex; flex-wrap: wrap; gap: 10px; }
+  .link-list a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: var(--r-pill); border: 1px solid var(--c-hair); font-size: 12.5px; color: var(--c-text-2); transition: color .2s, border-color .2s; }
+  .link-list a:hover { color: var(--c-aqua-2); border-color: rgba(95, 212, 198, .35); }
+  .font-zh { font-size: 15px; line-height: 2; color: var(--c-text-2); max-width: 40em; }
+  @media (max-width: 980px) {
+    .doc-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .doc-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .doc-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .doc-table { font-size: 12px; }
+  }
+  @media (max-width: 640px) {
+    .doc-grid--2, .doc-grid--3, .doc-grid--4 { grid-template-columns: minmax(0, 1fr); }
+    .doc-table { display: block; overflow-x: auto; white-space: nowrap; }
+    .doc-sec__note { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="brand" href="home.html" aria-label="返回首页">
+      <span class="brand__mark" aria-hidden="true">流</span>
+      <span class="brand__text">日月逝矣<span class="brand__sub">yijianhao.cn</span></span>
+    </a>
+    <nav class="nav__links" aria-label="主导航">
+      <a href="home.html">首页</a>
+      <a href="list.html">文章</a>
+      <a href="post.html">详情</a>
+      <a href="moments.html">瞬间</a>
+      <a href="system.html" class="is-active" aria-current="page">设计系统</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="icon-btn" type="button" id="themeBtn" aria-label="切换为日间模式">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 13.2A8.6 8.6 0 1 1 10.8 3a6.6 6.6 0 0 0 10.2 10.2Z"/></svg>
+      </button>
+      <button class="icon-btn nav__menu" type="button" id="menuBtn" aria-label="菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="nav__drawer">
+    <a href="home.html">首页</a>
+    <a href="list.html">文章</a>
+    <a href="post.html">文章详情</a>
+    <a href="moments.html">瞬间</a>
+    <a href="system.html">设计系统</a>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <!-- ================= 封面 ================= -->
+  <section class="doc-hero">
+    <div>
+      <span class="eyebrow">Design System · v2.0</span>
+      <h1>夜海 · 冷光<br><span class="grad-text">阅读优先的玻璃站</span></h1>
+      <p>把「瞬间」页已经成立的液态玻璃、松石极光与全幅海报卡，收敛成一套能覆盖 10 类页面的设计系统。重效果只留在首页与瞬间页；文章页退回到纸面般的克制，让阅读本身成为主角。</p>
+    </div>
+    <div class="doc-hero__meta">
+      <span>站点 <b>yijianhao.cn · Halo 2.27.4</b></span>
+      <span>主题 <b>theme-liuguang 1.0.13（现网）</b></span>
+      <span>规模 <b>71 文章 / 33 瞬间 / 14 分类 / 20 标签</b></span>
+      <span>本页 <b>静态原型 · 可直接双击打开</b></span>
+    </div>
+  </section>
+
+  <!-- ================= 01 方向 ================= -->
+  <section class="doc-sec">
+    <div class="doc-sec__head">
+      <span class="doc-sec__no">01</span>
+      <h2 class="doc-sec__title">设计方向</h2>
+      <span class="doc-sec__note">一句话：夜海做幕，玻璃做器，文字做主角</span>
+    </div>
+
+    <div class="doc-grid doc-grid--4">
+      <div class="doc-card">
+        <h4>一条冷色主线</h4>
+        <p>全站只保留一套冷色：墨夜底 + 冰蓝 + 松石。现网首页的紫粉光斑与瞬间页的冷蓝是两套语言，先统一到冷蓝，再谈风格。</p>
+      </div>
+      <div class="doc-card">
+        <h4>玻璃是容器，不是装饰</h4>
+        <p>玻璃只用来托住内容：1px 发丝边、顶部高光、极低填充。阅读区不再叠大面积模糊，避免「为了质感牺牲字」。 </p>
+      </div>
+      <div class="doc-card">
+        <h4>重效果有且只有两页</h4>
+        <p>首页负责「第一眼」，瞬间页负责「沉浸」。文章、归档、分类、标签、搜索、404 一律静态，连入场动画都只做一次淡入上移。</p>
+      </div>
+      <div class="doc-card">
+        <h4>移动端先做减法</h4>
+        <p>≤768px 关 3D、关毛玻璃、关粒子；瞬间页降级为 scroll-snap 横向卡片；文章页单列、正文 17px/1.9。</p>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:18px">
+      <b>为什么不是「全站玻璃」：</b>现网首页用了 4 个浮动光斑 + 全站 particle canvas + 大量 <code>backdrop-filter</code>。视觉上很热闹，但文章页也背着这些成本，长文滚动时合成层一直在重算。新系统把「氛围」变成静态渐变 + 一张海报，把「动」集中到瞬间页。
+    </div>
+  </section>
+
+  <!-- ================= 02 色彩 ================= -->
+  <section class="doc-sec">
+    <div class="doc-sec__head">
+      <span class="doc-sec__no">02</span>
+      <h2 class="doc-sec__title">色彩令牌</h2>
+      <span class="doc-sec__note">颜色全部走 CSS 变量，日间只换令牌不换结构</span>
+    </div>
+
+    <div class="doc-grid doc-grid--4" style="gap:12px">
+      <div class="swatch"><div class="swatch__chip" style="background:#04060C"></div><div class="swatch__meta"><div class="swatch__name">墨夜 void</div><div class="swatch__hex">#04060C</div><div class="swatch__use">页面底色</div></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#0A1430"></div><div class="swatch__meta"><div class="swatch__name">深海 deep</div><div class="swatch__hex">#0A1430</div><div class="swatch__use">渐变落点 / 远景</div></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#0A101C"></div><div class="swatch__meta"><div class="swatch__name">面板 surface</div><div class="swatch__hex">#0A101C</div><div class="swatch__use">实底卡片 / 代码块</div></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#EEF4FF"></div><div class="swatch__meta"><div class="swatch__name">正文 text</div><div class="swatch__hex">#EEF4FF</div><div class="swatch__use">标题 / 正文</div></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#A9CDFF"></div><div class="swatch__meta"><div class="swatch__name">冰蓝 ice</div><div class="swatch__hex">#A9CDFF</div><div class="swatch__use">链接 / 次级强调</div></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#5FD4C6"></div><div class="swatch__meta"><div class="swatch__name">松石 aqua</div><div class="swatch__hex">#5FD4C6</div><div class="swatch__use">主强调 / 激活 / 进度</div></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#2A5AA8"></div><div class="swatch__meta"><div class="swatch__name">辉光 glow</div><div class="swatch__hex">#2A5AA8</div><div class="swatch__use">背景光 / 极光</div></div></div>
+      <div class="swatch"><div class="swatch__chip" style="background:#F2C08A"></div><div class="swatch__meta"><div class="swatch__name">暖砂 warm</div><div class="swatch__hex">#F2C08A</div><div class="swatch__use">仅「置顶 / 精选」标记</div></div></div>
+    </div>
+
+    <div class="doc-grid doc-grid--2" style="margin-top:20px">
+      <div>
+        <p><strong>文字层级</strong>（深色底）</p>
+        <div class="scale-row"><span class="scale-row__label">text</span><span style="color:#EEF4FF;font-size:14px">标题与正文 · 对比度 16.8:1</span></div>
+        <div class="scale-row"><span class="scale-row__label">text-2</span><span style="color:rgba(226,238,255,.66);font-size:14px">摘要与说明 · 8.4:1</span></div>
+        <div class="scale-row"><span class="scale-row__label">text-3</span><span style="color:rgba(226,238,255,.44);font-size:14px">元信息 · 4.6:1（下限）</span></div>
+        <div class="scale-row"><span class="scale-row__label">text-4</span><span style="color:rgba(226,238,255,.26);font-size:14px">仅装饰，不承载必读信息</span></div>
+      </div>
+      <div>
+        <p><strong>用色纪律</strong></p>
+        <ul style="padding-left:1.2em">
+          <li>松石只出现在<strong>可交互</strong>处：主按钮、激活态、进度、焦点环。</li>
+          <li>冰蓝负责「可点击的文字」；两者不混用在同一元素。</li>
+          <li>暖砂是唯一暖色，只标记置顶/精选，面积不超过一屏的 1%。</li>
+          <li>正文不用纯白 <code>#FFF</code>，用 <code>#EEF4FF</code> 降低夜间眩光。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 字体 ================= -->
+  <section class="doc-sec">
+    <div class="doc-sec__head">
+      <span class="doc-sec__no">03</span>
+      <h2 class="doc-sec__title">字体与中文排版</h2>
+      <span class="doc-sec__note">零中文字体下载 · 全部系统栈</span>
+    </div>
+
+    <div class="spec">
+      <div class="spec__row"><span style="font-size:clamp(38px,5.4vw,58px);font-weight:300;letter-spacing:.06em;line-height:1.2">日月逝矣 岁不我与</span><span class="spec__tag">display · 300 · .06em</span></div>
+      <div class="spec__row"><span style="font-size:34px;font-weight:500;letter-spacing:.02em">Halo 2.x 主题开发踩坑记</span><span class="spec__tag">h1 · 500 · 42/1.32</span></div>
+      <div class="spec__row"><span style="font-size:24px;font-weight:500;letter-spacing:.04em">最新文章</span><span class="spec__tag">h2 · 500 · 30/1.3</span></div>
+      <div class="spec__row"><span style="font-size:18.5px;font-weight:500">Filter 之后为什么还会进 Interceptor</span><span class="spec__tag">card title · 500 · 18.5/1.5</span></div>
+      <div class="spec__row">
+        <p class="font-zh" style="font-size:18px;line-height:1.92;color:#EEF4FF;max-width:34em">Halo 2.x 使用 Thymeleaf 3.1 + SpringEL 作为模板引擎。以下是我撞过的墙，按痛苦程度排序——中文正文每行控制在 34–38 字，行高 1.92。</p>
+        <span class="spec__tag">read · 18/1.92 · 38em</span>
+      </div>
+      <div class="spec__row"><span style="font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:rgba(226,238,255,.44)">MOMENTS · 玻璃切片</span><span class="spec__tag">eyebrow · 11 · .34em</span></div>
+    </div>
+
+    <div class="doc-grid doc-grid--3" style="margin-top:24px">
+      <div class="doc-card">
+        <h4>中文正文：系统无衬线</h4>
+        <p><code>PingFang SC → Hiragino Sans GB → Noto Sans CJK SC → 微软雅黑</code>。不下载任何中文字体：一个完整 CJK 字重 1.5–4MB，子集化又无法覆盖动态文章标题，性价比为负。</p>
+      </div>
+      <div class="doc-card">
+        <h4>标题：字重与字距，而不是换字体</h4>
+        <p>中文标题统一 500，大标题降到 300 并加 0.05em 字距；英文/数字用 <code>tabular-nums</code> 对齐。层级靠<strong>字号 + 字重 + 留白</strong>建立，不引入第二套字体。</p>
+      </div>
+      <div class="doc-card">
+        <h4>可选：一个 18KB 的拉丁子集</h4>
+        <p>如果确实想要品牌感，只允许一个 <code>woff2</code> 拉丁子集（数字 + 标点 + 大写字母），仅首页 hero 与瞬间页读数使用，<code>font-display: swap</code>，失败退回系统栈。中文永不下载。</p>
+      </div>
+    </div>
+    <div class="note" style="margin-top:16px">
+      <b>为什么不用宋体做正文：</b>「阅读优先」不等于「必须衬线」。站点同时有技术长文与生活短文，系统宋体在 Windows/Android 上渲染差异大、字重不全；冷色深底上宋体细笔画还会发虚。衬线只作为<strong>引文</strong>的局部语气（<code>--f-serif</code>），不承担正文。
+    </div>
+  </section>
+
+  <!-- ================= 04 间距 / 圆角 / 栅格 ================= -->
+  <section class="doc-sec">
+    <div class="doc-sec__head">
+      <span class="doc-sec__no">04</span>
+      <h2 class="doc-sec__title">间距 · 圆角 · 栅格</h2>
+      <span class="doc-sec__note">4px 基准 · 12 列 · 1180 容器</span>
+    </div>
+
+    <div class="doc-grid doc-grid--2">
+      <div>
+        <p style="margin-bottom:6px"><strong>间距阶梯</strong></p>
+        <div class="scale-row"><span class="scale-row__label">4 / 8</span><span class="scale-row__bar" style="width:8px"></span><span class="scale-row__use">图标与文字</span></div>
+        <div class="scale-row"><span class="scale-row__label">12 / 16</span><span class="scale-row__bar" style="width:16px"></span><span class="scale-row__use">控件内边距</span></div>
+        <div class="scale-row"><span class="scale-row__label">24 / 32</span><span class="scale-row__bar" style="width:32px"></span><span class="scale-row__use">卡片内边距 / 栅格间距</span></div>
+        <div class="scale-row"><span class="scale-row__label">48 / 64</span><span class="scale-row__bar" style="width:64px"></span><span class="scale-row__use">区块内分隔</span></div>
+        <div class="scale-row"><span class="scale-row__label">96 / 128</span><span class="scale-row__bar" style="width:128px"></span><span class="scale-row__use">章节留白</span></div>
+        <p style="margin-top:14px;font-size:12.5px;color:var(--c-text-3)">区块纵向节奏固定为 <code>clamp(56px, 8vw, 96px)</code>，移动端不缩小到 40px 以下，否则整站会「挤」。</p>
+      </div>
+
+      <div>
+        <p style="margin-bottom:10px"><strong>圆角</strong></p>
+        <div class="radius-row">
+          <div class="radius-demo"><i style="border-radius:8px"></i><span>8 chip</span></div>
+          <div class="radius-demo"><i style="border-radius:12px"></i><span>12 控件</span></div>
+          <div class="radius-demo"><i style="border-radius:16px"></i><span>16 卡片</span></div>
+          <div class="radius-demo"><i style="border-radius:20px"></i><span>20 面板</span></div>
+          <div class="radius-demo"><i style="border-radius:28px"></i><span>28 hero</span></div>
+        </div>
+        <p style="margin-top:16px"><strong>栅格</strong></p>
+        <p style="font-size:13px">桌面 12 列 / 1180px / 24px gutter；文章正文不跟栅格走，固定 <code>38em</code>（≈36 字/行），目录占右侧 216px、间距 68px。<br>平板 ≤1080 取消目录侧栏，正文通栏；手机 ≤560 单列、gutter 18px。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05 玻璃 ================= -->
+  <section class="doc-sec">
+    <div class="doc-sec__head">
+      <span class="doc-sec__no">05</span>
+      <h2 class="doc-sec__title">玻璃、阴影与「重效果」边界</h2>
+      <span class="doc-sec__note">G1 / G2 / G3 三级，按页面发放</span>
+    </div>
+
+    <div class="doc-grid doc-grid--3">
+      <div>
+        <div class="glass-demo">
+          <div class="glass-demo__bg"></div>
+          <div class="glass glass--hairline"><div style="font-size:11px;letter-spacing:.14em;color:var(--c-text-2)">G1 · 发丝玻璃</div></div>
+        </div>
+        <p style="margin-top:10px;font-size:13px"><strong>G1</strong> 1px 边 + 1.8% 填充，<b>无 blur</b>。用于列表卡、分类卡、按钮底。全站 80% 的「玻璃」都是这一级。</p>
+      </div>
+      <div>
+        <div class="glass-demo">
+          <div class="glass-demo__bg"></div>
+          <div class="glass glass--lift glass--blur"><div style="font-size:11px;letter-spacing:.14em;color:var(--c-text-2)">G2 · 浮起玻璃</div></div>
+        </div>
+        <p style="margin-top:10px;font-size:13px"><strong>G2</strong> 18px blur + 内高光 + 双层阴影。只给：首页 hero 海报、粘性导航（滚动后）、瞬间聚焦片。同屏 ≤ 2 个。</p>
+      </div>
+      <div>
+        <div class="glass-demo" style="background:#05070F">
+          <div class="glass-demo__bg" style="background:radial-gradient(60% 90% at 30% 0%, rgba(169,205,255,.30), transparent 60%), radial-gradient(70% 80% at 90% 100%, rgba(95,212,198,.34), transparent 62%), linear-gradient(150deg,#0A1430,#04060C)"></div>
+          <div class="glass glass--blur" style="background:linear-gradient(180deg,rgba(224,238,255,.10),rgba(20,36,64,0)),rgba(6,10,20,.62);box-shadow:inset 0 1px 0 rgba(240,248,255,.34),0 24px 48px -18px #000"><div style="font-size:11px;letter-spacing:.14em;color:var(--c-text-2)">G3 · 液态玻璃</div></div>
+        </div>
+        <p style="margin-top:10px;font-size:13px"><strong>G3</strong> 16px blur + 三层侧壁 + 棱边光 + 噪点。只在瞬间页出现；聚焦时全页仅 1 片开启。</p>
+      </div>
+    </div>
+
+    <table class="doc-table" style="margin-top:24px">
+      <thead><tr><th>效果</th><th>首页</th><th>瞬间页</th><th>文章 / 列表 / 归档 / 分类 / 标签 / 单页</th><th>搜索 / 404</th></tr></thead>
+      <tbody>
+        <tr><td>Canvas 粒子雨</td><td class="tag-no">不用</td><td class="tag-ok">用（DPR ≤ 1.5，34–64 滴）</td><td class="tag-no">禁止</td><td class="tag-no">禁止</td></tr>
+        <tr><td>WebGL 体积光</td><td class="tag-no">不用</td><td class="tag-ok">可选（fps &lt; 45 自动关）</td><td class="tag-no">禁止</td><td class="tag-no">禁止</td></tr>
+        <tr><td>backdrop-filter</td><td class="tag-ok">≤ 1（hero 海报）</td><td class="tag-ok">≤ 1（聚焦片）</td><td class="tag-ok">仅导航滚动后 1 处</td><td class="tag-ok">仅导航</td></tr>
+        <tr><td>3D transform</td><td class="tag-no">不用</td><td class="tag-ok">圆柱排布</td><td class="tag-no">禁止</td><td class="tag-no">禁止</td></tr>
+        <tr><td>大面积动画渐变</td><td class="tag-ok">1 条 26s 光带</td><td class="tag-ok">呼吸/旋转</td><td class="tag-no">禁止</td><td class="tag-no">禁止</td></tr>
+        <tr><td>入场动效</td><td class="tag-ok">首屏后一次淡入</td><td class="tag-ok">骨架 → 内容</td><td class="tag-ok">仅列表项一次淡入</td><td class="tag-no">不用</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ================= 06 动效 ================= -->
+  <section class="doc-sec">
+    <div class="doc-sec__head">
+      <span class="doc-sec__no">06</span>
+      <h2 class="doc-sec__title">动效原则</h2>
+      <span class="doc-sec__note">只动 transform / opacity</span>
+    </div>
+
+    <div class="doc-grid doc-grid--4">
+      <div class="doc-card"><h4>140ms · 反馈</h4><p>hover 变色、按钮按下、焦点环。快到来不及注意，但能感到「有回应」。</p></div>
+      <div class="doc-card"><h4>220ms · 位移</h4><p>卡片抬升 3px、链接箭头 3px、抽屉展开。默认过渡时间。</p></div>
+      <div class="doc-card"><h4>420ms · 转场</h4><p>瞬间切片宽高变化、视图切换。使用 <code>cubic-bezier(.22,.61,.36,1)</code>。</p></div>
+      <div class="doc-card"><h4>680ms · 入场</h4><p>首屏以下的区块淡入 + 上移 14px，只播放一次，不随滚动反复触发。</p></div>
+    </div>
+
+    <div class="doc-grid doc-grid--2" style="margin-top:18px">
+      <div class="doc-card">
+        <h4>禁止项</h4>
+        <p>不逐帧改 <code>filter</code> / <code>box-shadow</code>；不做视差滚动；不做自动轮播；不让正文元素参与 hover 位移；页面滚动时不触发任何布局读取（<code>scroll</code> 里只写 transform）。</p>
+      </div>
+      <div class="doc-card">
+        <h4>可访问性</h4>
+        <p><code>prefers-reduced-motion: reduce</code> 下：极光停、入场直接显示、瞬间页只做透明度切换且不旋转；所有可点击元素保留 <code>:focus-visible</code> 的松石色描边；正文对比度 ≥ 4.5:1（实测聚焦片 12:1）。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 07 组件 ================= -->
+  <section class="doc-sec">
+    <div class="doc-sec__head">
+      <span class="doc-sec__no">07</span>
+      <h2 class="doc-sec__title">组件清单</h2>
+      <span class="doc-sec__note">共 14 个，全部在 site.css 中以 <code>--</code> 变量驱动</span>
+    </div>
+
+    <div class="doc-grid doc-grid--2">
+      <div class="doc-card">
+        <h4>01 导航 Navigation</h4>
+        <p>高 64 / 移动 58。默认透明，滚动 &gt; 12px 加 1px 底边 + 14px blur。链接 6 个封顶（首页 / 文章 / 归档 / 分类 / 标签 / 瞬间），移动端收进抽屉。搜索与日/夜切换是图标按钮，主 CTA 移动端隐藏。</p>
+      </div>
+      <div class="doc-card">
+        <h4>02 文章卡 Post Card</h4>
+        <p>三变体：网格卡（16:10 封面 / 2 行标题 / 2 行摘要 / 元信息）、特色卡（跨 2 列、21:9 封面）、列表行（92px 日期列 + 标题 + 右侧分类与时长）。封面缺省时用「渐变 + 单字」占位，不留白块。</p>
+      </div>
+      <div class="doc-card">
+        <h4>03 文章头图 Cover</h4>
+        <p>21:9、max 980px、圆角 20、1px 发丝边。无图文章不强行配图：标题区直接接正文，避免「默认封面」拉低质感。图片必须带 <code>width/height</code> 与 <code>srcset</code>。</p>
+      </div>
+      <div class="doc-card">
+        <h4>04 目录 TOC</h4>
+        <p>右侧 216px 粘性栏，细竖线 + 3px 圆点标记当前节；≤1080 变成正文顶部的 <code>&lt;details&gt;</code>。只收 h2/h3，层级最多 2 级，超过 12 条折叠。</p>
+      </div>
+      <div class="doc-card">
+        <h4>05 标签 Tag / Chip</h4>
+        <p>pill、28px 高、12px 字。三种语义：分类（松石）、标签（中性）、筛选（激活态松石）。标签云按文章数分 3 档字号（13/14/15），不按热度加颜色。</p>
+      </div>
+      <div class="doc-card">
+        <h4>06 分页 Pagination</h4>
+        <p>36px 方块、10px 圆角；当前页松石描边。移动端隐藏中间页码，只留「上一页 / 3 / 8 / 下一页」。</p>
+      </div>
+      <div class="doc-card">
+        <h4>07 页脚 Footer</h4>
+        <p>三栏（站名 / 导航 / 社交）+ 底栏（版权 / 备案）。1px 上边线，无背景色块；移动端站名独占一行。</p>
+      </div>
+      <div class="doc-card">
+        <h4>08 玻璃面板 Glass Panel</h4>
+        <p>G1 / G2 / G3 三级（见 05）。所有面板必须有 <code>inset 0 1px 0</code> 顶部高光，否则在深底上会「糊成一块灰」。</p>
+      </div>
+      <div class="doc-card">
+        <h4>09 按钮 Button</h4>
+        <p>Primary（松石玻璃）、Ghost（发丝边）、Quiet（纯文字）三档，高度 44 / 34。图标固定 16px，与文字间距 9px。</p>
+      </div>
+      <div class="doc-card">
+        <h4>10 瞬间卡 Moment Card</h4>
+        <p>首页横向条用 268px 高的迷你海报（年月 / 日期 / 摘要 / 标签）；瞬间页用 300×424 的玻璃切片，聚焦后 480×500。</p>
+      </div>
+      <div class="doc-card">
+        <h4>11 归档行 Archive Row</h4>
+        <p>年份粘性左栏 132px + 右侧发丝线列表；日期两行（月-日 / 年）。移动端年份回到行内，取消 sticky。</p>
+      </div>
+      <div class="doc-card">
+        <h4>12 搜索 Search</h4>
+        <p>全屏搜索页：顶部大输入框 + 类型筛选（文章 / 瞬间 / 标签）+ 结果列表；空态给「热门标签」而不是一句「无结果」。</p>
+      </div>
+      <div class="doc-card">
+        <h4>13 评论 Comments</h4>
+        <p>评论挂载点放在文末，<code>loading="lazy"</code> + 进入视口再 import 插件脚本；不阻塞正文。样式只覆写容器边距，不接管插件内部。</p>
+      </div>
+      <div class="doc-card">
+        <h4>14 骨架与空态</h4>
+        <p>文章列表用 3 行发丝骨架；瞬间页用 760×132 的椭圆描边 + 「整理记忆中」，不用转圈 spinner。</p>
+      </div>
+    </div>
+
+    <div class="comp-row" style="margin-top:22px">
+      <a class="btn btn--primary" href="home.html">Primary 按钮</a>
+      <a class="btn btn--ghost" href="home.html">Ghost 按钮</a>
+      <a class="btn btn--quiet" href="home.html">Quiet →</a>
+      <a class="chip chip--aqua" href="list.html">分类</a>
+      <a class="chip" href="list.html">#标签</a>
+      <a class="chip chip--on" href="list.html">筛选中</a>
+    </div>
+  </section>
+
+  <!-- ================= 08 页面矩阵 ================= -->
+  <section class="doc-sec">
+    <div class="doc-sec__head">
+      <span class="doc-sec__no">08</span>
+      <h2 class="doc-sec__title">页面方案矩阵</h2>
+      <span class="doc-sec__note">桌面 / 移动 / 重效果 / 资源预算</span>
+    </div>
+
+    <table class="doc-table">
+      <thead>
+        <tr><th>页面</th><th>桌面布局</th><th>移动端</th><th>重效果</th><th>首屏预算</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="home.html" style="color:var(--c-ice)">首页</a></td>
+          <td>Hero 双栏（左文案 / 右海报）+ 最新文章 3 列（特色卡跨 2）+ 瞬间横条 + 归档/分类双栏</td>
+          <td>单列；海报缩到 88vw 置底；文章卡 1 列，特色卡取消跨列；瞬间条横向 snap</td>
+          <td>1 条极光 + 1 处 G2 + 无 Canvas</td>
+          <td>≤ 420KB（含 6 张封面）</td>
+        </tr>
+        <tr>
+          <td><a href="list.html" style="color:var(--c-ice)">文章列表</a></td>
+          <td>页头 + 年份筛选 + 年份分组列表（132px 粘性年份）+ 分页</td>
+          <td>年份回行内；隐藏摘要右侧分类；分页简化</td>
+          <td>无；仅列表项一次淡入</td>
+          <td>≤ 160KB</td>
+        </tr>
+        <tr>
+          <td><a href="post.html" style="color:var(--c-ice)">文章详情</a></td>
+          <td>面包屑 + 居中标题 + 21:9 封面 + 正文 38em / 右侧目录 216px + 上下篇 + 评论</td>
+          <td>单列；目录折叠为 details；封面 16:10；正文 17/1.9；图片通栏</td>
+          <td>无 blur、无 Canvas；仅顶部 2px 进度条</td>
+          <td>≤ 220KB；LCP 为文字 &lt; 1.2s</td>
+        </tr>
+        <tr>
+          <td>归档</td>
+          <td>与列表共用骨架；年份 + 月份二级分组，右侧文章数</td>
+          <td>年份 accordion 或行内分组，默认展开最近一年</td>
+          <td>无</td>
+          <td>≤ 140KB</td>
+        </tr>
+        <tr>
+          <td>分类索引</td>
+          <td>2 列分类卡，每卡显示数量 + 最近 3 篇</td>
+          <td>1 列；卡片内只留 2 篇</td>
+          <td>无</td>
+          <td>≤ 150KB</td>
+        </tr>
+        <tr>
+          <td>分类详情</td>
+          <td>分类头（名称 / 数量 / 描述）+ 复用文章列表行 + 分页</td>
+          <td>同列表移动端</td>
+          <td>无</td>
+          <td>≤ 160KB</td>
+        </tr>
+        <tr>
+          <td>标签索引 / 详情</td>
+          <td>标签云（3 档字号）+ 选中标签后的文章列表</td>
+          <td>标签云 2 行内折行；详情同列表</td>
+          <td>无</td>
+          <td>≤ 150KB</td>
+        </tr>
+        <tr>
+          <td>独立页面</td>
+          <td>正文单栏 38em + 可选目录；不显示封面与元信息</td>
+          <td>单列 17/1.9</td>
+          <td>无</td>
+          <td>≤ 120KB</td>
+        </tr>
+        <tr>
+          <td><a href="moments.html" style="color:var(--c-ice)">瞬间</a></td>
+          <td>全屏弧面（28°/片、R=640、透视 3000）+ 时间刻度 + 弧面/列表切换</td>
+          <td>scroll-snap 横向卡片；关 3D 与毛玻璃；刻度隐藏</td>
+          <td>Canvas 雨 + 可选 WebGL 体积光 + 1 处 blur</td>
+          <td>≤ 300KB（无图）；fps ≥ 45</td>
+        </tr>
+        <tr>
+          <td>搜索</td>
+          <td>居中 640px 搜索框 + 类型筛选 + 结果列表（关键词高亮）</td>
+          <td>全屏输入；筛选横向滚动；结果单列</td>
+          <td>无</td>
+          <td>≤ 120KB（结果异步）</td>
+        </tr>
+        <tr>
+          <td>404</td>
+          <td>大号 404 数字 + 一句话 + 搜索框 + 最近 3 篇文章</td>
+          <td>数字缩到 96px；只留搜索与回首页</td>
+          <td>无</td>
+          <td>≤ 60KB</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ================= 09 性能 ================= -->
+  <section class="doc-sec">
+    <div class="doc-sec__head">
+      <span class="doc-sec__no">09</span>
+      <h2 class="doc-sec__title">性能约束与资源预算</h2>
+      <span class="doc-sec__note">以 4G / 中端安卓为基线</span>
+    </div>
+
+    <div class="doc-grid doc-grid--2">
+      <div>
+        <h4 style="font-size:13.5px;margin-bottom:10px">按页面类型的硬预算</h4>
+        <table class="doc-table">
+          <thead><tr><th>页面</th><th>CSS</th><th>JS</th><th>图像</th></tr></thead>
+          <tbody>
+            <tr><td>首页</td><td>≤ 28KB（内联关键 8KB）</td><td>≤ 8KB</td><td>≤ 6 张，单张 ≤ 90KB</td></tr>
+            <tr><td>文章详情</td><td>≤ 20KB</td><td>≤ 6KB</td><td>懒加载，正文图 ≤ 200KB/张</td></tr>
+            <tr><td>列表 / 归档 / 分类 / 标签</td><td>≤ 18KB</td><td>≤ 3KB</td><td>≤ 6 张缩略图</td></tr>
+            <tr><td>瞬间</td><td>≤ 22KB</td><td>≤ 30KB</td><td>0（正文图按需）</td></tr>
+            <tr><td>搜索 / 404</td><td>≤ 14KB</td><td>≤ 2KB</td><td>0</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:10px;font-size:12px;color:var(--c-text-4)">字体下载：0KB（可选拉丁子集 18KB，仅首页）。</p>
+      </div>
+
+      <div>
+        <h4 style="font-size:13.5px;margin-bottom:10px">关键做法</h4>
+        <ul style="padding-left:1.2em">
+          <li><strong>关键 CSS 内联：</strong>令牌 + 导航 + 首屏块约 8KB 直接进 <code>&lt;head&gt;</code>，其余样式 <code>preload</code> 异步加载。</li>
+          <li><strong>图片响应式：</strong><code>srcset</code> 提供 480 / 960 / 1440 三档，<code>sizes</code> 按真实布局写；首屏封面 <code>fetchpriority="high"</code>，其余 <code>loading="lazy"</code> + <code>decoding="async"</code>。</li>
+          <li><strong>文章页不做重效果：</strong>不加载 Canvas / WebGL / 粒子脚本；<code>backdrop-filter</code> 只保留导航一处。</li>
+          <li><strong>瞬间页自愈：</strong>启动 3s 实测 fps，&lt; 45 关闭 WebGL；<code>?vol=0</code> 可手动关；<code>prefers-reduced-motion</code> 只画一帧。</li>
+          <li><strong>第三方脚本：</strong>评论区进入视口再加载；搜索插件只在搜索页初始化。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:18px">
+      <b>现网需要先摘掉的东西：</b>全站 <code>particles.js</code>、4 个 <code>blur(80px)</code> 光斑、每页都挂的评论/搜索资源。这三项在文章页属于纯成本；建议按页面条件加载，预计文章页 JS 体积可从 ~90KB 降到 ~15KB。
+    </div>
+  </section>
+
+  <!-- ================= 10 开发注意 ================= -->
+  <section class="doc-sec">
+    <div class="doc-sec__head">
+      <span class="doc-sec__no">10</span>
+      <h2 class="doc-sec__title">需要开发注意的取舍</h2>
+      <span class="doc-sec__note">按优先级排序</span>
+    </div>
+
+    <div class="doc-grid doc-grid--2">
+      <div class="doc-card">
+        <h4>1. 先换令牌，再换页面</h4>
+        <p>现有主题的 <code>--primary / --accent</code> 是紫粉系，且大量写死在组件里。第一步只做「令牌映射」：把紫色映射到冰蓝、粉色映射到松石，跑一轮看哪些地方跳出来，再逐页替换结构。</p>
+      </div>
+      <div class="doc-card">
+        <h4>2. 首页光斑与粒子必须下线</h4>
+        <p>4 个大面积 <code>blur(80px)</code> 元素在移动端是持续合成成本。新首页用静态径向渐变 + 一条 CSS 光带即可，视觉损失很小。</p>
+      </div>
+      <div class="doc-card">
+        <h4>3. 文章页的克制是硬约束</h4>
+        <p>禁止在文章页引入瞬间页的 CSS/JS；正文容器不要 <code>backdrop-filter</code>，用 <code>rgba(4,6,12,.55)</code> 实底或纯透明。长文滚动时任何全屏合成层都会掉帧。</p>
+      </div>
+      <div class="doc-card">
+        <h4>4. 瞬间页仍走独立样式域</h4>
+        <p>沿用仓库现在的做法：<code>moments-arc.css/js</code> 独立引入、选择器加前缀。它需要 <code>height:100dvh</code> 独占视口，不能套进普通页面容器，也不跟随日间模式。</p>
+      </div>
+      <div class="doc-card">
+        <h4>5. 圆角与半径要单一来源</h4>
+        <p>瞬间页的 <code>--radius</code>（CSS 640px）与 JS 的 <code>RADIUS</code> 必须同源；建议构建时由一处常量生成，避免改了一边忘了另一边。</p>
+      </div>
+      <div class="doc-card">
+        <h4>6. 日间模式只做「可用」</h4>
+        <p>夜海是主场景。日间模式通过令牌反转保证可读与对比度即可，不追求同等氛围；瞬间页固定深色并在入口处说明。</p>
+      </div>
+      <div class="doc-card">
+        <h4>7. 导航链接需要真实存在</h4>
+        <p>现网导航是空的，但页面已有 7 个。建议固定 6 项：首页 / 文章 / 归档 / 分类 / 标签 / 瞬间；「关于」等独立页面放页脚，避免导航溢出。</p>
+      </div>
+      <div class="doc-card">
+        <h4>8. 封面策略</h4>
+        <p>71 篇文章多数没有封面。不要用统一默认图：无图时走「标题 + 渐变底」的排版卡。有图文章统一 21:9 裁切，避免列表高度参差。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 11 文件 ================= -->
+  <section class="doc-sec" style="padding-bottom:24px">
+    <div class="doc-sec__head">
+      <span class="doc-sec__no">11</span>
+      <h2 class="doc-sec__title">原型文件</h2>
+      <span class="doc-sec__note">全部可双击打开，无构建、无外部依赖</span>
+    </div>
+
+    <div class="link-list">
+      <a href="home.html">首页原型 home.html</a>
+      <a href="list.html">列表 / 归档 / 分类 / 标签 list.html</a>
+      <a href="post.html">文章详情 post.html</a>
+      <a href="moments.html">瞬间 moments.html</a>
+      <a href="assets/site.css">site.css</a>
+      <a href="assets/moments.css">moments.css</a>
+      <a href="assets/moments.js">moments.js</a>
+      <a href="assets/site.js">site.js</a>
+    </div>
+
+    <p style="margin-top:18px;font-size:12.5px;color:var(--c-text-4)">
+      本目录是设计交付物，不属于生产主题：<code>src/</code>、<code>halo/</code>、<code>demo/</code> 均未改动。
+      原型里的封面与照片均为 CSS 渐变示意，接入线上时替换为真实 <code>&lt;img srcset&gt;</code> 即可。
+    </p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <div class="footer__name">琉光 · 夜海 设计系统 v2.0</div>
+        <div class="footer__slogan">为 yijianhao.cn 的整站视觉统一而做</div>
+      </div>
+      <div class="footer__col">
+        <h4>Prototypes</h4>
+        <a href="home.html">首页</a>
+        <a href="post.html">文章详情</a>
+        <a href="moments.html">瞬间</a>
+      </div>
+      <div class="footer__col">
+        <h4>Repo</h4>
+        <a href="https://github.com/c137max/halo-moments-arc">halo-moments-arc</a>
+        <a href="https://yijianhao.cn">yijianhao.cn</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>仅供设计评审 · 未修改生产站点</span>
+      <span>2026 · Static Prototype</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>
