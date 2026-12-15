@@ -26,3 +26,6 @@
 @keyframes heroSnow2{to{background-position:920px 920px,-1080px 1080px}}
 @media (max-width:880px){.hero__snow{opacity:.32}}
 @media (prefers-reduced-motion:reduce){.hero__snow,.hero__snow::after{animation:none}}
+
+/* 深色卡片自带夜间令牌，避免日间模式下深底配深字 */
+.hero__poster,.mcard{--c-text:#F3F8FF;--c-text-2:rgba(231,242,255,.70);--c-text-3:rgba(226,238,255,.58);--c-text-4:rgba(226,238,255,.40);--c-ice-2:#E3F0FF;--c-aqua-2:#A5EFE9;--c-hair:rgba(200,224,255,.12)}

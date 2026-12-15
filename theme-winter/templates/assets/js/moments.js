@@ -21,18 +21,25 @@ return String(html || '')
 }
 function webp(url, w) {
 if (!/^https?:/i.test(url)) return url;
+if (!/(myqcloud\.com|cos\.)/i.test(url)) return url;
 if (url.indexOf('imageMogr2') >= 0) return url;
 return url + (url.indexOf('?') >= 0 ? '&' : '?') +
 'imageMogr2/thumbnail/' + w + 'x/format/webp/quality/80';
 }
-function media(m) {
+function media(m, html) {
 var list = m.spec && Array.isArray(m.spec.medium) ? m.spec.medium : [];
-return list.filter(function (x) { return x && x.type !== 'video' && x.url; }).slice(0, 2).map(function (x) { return x.url; });
+var urls = list.filter(function (x) { return x && x.type !== 'video' && x.url; }).map(function (x) { return x.url; });
+if (!urls.length) {
+var re = /<img[^>]+src=["']([^"']+)["']/gi, hit;
+while ((hit = re.exec(String(html || ''))) && urls.length < 3) urls.push(hit[1]);
+}
+return urls.slice(0, 2);
 }
 function norm(m) {
 var spec = m.spec || {};
 var d = new Date(spec.releaseTime || m.metadata.creationTimestamp || Date.now());
-var html = safeHtml(spec.content && spec.content.html);
+var rawHtml = (spec.content && spec.content.html) || '';
+var html = safeHtml(rawHtml);
 var plain = text(html);
 return {
 y: d.getFullYear(),
@@ -41,7 +48,7 @@ full: d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' 
 tag: (spec.tags && spec.tags[0]) || '',
 html: html,
 brief: plain.slice(0, 160),
-media: media(m),
+media: media(m, rawHtml),
 len: plain.length
 };
 }
