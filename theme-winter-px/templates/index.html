@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(head = ~{::head-extra}, content = ~{::content})}">
+<th:block th:fragment="head-extra">
+  <title th:text="${site.title} + ' - ' + ${site.subtitle}">夜海</title>
+  <meta name="description" th:content="${site.subtitle}" />
+  <link rel="stylesheet" th:href="@{/assets/css/ui.css?v={v}(v=${theme.spec.version})}" />
+  <link rel="stylesheet" th:href="@{/assets/css/home.css?v={v}(v=${theme.spec.version})}" />
+</th:block>
+<th:block th:fragment="content">
+
+<section class="hero">
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="hero__band" aria-hidden="true"></div>
+  <div class="hero__snow" aria-hidden="true"></div>
+  <div class="hero__beams" aria-hidden="true"></div>
+  <div class="wrap hero__inner">
+    <div>
+      <span class="eyebrow" th:text="${site.title} + ' · SNOWFIELD'">易健豪的博客 · NIGHT SEA</span>
+      <h1 class="hero__title">日月逝矣<em>岁不我与</em></h1>
+      <p class="hero__lede" th:if="${site.subtitle != null and site.subtitle != ''}" th:text="${site.subtitle}">记录技术笔记与生活切片。</p>
+      <p class="hero__lede" th:unless="${site.subtitle != null and site.subtitle != ''}" th:text="${site.subtitle}">日月逝矣，岁不我与。</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" th:href="@{/archives}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg>
+          阅读文章
+        </a>
+        <a class="btn btn--ghost" th:href="@{/about}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+          关于本站
+        </a>
+      </div>
+      <div class="hero__stats" th:with="stats=${siteStatsFinder.getStats()}, tags=${tagFinder.list(1, 1)}">
+        <div class="hero__stat"><b th:text="${stats != null ? stats.post : 0}">0</b><span>文章</span></div>
+        <div class="hero__stat"><b id="statMoments">—</b><span>瞬间</span></div>
+        <div class="hero__stat"><b th:text="${stats != null ? stats.category : 0}">0</b><span>分类</span></div>
+        <div class="hero__stat"><b th:text="${tags != null ? tags.total : 0}">0</b><span>标签</span></div>
+      </div>
+    </div>
+
+    <div class="hero__visual" aria-hidden="true">
+      <div class="hero__orbit hero__orbit--1"></div>
+      <div class="hero__orbit hero__orbit--2"></div>
+      <div class="hero__orbit hero__orbit--3"></div>
+      <div class="hero__poster" id="heroPoster">
+        <div class="poster__top"><span>MOMENT</span><span data-poster-index>— / —</span></div>
+        <div class="poster__date" data-poster-date>--.--</div>
+        <div class="poster__sub" data-poster-sub>夜海 · 冷光</div>
+        <p class="poster__text" data-poster-text>瞬间正在从夜色里运过来。</p>
+        <div class="poster__foot"><span>雪原切片</span><span>WINTER</span></div>
+      </div>
+      <div class="hero__badge" id="heroBadge">最新瞬间</div>
+    </div>
+  </div>
+  <div class="hero__scroll" aria-hidden="true">SCROLL</div>
+</section>
+
+<section class="section wrap">
+  <div class="section__head">
+    <div>
+      <div class="section__eyebrow">01 — Writing</div>
+      <h2 class="section__title">最新文章</h2>
+    </div>
+    <a class="section__link" th:href="@{/archives}">全部文章</a>
+  </div>
+  <div class="post-grid" th:with="latest=${postFinder.list(1, 7)}">
+    <th:block th:each="post, it : ${latest.items}">
+      <th:block th:replace="~{modules/post-card :: postCard (post=${post}, featured=${it.index == 0})}" />
+    </th:block>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="section__head">
+    <div>
+      <div class="section__eyebrow">02 — Winter Moments</div>
+      <h2 class="section__title">冬季瞬间</h2>
+    </div>
+    <a class="section__link" th:href="@{/moments}">看全部瞬间</a>
+  </div>
+  <div class="mstrip" id="mstrip" role="list" aria-label="最近的瞬间">
+    <noscript><p class="dim">开启 JavaScript 后可在此查看最近瞬间，也可直接访问 <a th:href="@{/moments}">瞬间</a>。</p></noscript>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="section__head">
+    <div>
+      <div class="section__eyebrow">03 — Index</div>
+      <h2 class="section__title">按分类，或按标签</h2>
+    </div>
+    <a class="section__link" th:href="@{/categories}">分类索引</a>
+  </div>
+  <div class="duo">
+    <div class="cat-list" th:with="cats=${categoryFinder.listAll()}">
+      <a th:each="cat, it : ${cats}" th:if="${it.index < 8}" th:href="@{${cat.status.permalink}}">
+        <span th:text="${cat.spec.displayName}">分类</span>
+        <span class="n" th:text="${cat.status.visiblePostCount}">0</span>
+      </a>
+      <a class="section__link" style="border:0;padding:14px 0 0;justify-content:flex-start" th:href="@{/categories}">
+        全部 <span th:text="${cats != null ? cats.size() : 0}">0</span> 个分类
+      </a>
+    </div>
+    <div class="tag-cloud" th:with="tags=${tagFinder.listAll()}">
+      <a th:each="tag, it : ${tags}" th:if="${it.index < 14}" th:href="@{${tag.status.permalink}}"
+         th:attr="data-w=${tag.status.visiblePostCount >= 10 ? '3' : (tag.status.visiblePostCount >= 4 ? '2' : '1')}">
+        <span th:text="${tag.spec.displayName}">标签</span>
+        <sup th:text="${tag.status.visiblePostCount}">0</sup>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script th:src="@{/assets/js/snow.js?v={v}(v=${theme.spec.version})}" defer></script>
+  <script th:src="@{/assets/js/home.js?v={v}(v=${theme.spec.version})}" defer></script>
+</th:block>
+</html>
