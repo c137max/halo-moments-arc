@@ -30,10 +30,7 @@ img{max-width:100%}
     radial-gradient(1px 1px at 86% 72%,rgba(214,236,230,.6),transparent 62%);
   background-size:520px 520px,640px 640px,460px 460px,720px 720px}
 
-/* 晨光雪原：低角度太阳 + 柔和光束 */
-.m-sun{position:absolute;right:12%;top:6vh;width:150px;height:150px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,#FFFDF4 0%,#FFF4D6 24%,rgba(255,244,214,.28) 48%,rgba(255,244,214,0) 70%);
-  animation:mSun 20s ease-in-out infinite}
+/* 晨光雪原：只有低角度光束，不出现圆形光源 */
 .m-beams{position:absolute;left:0;right:0;top:-6vh;height:70vh;pointer-events:none;
   background:
     linear-gradient(102deg,transparent 42%,rgba(255,244,214,.17) 50%,transparent 58%),
@@ -41,7 +38,6 @@ img{max-width:100%}
   -webkit-mask-image:radial-gradient(110% 80% at 76% 14%,#000 0%,rgba(0,0,0,.45) 48%,transparent 78%);
   mask-image:radial-gradient(110% 80% at 76% 14%,#000 0%,rgba(0,0,0,.45) 48%,transparent 78%);
   animation:mBeam 28s ease-in-out infinite alternate}
-@keyframes mSun{50%{transform:translateY(8px) scale(1.04)}}
 @keyframes mBeam{to{transform:translateX(-22px) rotate(-1.4deg)}}
 
 .m-main{position:relative;padding-top:calc(var(--nav-h) + 48px)}
@@ -142,8 +138,7 @@ img{max-width:100%}
   .m-head__title{font-size:clamp(40px,12vw,56px)}
   .m-head__lede{font-size:15px}
   .m-ice::before{left:5px}
-  .m-sun{width:92px;height:92px;right:6%;top:4vh}
-  .m-beams{display:none}
+  .m-beams{top:-4vh;height:52vh}
   .m-year__label::before{height:7px}
   .floe{padding-left:18px}
   .floe::before{left:1px;top:22px}
@@ -157,6 +152,6 @@ img{max-width:100%}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .m-sun,.m-beams{animation:none}
+  .m-beams{animation:none}
   .floe__card,.floe__chev{transition:none}
 }

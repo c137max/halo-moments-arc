@@ -21,10 +21,7 @@
 .hero__poster,.mcard{--c-text:#F3F8FF;--c-text-2:rgba(231,242,255,.70);--c-text-3:rgba(226,238,255,.58);--c-text-4:rgba(226,238,255,.40);--c-ice-2:#E3F0FF;--c-aqua-2:#A5EFE9;--c-hair:rgba(200,224,255,.12)}
 
 
-/* 晨光雪原：低角度太阳 + 柔和光束 */
-.hero__sun{position:absolute;right:8%;top:6%;width:150px;height:150px;z-index:0;pointer-events:none;border-radius:50%;
-  background:radial-gradient(circle,#FFFDF4 0%,#FFF4D6 24%,rgba(255,244,214,.30) 48%,rgba(255,244,214,0) 70%);
-  opacity:.9;animation:sunFloat 18s ease-in-out infinite}
+/* 晨光雪原：只有低角度光束，不出现圆形光源 */
 .hero__beams{position:absolute;right:2%;top:-4%;width:70vw;max-width:900px;height:640px;z-index:0;pointer-events:none;
   background:
     linear-gradient(104deg,transparent 38%,rgba(255,244,214,.18) 47%,transparent 56%),
@@ -33,7 +30,6 @@
   -webkit-mask-image:radial-gradient(120% 90% at 78% 18%,#000 0%,rgba(0,0,0,.5) 46%,transparent 76%);
   mask-image:radial-gradient(120% 90% at 78% 18%,#000 0%,rgba(0,0,0,.5) 46%,transparent 76%);
   animation:beamDrift 26s ease-in-out infinite alternate}
-@keyframes sunFloat{50%{transform:translateY(10px) scale(1.03)}}
 @keyframes beamDrift{to{transform:translateX(-26px) rotate(-1.6deg)}}
 
 /* 积雪：双层雪帽（白顶 + 冷灰蓝投影），边缘起伏 */
@@ -53,9 +49,8 @@
   filter:drop-shadow(0 2px 3px rgba(118,148,158,.45))}
 .card__cover::before{height:20px}
 @media (max-width:880px){
-  .hero__sun{width:96px;height:96px;right:4%;top:3%}
-  .hero__beams{display:none}
+  .hero__beams{width:130vw;height:420px;right:-14%;top:-2%}
 }
 @media (prefers-reduced-motion:reduce){
-  .hero__sun,.hero__beams{animation:none}
+  .hero__beams{animation:none}
 }
