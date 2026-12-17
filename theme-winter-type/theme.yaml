@@ -1,0 +1,18 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: Theme
+metadata:
+  name: theme-winter-type
+spec:
+  displayName: 晨光雪原·打字机预览 Snowfield Type
+  author:
+    name: yijianhao
+    website: https://yijianhao.cn
+  description: 冬季主题「晨光雪原」：墨青冷底、雪白文字、雾蓝与松针绿层次，低角度暖白日光与光束，Canvas 飘雪只在首页与瞬间页加载。
+  homepage: https://yijianhao.cn
+  repo: https://github.com/c137max/halo-moments-arc
+  issues: https://github.com/c137max/halo-moments-arc/issues
+  version: 1.4.5
+  requires: ">=2.27.0"
+  license:
+    - name: MIT
+      url: https://opensource.org/licenses/MIT

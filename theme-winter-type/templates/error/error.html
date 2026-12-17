@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(head = ~{::head-extra}, content = ~{::content})}">
+<th:block th:fragment="head-extra">
+  <title th:text="'页面未找到 - ' + ${site.title}">页面未找到</title>
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" th:href="@{/assets/css/ui.css?v={v}(v=${theme.spec.version})}" />
+  <link rel="stylesheet" th:href="@{/assets/css/err.css?v={v}(v=${theme.spec.version})}" />
+</th:block>
+<th:block th:fragment="content">
+<div class="wrap">
+  <section class="err">
+    <div>
+      <div class="err__code">404</div>
+      <h1 class="err__title">页面走丢了</h1>
+      <p class="err__desc">你访问的页面不存在，或者已经被移动。</p>
+      <div class="err__actions">
+        <a class="btn btn--primary" th:href="@{/}">返回首页</a>
+        <a class="btn btn--ghost" th:href="@{/archives}">浏览文章</a>
+      </div>
+    </div>
+  </section>
+</div>
+</th:block>
+</html>
