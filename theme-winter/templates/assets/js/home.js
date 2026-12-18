@@ -19,6 +19,34 @@ sub: (f.weekday || '') + ' · ' + f.hour + ':' + f.minute,
 brief: text(m.spec.content && m.spec.content.html)
 };
 }
+function typeOnce(el, str) {
+if (!el || el.dataset.typed) return;
+el.dataset.typed = '1';
+try {
+if (sessionStorage.getItem('snowfield-typed-145')) return;
+sessionStorage.setItem('snowfield-typed-145', '1');
+} catch (e) {}
+if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+var out = document.createElement('span');
+out.className = 'poster__typed';
+out.setAttribute('aria-hidden', 'true');
+el.classList.add('is-typing');
+el.appendChild(out);
+var i = 0, timer = 0, done = false;
+var step = window.innerWidth < 880 ? 13 : 17;
+var cap = Math.min(str.length, window.innerWidth < 880 ? 78 : 92);
+function tick() {
+out.textContent = str.slice(0, ++i);
+if (i >= cap) { out.textContent = str; out.classList.add('is-done'); done = true; return; }
+timer = setTimeout(tick, step);
+}
+tick();
+document.addEventListener('visibilitychange', function () {
+if (done) return;
+clearTimeout(timer);
+if (!document.hidden) timer = setTimeout(tick, 160);
+});
+}
 fetch(api, { credentials: 'omit' })
 .then(function (r) { return r.ok ? r.json() : null; })
 .then(function (d) {
@@ -32,7 +60,9 @@ if (poster) {
 poster.querySelector('[data-poster-index]').textContent = '01 / ' + ('0' + d.total).slice(-2);
 poster.querySelector('[data-poster-date]').textContent = p.md;
 poster.querySelector('[data-poster-sub]').textContent = p.y + ' · ' + p.sub;
-poster.querySelector('[data-poster-text]').textContent = p.brief;
+var ptext = poster.querySelector('[data-poster-text]');
+ptext.textContent = p.brief;
+typeOnce(ptext, p.brief);
 }
 var badge = document.getElementById('heroBadge');
 if (badge) badge.textContent = '最新瞬间 · ' + p.y + '.' + p.md.split('.')[0];

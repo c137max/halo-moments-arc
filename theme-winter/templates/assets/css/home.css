@@ -54,3 +54,12 @@
 @media (prefers-reduced-motion:reduce){
   .hero__beams{animation:none}
 }
+
+/* 首页海报文案打字机：正文保留在 DOM，动画层 aria-hidden，容器高度不变 */
+.poster__text{position:relative}
+.poster__text.is-typing{color:transparent}
+.poster__typed{position:absolute;inset:0;color:rgba(238,246,255,.90);pointer-events:none}
+.poster__typed::after{content:"";display:inline-block;width:2px;height:.86em;margin-left:2px;background:rgba(246,250,248,.85);vertical-align:-.08em;animation:caretBlink 1.1s steps(1) infinite}
+.poster__typed.is-done::after{animation:none;opacity:0}
+@keyframes caretBlink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.poster__typed::after{display:none}}
