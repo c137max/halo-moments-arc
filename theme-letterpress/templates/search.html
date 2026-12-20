@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+<th:block th:fragment="head">
+  <title th:text="|检索 · ${site.title}|">检索</title>
+  <meta name="description" content="检索站内文章、专页与瞬间。">
+  <link rel="canonical" th:href="@{/search}">
+  <link rel="stylesheet" th:href="@{/assets/css/list.css?v={v}(v=${theme.spec.version})}">
+  <style>.search-page{min-height:70vh}</style>
+  <script th:src="@{/assets/js/search.js?v={v}(v=${theme.spec.version})}" defer></script>
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="wrap search-page">
+    <header class="page-head">
+      <span class="eyebrow">Search</span>
+      <h1 class="page-head__title">检索</h1>
+      <p class="page-head__desc">按标题与摘要检索文章、专页，另含瞬间全文。</p>
+    </header>
+
+    <form class="search-form" action="/search" method="get" role="search" data-search-form>
+      <label class="sr-only" for="kw">关键词</label>
+      <input class="search-form__input" id="kw" type="search" name="keyword" autocomplete="off"
+             placeholder="例如：瞬间、Halo、读书" data-search-input>
+      <button class="btn" type="submit">检索</button>
+    </form>
+
+    <p class="search-stat meta" data-search-stat></p>
+    <section class="search-block" data-search-block hidden>
+      <h2 class="search-block__title">文章与专页</h2>
+      <ul class="entries" data-search-list></ul>
+      <p class="meta" data-search-empty hidden>没有匹配的文章。</p>
+    </section>
+    <p class="empty" data-search-hint>在上面的框里输入关键词，检索文章、专页与瞬间。</p>
+    <noscript><p class="empty">检索需要浏览器执行脚本；你也可以直接翻 <a th:href="@{/archives}">归档</a>。</p></noscript>
+  </div>
+</th:block>
+</html>

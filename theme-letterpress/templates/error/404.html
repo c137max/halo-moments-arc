@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+<th:block th:fragment="head">
+  <title th:text="|页面缺失 · ${site.title}|">页面缺失</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" th:href="@{/assets/css/err.css?v={v}(v=${theme.spec.version})}">
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="wrap err">
+    <p class="err__code" aria-hidden="true">404</p>
+    <h1 class="err__title">此页缺印</h1>
+    <p class="err__desc">这一页没有排进这一版，或者已被撤下。你可以回到 <a th:href="@{/}">首页</a>，
+      或去 <a th:href="@{/archives}">归档</a> 里翻找。</p>
+    <nav class="err__nav" aria-label="去处">
+      <a class="btn" th:href="@{/}">回首页</a>
+      <a class="btn btn--ghost" th:href="@{/archives}">看归档</a>
+    </nav>
+  </div>
+</th:block>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org" th:lang="${#locale.toLanguageTag}"
+      class="color-scheme-auto" th:fragment="html (head, content)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:if="${head == null}" th:text="${site.title}">易健豪的博客</title>
+  <link rel="stylesheet" th:href="@{/assets/css/base.css?v={v}(v=${theme.spec.version})}">
+  <style>
+    :root{--paper:#f6f2e8;--ink:#17150f}
+    @media (prefers-color-scheme:dark){:root{--paper:#14130f;--ink:#ede7d9}}
+    html{background:var(--paper)}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif;line-height:1.75}
+    .wrap{max-width:1180px;margin:0 auto;padding:0 1.15rem}
+    .mast{min-height:4.75rem}
+    .wall{min-height:70vh}
+  </style>
+  <th:block th:if="${head != null}">
+    <th:block th:replace="${head}"/>
+  </th:block>
+</head>
+<body class="page">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="mast" th:replace="~{modules/nav :: nav}"></header>
+  <main id="main" class="main">
+    <th:block th:replace="${content}"/>
+  </main>
+  <footer class="foot" th:replace="~{modules/foot :: foot}"></footer>
+  <script th:src="@{/assets/js/site.js?v={v}(v=${theme.spec.version})}" defer></script>
+  <halo:footer />
+</body>
+</html>

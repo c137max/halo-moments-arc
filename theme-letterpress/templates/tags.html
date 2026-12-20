@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+<th:block th:fragment="head">
+  <title th:text="|标签 · ${site.title}|">标签</title>
+  <meta name="description" content="散落在页边的关键词。">
+  <link rel="canonical" th:href="@{/tags}">
+  <link rel="stylesheet" th:href="@{/assets/css/list.css?v={v}(v=${theme.spec.version})}">
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="eyebrow">Tags</span>
+      <h1 class="page-head__title">标签</h1>
+      <p class="page-head__desc">散落在页边的关键词，共 <span th:text="${#lists.size(tags)}">20</span> 个。</p>
+    </header>
+
+    <ul class="tag-cloud">
+      <li th:each="tag : ${tags}">
+        <a class="tag-chip tag-chip--lg" th:href="@{${tag.status.permalink}}">
+          <span th:text="|#${tag.spec.displayName}|">#标签</span>
+          <span class="tag-chip__count meta" th:if="${tag.postCount != null}" th:text="${tag.postCount}">3</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</th:block>
+</html>

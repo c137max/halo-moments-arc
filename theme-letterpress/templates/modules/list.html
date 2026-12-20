@@ -1,0 +1,13 @@
+<ul class="entries" th:fragment="entries(list)">
+  <li class="entry" th:each="post : ${list}">
+    <time class="entry__date meta" th:text="${#temporals.format(post.spec.publishTime, 'yyyy.MM.dd')}">2026.01.01</time>
+    <a class="entry__title" th:href="@{${post.status.permalink}}" th:text="${post.spec.title}">标题</a>
+    <span class="entry__cat meta" th:if="${!post.categories.isEmpty()}" th:text="${post.categories[0].spec.displayName}">分类</span>
+  </li>
+</ul>
+
+<nav class="pager" th:fragment="pager(p)" th:if="${p.hasPrevious() || p.hasNext()}" aria-label="翻页">
+  <a class="pager__link" th:if="${p.hasPrevious()}" th:href="@{${p.prevUrl}}">上一叠</a>
+  <span class="pager__count" th:text="|第 ${p.page} / ${p.totalPages} 页|">第 1 页</span>
+  <a class="pager__link" th:if="${p.hasNext()}" th:href="@{${p.nextUrl}}">下一叠</a>
+</nav>

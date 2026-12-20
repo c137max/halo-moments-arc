@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+<th:block th:fragment="head">
+  <title th:text="|分类 · ${site.title}|">分类</title>
+  <meta name="description" content="按体系整理的分类目录。">
+  <link rel="canonical" th:href="@{/categories}">
+  <link rel="stylesheet" th:href="@{/assets/css/list.css?v={v}(v=${theme.spec.version})}">
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="eyebrow">Categories</span>
+      <h1 class="page-head__title">分类</h1>
+      <p class="page-head__desc">成体系的几个抽屉，共 <span th:text="${#lists.size(categories)}">14</span> 个。</p>
+    </header>
+
+    <ol class="tax-list">
+      <li class="tax-item" th:each="cat, it : ${categories}">
+        <span class="tax-item__no" th:text="${#numbers.formatInteger(it.index + 1, 2)}">01</span>
+        <a class="tax-item__name" th:href="@{${cat.status.permalink}}" th:text="${cat.spec.displayName}">分类</a>
+        <span class="tax-item__count meta" th:text="|${cat.postCount} 篇|">3 篇</span>
+      </li>
+    </ol>
+  </div>
+</th:block>
+</html>

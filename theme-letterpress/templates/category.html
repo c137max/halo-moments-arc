@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+<th:block th:fragment="head">
+  <title th:text="|${category.spec.displayName} · ${site.title}|">分类</title>
+  <meta name="description" th:attr="content=${category.spec.description} ?: |${category.spec.displayName} 分类下的全部文章|">
+  <link rel="canonical" th:href="@{${category.status.permalink}}">
+  <link rel="stylesheet" th:href="@{/assets/css/list.css?v={v}(v=${theme.spec.version})}">
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="eyebrow">Category</span>
+      <h1 class="page-head__title" th:text="${category.spec.displayName}">分类</h1>
+      <p class="page-head__desc" th:if="${category.spec.description != null}" th:text="${category.spec.description}">说明</p>
+      <p class="page-head__desc" th:if="${category.spec.description == null}" th:text="|共 ${posts.total} 篇存稿|">共 12 篇</p>
+    </header>
+
+    <div th:replace="~{modules/list :: entries(${posts.items})}"></div>
+    <div th:replace="~{modules/list :: pager(${posts})}"></div>
+  </div>
+</th:block>
+</html>

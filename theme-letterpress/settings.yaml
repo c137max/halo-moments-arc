@@ -1,0 +1,22 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: theme-letterpress-setting
+spec:
+  forms:
+    - group: basic
+      label: 基本信息
+      formSchema:
+        - $formkit: text
+          name: statement
+          label: 首页题词
+          value: 把日子排成铅字。
+          help: 显示在首页报头下方的一句话。
+        - $formkit: text
+          name: slogan
+          label: 报头副题
+          value: 日月逝矣，岁不我与
+        - $formkit: text
+          name: footer_note
+          label: 页脚附记
+          value: 本页以铅字排印，纸取自系统字体，未加载任何网络字体。

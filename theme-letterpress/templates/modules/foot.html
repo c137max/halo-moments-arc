@@ -1,0 +1,25 @@
+<footer class="foot" th:fragment="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__col">
+        <p class="foot__name" th:text="${site.title}">易健豪的博客</p>
+        <p class="foot__note" th:text="${theme.config.basic?.footer_note}">本页以铅字排印。</p>
+      </div>
+      <div class="foot__col foot__col--links">
+        <p class="foot__label">索引</p>
+        <a class="foot__link" th:href="@{/archives}">归档</a>
+        <a class="foot__link" th:href="@{/categories}">分类</a>
+        <a class="foot__link" th:href="@{/tags}">标签</a>
+        <a class="foot__link" th:href="@{/moments}">瞬间</a>
+        <a class="foot__link" th:href="@{/search}">检索</a>
+        <a class="foot__link" href="/rss.xml">订阅</a>
+      </div>
+      <div class="foot__col foot__col--meta">
+        <p class="foot__label">colophon</p>
+        <p class="foot__meta">系统字体排印 · 无网络字体 · 无第三方脚本</p>
+        <p class="foot__meta" th:text="|© ${#temporals.year(#temporals.createNow())} ${site.title}|">© 2026 易健豪的博客</p>
+      </div>
+    </div>
+  </div>
+  <halo:footer />
+</footer>

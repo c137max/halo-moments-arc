@@ -1,0 +1,37 @@
+<header class="mast" th:fragment="nav">
+  <div class="mast__rule" aria-hidden="true"></div>
+  <div class="wrap mast__inner">
+    <a class="brand" th:href="@{/}">
+      <span class="brand__seal" aria-hidden="true">铅</span>
+      <span class="brand__text">
+        <span class="brand__name" th:text="${site.title}">易健豪的博客</span>
+        <span class="brand__sub" th:text="${theme.config.basic?.slogan} ?: '日月逝矣，岁不我与'">日月逝矣，岁不我与</span>
+      </span>
+    </a>
+
+    <button class="mast__btn" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+      <span class="mast__btn-line" aria-hidden="true"></span>
+      <span class="sr-only">展开导航</span>
+    </button>
+
+    <nav class="nav" id="site-nav" aria-label="主导航">
+      <ul class="nav__list" th:with="menu = ${menuFinder.getPrimary()}">
+        <li th:if="${menu != null}" th:each="item : ${menu.menuItems}">
+          <a class="nav__link" th:href="@{${item.status.href}}" th:text="${item.status.displayName}"
+             th:target="${item.spec.target?.value}"></a>
+        </li>
+        <li th:if="${menu == null}"><a class="nav__link" th:href="@{/}">首页</a></li>
+        <li th:if="${menu == null}"><a class="nav__link" th:href="@{/archives}">归档</a></li>
+        <li th:if="${menu == null}"><a class="nav__link" th:href="@{/categories}">分类</a></li>
+        <li th:if="${menu == null}"><a class="nav__link" th:href="@{/tags}">标签</a></li>
+        <li th:if="${menu == null}"><a class="nav__link" th:href="@{/moments}">瞬间</a></li>
+        <li th:if="${menu == null}"><a class="nav__link" th:href="@{/about}">关于</a></li>
+        <li class="nav__item--end">
+          <a class="nav__link nav__link--find" th:href="@{/search}" aria-label="搜索本站">
+            <span aria-hidden="true">检字</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>

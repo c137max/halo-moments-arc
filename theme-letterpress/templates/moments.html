@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+<th:block th:fragment="head">
+  <title th:text="|瞬间 · ${site.title}|">瞬间</title>
+  <meta name="description" content="未成篇的句子与照片，按时间倒序付印。">
+  <link rel="canonical" th:href="@{/moments}">
+  <link rel="stylesheet" th:href="@{/assets/css/moments.css?v={v}(v=${theme.spec.version})}">
+  <script th:src="@{/assets/js/moments.js?v={v}(v=${theme.spec.version})}" defer></script>
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="eyebrow">Moments</span>
+      <h1 class="page-head__title">瞬间</h1>
+      <p class="page-head__desc">未成篇的句子与照片，像印厂里尚未裁切的印样，按时间倒序摊在这里。</p>
+    </header>
+
+    <section class="wall" data-moments
+             data-endpoint="/apis/api.moment.halo.run/v1alpha1/moments?page=0&amp;size=60&amp;sort=spec.releaseTime,desc"
+             aria-busy="true">
+      <p class="wall__state meta" data-moments-state>正在检字…</p>
+      <div class="wall__grid" data-moments-grid></div>
+    </section>
+
+    <noscript>
+      <p class="wall__state meta">瞬间需要浏览器执行脚本才能铺开印样。你也可以先看 <a th:href="@{/archives}">归档</a>。</p>
+    </noscript>
+  </div>
+</th:block>
+</html>

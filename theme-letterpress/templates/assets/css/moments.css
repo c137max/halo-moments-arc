@@ -1,0 +1,88 @@
+/* 瞬间：印样墙 */
+
+.wall { margin-top: 1rem; min-height: 70vh; }
+.wall__state {
+  margin: 2rem 0;
+  text-align: center;
+  color: var(--ink-4);
+  letter-spacing: .2em;
+}
+.wall__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2.2rem 1.8rem;
+}
+
+.plate {
+  display: grid;
+  gap: .8rem;
+  align-content: start;
+}
+.plate__media { margin: 0; }
+.plate__frame {
+  display: block;
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: var(--paper-2);
+}
+.plate__frame::after {
+  content: "";
+  position: absolute;
+  inset: .4rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  pointer-events: none;
+}
+.plate__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 600ms ease;
+}
+.plate__frame:hover img { transform: scale(1.03); }
+
+/* 无图 / 图失效：未显影 */
+.plate__frame--blank {
+  display: grid;
+  place-items: center;
+  background-color: var(--paper-2);
+  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 7%, transparent) 0 1px, transparent 1px 9px);
+}
+.plate__frame--blank span {
+  font: 500 .6875rem/1 var(--mono);
+  letter-spacing: .32em;
+  color: var(--ink-4);
+  text-transform: uppercase;
+}
+
+.plate__body { display: grid; gap: .5rem; }
+.plate__meta {
+  display: flex;
+  align-items: baseline;
+  gap: .8rem;
+  margin: 0;
+  padding-bottom: .4rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-4);
+}
+.plate__no { color: var(--seal); letter-spacing: .18em; }
+.plate__time { color: var(--ink-3); }
+.plate__time:hover { color: var(--ink); }
+.plate__count { margin-left: auto; color: var(--ink-4); }
+.plate__text {
+  font-family: var(--serif);
+  font-size: .9688rem;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+.plate__text p { margin: 0 0 .6em; }
+.plate__text p:last-child { margin-bottom: 0; }
+.plate__text img { display: none; }
+
+.wall[aria-busy="true"] .wall__grid { min-height: 6rem; }
+
+@media (max-width: 700px) {
+  .wall__grid { grid-template-columns: 1fr; gap: 1.8rem; }
+}

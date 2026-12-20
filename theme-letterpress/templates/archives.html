@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+<th:block th:fragment="head">
+  <title th:text="|归档 · ${site.title}|">归档</title>
+  <meta name="description" content="按年月装订的全部存稿目录。">
+  <link rel="canonical" th:href="@{/archives}">
+  <link rel="stylesheet" th:href="@{/assets/css/list.css?v={v}(v=${theme.spec.version})}">
+</th:block>
+
+<th:block th:fragment="content">
+  <div class="wrap">
+    <header class="page-head">
+      <span class="eyebrow">Archive</span>
+      <h1 class="page-head__title">归档</h1>
+      <p class="page-head__desc">按年月装订的存稿目录，共 <span th:text="${archives.total}">50</span> 篇。</p>
+    </header>
+
+    <div class="archive" th:each="archive : ${archives.items}">
+      <h2 class="archive__year">
+        <span th:text="${archive.year}">2026</span>
+        <span class="archive__year-rule" aria-hidden="true"></span>
+      </h2>
+      <section class="archive__month" th:each="month : ${archive.months}">
+        <h3 class="archive__month-name">
+          <span th:text="|${month.month} 月|">01 月</span>
+          <span class="meta" th:text="|${#lists.size(month.posts)} 篇|">3 篇</span>
+        </h3>
+        <ul class="entries">
+          <li class="entry" th:each="post : ${month.posts}">
+            <time class="entry__date meta" th:text="${#temporals.format(post.spec.publishTime, 'MM.dd')}">01.01</time>
+            <a class="entry__title" th:href="@{${post.status.permalink}}" th:text="${post.spec.title}">标题</a>
+            <span class="entry__cat meta" th:if="${!post.categories.isEmpty()}" th:text="${post.categories[0].spec.displayName}">分类</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <nav class="pager" th:if="${archives.hasPrevious() || archives.hasNext()}" aria-label="翻页">
+      <a class="pager__link" th:if="${archives.hasPrevious()}" th:href="@{${archives.prevUrl}}">上一叠</a>
+      <span class="pager__count" th:text="|第 ${archives.page} / ${archives.totalPages} 页|">第 1 页</span>
+      <a class="pager__link" th:if="${archives.hasNext()}" th:href="@{${archives.nextUrl}}">下一叠</a>
+    </nav>
+  </div>
+</th:block>
+</html>

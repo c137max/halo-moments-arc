@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+<th:block th:fragment="head">
+  <title th:text="|${post.spec.title} · ${site.title}|">文章 · 易健豪的博客</title>
+  <meta name="description" th:attr="content=${post.spec.excerpt != null and post.spec.excerpt.raw != null ? post.spec.excerpt.raw : (site.subtitle ?: post.spec.title)}">
+  <link rel="canonical" th:href="@{${post.status.permalink}}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" th:attr="content=${post.spec.title}">
+  <meta property="og:url" th:attr="content=${post.status.permalink}">
+  <meta property="og:site_name" th:attr="content=${site.title}">
+  <meta property="article:published_time" th:attr="content=${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}">
+  <link rel="stylesheet" th:href="@{/assets/css/post.css?v={v}(v=${theme.spec.version})}">
+  <script type="application/ld+json" th:inline="javascript">
+    {"@context":"https://schema.org","@graph":[
+      {"@type":"Article","headline":[[${post.spec.title}]],"datePublished":[[${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}]],"dateModified":[[${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}]],"inLanguage":"zh-CN","author":{"@type":"Person","name":[[${post.owner != null ? post.owner.displayName : site.title}]]},"publisher":{"@type":"Organization","name":[[${site.title}]]},"mainEntityOfPage":[[${post.status.permalink}]]},
+      {"@type":"BreadcrumbList","itemListElement":[
+        {"@type":"ListItem","position":1,"name":"首页","item":[[${site.url}]]},
+        {"@type":"ListItem","position":2,"name":[[${post.spec.title}]],"item":[[${post.status.permalink}]]}
+      ]}
+    ]}
+  </script>
+</th:block>
+
+<th:block th:fragment="content">
+  <article class="article wrap">
+    <header class="article__head">
+      <nav class="crumb meta" aria-label="位置">
+        <a th:href="@{/}">首页</a>
+        <span aria-hidden="true">／</span>
+        <a th:if="${!post.categories.isEmpty()}" th:href="@{${post.categories[0].status.permalink}}"
+           th:text="${post.categories[0].spec.displayName}">分类</a>
+        <span th:if="${!post.categories.isEmpty()}" aria-hidden="true">／</span>
+        <span th:text="${post.spec.title}">标题</span>
+      </nav>
+      <p class="article__kicker">
+        <span class="eyebrow" th:text="${post.categories.isEmpty() ? '随笔' : post.categories[0].spec.displayName}">随笔</span>
+      </p>
+      <h1 class="article__title" th:text="${post.spec.title}">标题</h1>
+      <p class="article__meta meta meta--sep">
+        <time th:text="${#temporals.format(post.spec.publishTime, 'yyyy年MM月dd日')}">2026年01月01日</time>
+        <span th:if="${post.owner != null}" th:text="${post.owner.displayName}">作者</span>
+      </p>
+      <img class="article__cover" th:if="${post.spec.cover != null and !#strings.isEmpty(post.spec.cover)}"
+           th:src="${post.spec.cover}" th:alt="${post.spec.title}" loading="eager" fetchpriority="high" decoding="async">
+    </header>
+
+    <div class="prose" th:utext="${post.content.content}">正文</div>
+
+    <footer class="article__foot">
+      <div class="article__tags" th:if="${post.tags != null and !post.tags.isEmpty()}">
+        <span class="foot__label">标签</span>
+        <a class="tag-chip" th:each="tag : ${post.tags}" th:href="@{${tag.status.permalink}}"
+           th:text="|#${tag.spec.displayName}|">#标签</a>
+      </div>
+      <p class="article__sig meta" th:text="|付印于 ${#temporals.format(post.spec.publishTime, 'yyyy.MM.dd')}|">付印于</p>
+    </footer>
+  </article>
+
+  <nav class="wrap postnav" aria-label="相邻文章" th:with="cursor = ${postFinder.cursor(post.metadata.name)}">
+    <a class="postnav__item postnav__item--prev" th:if="${cursor.hasPrevious()}" th:href="@{${cursor.previous.status.permalink}}">
+      <span class="postnav__label meta">上一页</span>
+      <span class="postnav__title" th:text="${cursor.previous.spec.title}">上一篇</span>
+    </a>
+    <a class="postnav__item postnav__item--next" th:if="${cursor.hasNext()}" th:href="@{${cursor.next.status.permalink}}">
+      <span class="postnav__label meta">下一页</span>
+      <span class="postnav__title" th:text="${cursor.next.spec.title}">下一篇</span>
+    </a>
+  </nav>
+
+  <section class="wrap comments" th:if="${haloCommentEnabled}">
+    <h2 class="search-block__title">留言</h2>
+    <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" />
+  </section>
+</th:block>
+</html>

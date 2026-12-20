@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+<th:block th:fragment="head">
+  <title th:text="|${singlePage.spec.title} · ${site.title}|">页面 · 易健豪的博客</title>
+  <meta name="description" th:attr="content=${site.subtitle} ?: ${singlePage.spec.title}">
+  <link rel="canonical" th:href="@{${singlePage.status.permalink}}">
+  <link rel="stylesheet" th:href="@{/assets/css/post.css?v={v}(v=${theme.spec.version})}">
+</th:block>
+
+<th:block th:fragment="content">
+  <article class="article wrap">
+    <header class="article__head">
+      <nav class="crumb meta" aria-label="位置">
+        <a th:href="@{/}">首页</a>
+        <span aria-hidden="true">／</span>
+        <span th:text="${singlePage.spec.title}">页面</span>
+      </nav>
+      <p class="article__kicker"><span class="eyebrow">专页</span></p>
+      <h1 class="article__title" th:text="${singlePage.spec.title}">页面标题</h1>
+    </header>
+    <div class="prose" th:utext="${singlePage.content.content}">正文</div>
+    <footer class="article__foot">
+      <p class="article__sig meta">此页长期张贴，随站点一同付印。</p>
+    </footer>
+  </article>
+
+  <section class="wrap comments" th:if="${haloCommentEnabled}">
+    <h2 class="sec-head__title">留言</h2>
+    <halo:comment group="content.halo.run" kind="SinglePage" th:attr="name=${singlePage.metadata.name}" />
+  </section>
+</th:block>
+</html>

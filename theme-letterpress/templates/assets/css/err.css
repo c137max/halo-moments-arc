@@ -1,0 +1,30 @@
+/* 404：缺印 */
+
+.err {
+  min-height: 52vh;
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  justify-items: start;
+  padding-block: clamp(2rem, 8vw, 5rem);
+}
+.err__code {
+  margin: 0;
+  font: 600 clamp(5rem, 18vw, 10rem)/1 var(--mono);
+  letter-spacing: .04em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--ink);
+}
+.err__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  font-weight: 600;
+}
+.err__desc {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--ink-2);
+}
+.err__desc a { border-bottom: 1px solid var(--seal); }
+.err__nav { display: flex; gap: .8rem; margin-top: .8rem; }

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+<th:block th:fragment="head">
+  <title th:text="${site.title}">易健豪的博客</title>
+  <meta name="description" th:attr="content=${site.subtitle} ?: '以文字与瞬间为主的个人博客，铅印排版。'">
+  <link rel="canonical" th:href="@{/}">
+  <link rel="stylesheet" th:href="@{/assets/css/home.css?v={v}(v=${theme.spec.version})}">
+  <script th:src="@{/assets/js/home.js?v={v}(v=${theme.spec.version})}" defer></script>
+</th:block>
+
+<th:block th:fragment="content">
+  <section class="hero wrap">
+    <p class="hero__issue">
+      <span class="eyebrow">本期</span>
+      <span class="meta" th:text="|${#temporals.format(#temporals.createNow(), 'yyyy.MM.dd')} · 铅印本|">第 001 号</span>
+    </p>
+    <h1 class="hero__statement" th:text="${theme.config.basic?.statement} ?: '把日子排成铅字。'">把日子排成铅字。</h1>
+    <p class="hero__lede">
+      文字、照片与片刻的私人印厂。存稿 <strong th:text="${posts.total}">50</strong> 篇，
+      分属 <a th:href="@{/categories}">分类</a> 与 <a th:href="@{/tags}">标签</a>；
+      另有「瞬间」一栏，随手付印。
+    </p>
+    <div class="hero__rule" aria-hidden="true"></div>
+  </section>
+
+  <section class="wrap lead" th:if="${!posts.items.isEmpty()}" th:with="lead = ${posts.items[0]}">
+    <p class="lead__kicker">
+      <span class="eyebrow">头条</span>
+      <span class="meta" th:text="${#temporals.format(lead.spec.publishTime, 'yyyy.MM.dd')}">2026.01.01</span>
+    </p>
+    <h2 class="lead__title">
+      <a th:href="@{${lead.status.permalink}}" th:text="${lead.spec.title}">文章标题</a>
+    </h2>
+    <p class="lead__excerpt" th:if="${lead.spec.excerpt != null and lead.spec.excerpt.raw != null and !#strings.isEmpty(lead.spec.excerpt.raw)}"
+       th:text="${lead.spec.excerpt.raw}">摘要</p>
+    <p class="lead__meta meta meta--sep">
+      <span th:if="${!lead.categories.isEmpty()}" th:each="c : ${lead.categories}" th:text="${c.spec.displayName}">分类</span>
+      
+    </p>
+    <a class="more" th:href="@{${lead.status.permalink}}">读这一篇</a>
+  </section>
+
+  <section class="wrap index-sec">
+    <div class="sec-head">
+      <h2 class="sec-head__title">要目</h2>
+      <p class="sec-head__note meta">近作依次编号，如装订成册的目录页</p>
+      <a class="sec-head__more more" th:href="@{/archives}">全部归档</a>
+    </div>
+    <ol class="index-list">
+      <li class="index-item" th:each="post, it : ${posts.items}" th:if="${it.index > 0 and it.index < 9}">
+        <span class="index-item__no" th:text="${#numbers.formatInteger(it.index, 2)}">01</span>
+        <div class="index-item__body">
+          <h3 class="index-item__title">
+            <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}">文章标题</a>
+          </h3>
+          <p class="index-item__meta meta meta--sep">
+            <time th:text="${#temporals.format(post.spec.publishTime, 'yyyy.MM.dd')}">2026.01.01</time>
+            <span th:if="${!post.categories.isEmpty()}" th:text="${post.categories[0].spec.displayName}">分类</span>
+            <span th:if="${post.tags != null and !post.tags.isEmpty()}" th:text="|#${post.tags[0].spec.displayName}|">#标签</span>
+          </p>
+        </div>
+      </li>
+    </ol>
+    <nav class="pager" th:if="${posts.hasNext()}" aria-label="翻页">
+      <a class="pager__link" th:href="@{${posts.nextUrl}}">下一叠</a>
+      <span class="pager__count" th:text="|第 ${posts.page} 页|">第 1 页</span>
+    </nav>
+  </section>
+
+  <section class="wrap atlas">
+    <div class="sec-head">
+      <h2 class="sec-head__title">索引</h2>
+      <p class="sec-head__note meta">按体裁、题材与时间检索</p>
+    </div>
+    <div class="atlas__grid">
+      <a class="atlas__cell reveal" th:href="@{/archives}">
+        <span class="atlas__no">01</span>
+        <span class="atlas__name">归档</span>
+        <span class="atlas__desc">按年月装订的全部存稿</span>
+      </a>
+      <a class="atlas__cell reveal" th:href="@{/categories}">
+        <span class="atlas__no">02</span>
+        <span class="atlas__name">分类</span>
+        <span class="atlas__desc">成体系的几个抽屉</span>
+      </a>
+      <a class="atlas__cell reveal" th:href="@{/tags}">
+        <span class="atlas__no">03</span>
+        <span class="atlas__name">标签</span>
+        <span class="atlas__desc">散落在页边的关键词</span>
+      </a>
+      <a class="atlas__cell reveal" th:href="@{/moments}">
+        <span class="atlas__no">04</span>
+        <span class="atlas__name">瞬间</span>
+        <span class="atlas__desc">未成篇的句子与照片</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap strip" data-moment-strip hidden>
+    <div class="sec-head">
+      <h2 class="sec-head__title">瞬间</h2>
+      <p class="sec-head__note meta">最新付印的三则</p>
+      <a class="sec-head__more more" th:href="@{/moments}">看全部瞬间</a>
+    </div>
+    <ul class="strip__list" data-moment-list></ul>
+  </section>
+</th:block>
+</html>
