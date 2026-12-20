@@ -33,7 +33,7 @@ out.setAttribute('aria-hidden', 'true');
 el.classList.add('is-typing');
 el.appendChild(out);
 var i = 0, timer = 0, done = false;
-var step = window.innerWidth < 880 ? 13 : 17;
+var step = window.innerWidth < 880 ? 22 : 30;
 var cap = Math.min(str.length, window.innerWidth < 880 ? 78 : 92);
 function tick() {
 out.textContent = str.slice(0, ++i);
@@ -69,7 +69,7 @@ if (badge) badge.textContent = '最新瞬间 · ' + p.y + '.' + p.md.split('.')[
 var strip = document.getElementById('mstrip');
 if (!strip) return;
 strip.innerHTML = list.slice(0, 5).map(function (m, i) {
-return '<article class="mcard reveal is-in" role="listitem">' +
+return '<article class="mcard reveal is-in" role="listitem"><span class="lx-snow lx-snow--card" aria-hidden="true"></span>' +
 '<div class="mcard__top"><span>' + m.y + '</span><span>' + ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + d.total).slice(-2) + '</span></div>' +
 '<div class="mcard__date">' + m.md + '</div>' +
 '<div class="mcard__sub">' + m.sub + '</div>' +

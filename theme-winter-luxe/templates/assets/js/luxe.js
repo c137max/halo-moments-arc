@@ -4,7 +4,7 @@
 var root = document.documentElement;
 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-var SEL = '.card,.mcard,.post-row,.cat-card,.search-hit,.section__head,.page-head,.floe,.m-year,.hero__stats,.tag-cloud a';
+var SEL = '.card,.mcard,.post-row,.cat-card,.search-hit,.section__head,.page-head,.lb-item,.lb-hero,.lb-year,.hero__stats,.tag-cloud a';
 
 function tag(scope) {
 var els = (scope || document).querySelectorAll(SEL);
@@ -78,9 +78,9 @@ if (img.parentNode) img.parentNode.replaceChild(ph, img);
 }
 document.addEventListener('error', function (e) {
 var t = e.target;
-if (t && t.tagName === 'IMG' && t.closest('.floe')) latent(t);
+if (t && t.tagName === 'IMG' && t.closest('.floe,.lb')) latent(t);
 }, true);
-var imgs = document.querySelectorAll('.floe img');
+var imgs = document.querySelectorAll('.floe img,.lb img');
 for (var k = 0; k < imgs.length; k++) {
 if (imgs[k].complete && imgs[k].naturalWidth === 0) latent(imgs[k]);
 }

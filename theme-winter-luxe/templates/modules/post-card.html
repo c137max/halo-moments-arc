@@ -2,6 +2,7 @@
 <html lang="zh-CN" xmlns:th="https://www.thymeleaf.org">
 <body>
 <article th:fragment="postCard (post, featured)" class="card reveal" th:classappend="${featured ? 'card--featured' : ''}">
+  <span class="lx-snow lx-snow--card" aria-hidden="true"></span>
   <a class="card__cover" th:href="@{${post.status.permalink}}" th:aria-label="${post.spec.title}">
     <th:block th:if="${post.spec.cover != null and post.spec.cover != ''}"
               th:with="cos=${#strings.contains(post.spec.cover, 'myqcloud.com')}, sep=${#strings.contains(post.spec.cover, '?') ? '&#38;' : '?'}">
