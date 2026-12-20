@@ -252,3 +252,145 @@
 
 /* 空目录不占位 */
 .toc.is-empty,.toc-mobile.is-empty{display:none}
+
+/* ═══════════════ 2.1.0 再华丽：hero 层次 / 卡片倒角 / 正文边线 / 瞬间冰柱 ═══════════════ */
+.hero{--lx-scroll:0}
+
+/* 巨型装饰字：描边衬线，滚动时轻微上移 */
+.hero__glyph{position:absolute;left:clamp(6px,2.6vw,48px);top:calc(var(--nav-h) + 34px);z-index:0;pointer-events:none;
+  font-family:var(--lx-serif);font-size:clamp(210px,33vw,470px);line-height:.78;color:transparent;
+  -webkit-text-stroke:1px rgba(246,250,248,.11);user-select:none;
+  transform:translate3d(0,calc(var(--lx-scroll,0) * -0.10px),0);will-change:transform}
+
+/* 底部雾层 */
+.hero__fog{position:absolute;left:-10%;right:-10%;bottom:-10%;height:48%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(60% 100% at 18% 100%,rgba(246,250,248,.13),transparent 70%),
+    radial-gradient(52% 92% at 76% 100%,rgba(169,199,217,.13),transparent 72%),
+    linear-gradient(180deg,transparent,rgba(8,18,16,.58));
+  filter:blur(7px);transform:translate3d(0,calc(var(--lx-scroll,0) * 0.05px),0)}
+
+/* 画框刻度 + 第二层画框 */
+.hero__ticks{position:absolute;left:clamp(28px,4.4vw,64px);right:clamp(28px,4.4vw,64px);top:calc(var(--nav-h) + 30px);height:9px;z-index:2;pointer-events:none;
+  background-image:repeating-linear-gradient(90deg,rgba(246,250,248,.36) 0 1px,transparent 1px 13px);
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.45) 42%,transparent 80%);
+  mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.45) 42%,transparent 80%)}
+.hero__frame::before{content:"";position:absolute;inset:11px;border:1px solid rgba(200,225,220,.13);border-radius:19px}
+.hero__frame::after{content:"";position:absolute;left:50%;top:-1px;width:120px;height:1px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,rgba(246,250,248,.7),transparent)}
+
+/* 细光束层：更锐利的三道 + 缓慢流动 */
+.hero__beams2{position:absolute;right:0;top:-6%;width:78vw;max-width:1040px;height:720px;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(101deg,transparent 41%,rgba(255,244,214,.20) 46%,transparent 51%),
+    linear-gradient(107deg,transparent 53%,rgba(220,238,248,.16) 56.5%,transparent 60%),
+    linear-gradient(96deg,transparent 63%,rgba(255,244,214,.13) 66%,transparent 69%);
+  -webkit-mask-image:radial-gradient(120% 92% at 80% 14%,#000 0%,rgba(0,0,0,.45) 48%,transparent 78%);
+  mask-image:radial-gradient(120% 92% at 80% 14%,#000 0%,rgba(0,0,0,.45) 48%,transparent 78%);
+  animation:lxFlow 22s ease-in-out infinite alternate}
+@keyframes lxFlow{from{transform:translateX(18px) rotate(.8deg);opacity:.85}to{transform:translateX(-22px) rotate(-1.4deg);opacity:1}}
+
+/* 眉标补充信息行 */
+.hero__meta{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:20px;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--c-text-4)}
+.hero__meta span{display:inline-flex;align-items:center;gap:9px}
+.hero__meta span::before{content:"";width:5px;height:5px;transform:rotate(45deg);border:1px solid var(--lx-ice)}
+
+/* 首字放大 */
+.hero__title::first-letter{font-size:1.26em;line-height:.86;color:#fff;text-shadow:0 0 44px rgba(169,199,217,.5)}
+
+/* 海报：悬浮玻璃层 + 自动扫光 */
+.poster__float{position:absolute;right:-16px;top:-16px;width:58%;height:44%;z-index:-1;pointer-events:none;border-radius:18px;
+  border:1px solid rgba(246,250,248,.18);
+  background:linear-gradient(160deg,rgba(246,250,248,.14),rgba(169,199,217,.04) 58%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:inset 0 1px 0 rgba(246,250,248,.32),0 22px 42px -26px rgba(0,0,0,.72)}
+.poster__glint{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
+.poster__glint::before{content:"";position:absolute;top:-40%;bottom:-40%;left:-60%;width:44%;
+  background:linear-gradient(100deg,transparent,rgba(246,250,248,.30) 46%,rgba(169,199,217,.18) 54%,transparent);
+  transform:translateX(-30%) rotate(14deg);animation:lxSweep 7.5s var(--e-in-out) infinite}
+@keyframes lxSweep{0%,64%{transform:translateX(-40%) rotate(14deg);opacity:0}72%{opacity:1}100%{transform:translateX(330%) rotate(14deg);opacity:0}}
+
+/* 卡片：多层霜玻璃 + 编号牌 + 右下倒角 */
+.card{box-shadow:inset 0 1px 0 rgba(246,250,248,.26),inset 0 0 0 1px rgba(169,199,217,.07),
+  inset 0 -16px 30px -24px rgba(169,199,217,.26),var(--sh-1)}
+.card::before{content:counter(lx,decimal-leading-zero);counter-increment:lx;position:absolute;right:12px;top:12px;z-index:4;
+  padding:5px 11px 4px;border-radius:999px;border:1px solid rgba(246,250,248,.30);
+  background:linear-gradient(180deg,rgba(246,250,248,.20),rgba(8,18,16,.58));
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  font-family:var(--lx-serif);font-size:13px;line-height:1.1;letter-spacing:.14em;color:rgba(246,250,248,.88);
+  box-shadow:inset 0 1px 0 rgba(246,250,248,.42),0 8px 18px -10px rgba(0,0,0,.7)}
+.card:hover::before,.card:focus-within::before{border-color:rgba(169,199,217,.72);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(246,250,248,.62),0 0 22px -4px rgba(169,199,217,.55)}
+.card__body{position:relative}
+.card__body::after{content:"";position:absolute;right:0;bottom:0;width:24px;height:24px;pointer-events:none;
+  background:linear-gradient(135deg,transparent 50%,rgba(169,199,217,.24) 50%);border-bottom-right-radius:var(--r-md)}
+.card__cover > .art::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:conic-gradient(from 210deg at 78% 12%,rgba(246,250,248,.22),transparent 30%),
+             repeating-linear-gradient(62deg,rgba(246,250,248,.07) 0 1px,transparent 1px 15px);
+  mix-blend-mode:screen}
+.card:hover .card__cover > img,.card:hover .card__cover > .art{transform:scale(1.06)}
+.card:hover .card__cover::after,.card:focus-within .card__cover::after{
+  background:linear-gradient(180deg,rgba(4,8,6,.10) 0%,rgba(4,8,6,.42) 68%,rgba(4,8,6,.82) 100%)}
+
+/* 无图卡片也成立：冰晶徽记 */
+.art__glyph{color:rgba(246,250,248,.26);text-shadow:0 0 46px rgba(169,199,217,.34)}
+
+/* 正文：左侧冰线、引用大引号与扫光 */
+@media (min-width:1180px){
+  .prose{position:relative}
+  .prose::before{content:"";position:absolute;left:-30px;top:6px;bottom:6px;width:1px;
+    background:linear-gradient(180deg,transparent,var(--lx-line) 12%,var(--lx-line) 88%,transparent)}
+}
+.prose blockquote{position:relative;overflow:hidden}
+.prose blockquote::before{content:"\201C";position:absolute;right:16px;top:-8px;font-family:var(--lx-serif);
+  font-size:78px;line-height:1;color:rgba(169,199,217,.24);pointer-events:none}
+.prose blockquote::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 42%,rgba(246,250,248,.07) 50%,transparent 58%)}
+.prose > p:first-of-type::first-letter{font-size:3.4em}
+
+/* 瞬间页：悬挂冰柱、远景光、展开态 */
+.m-icicles{position:absolute;top:0;left:0;right:0;height:130px;z-index:1;pointer-events:none;overflow:hidden}
+.m-icicles::before{content:"";position:absolute;inset:0 0 auto 0;height:16px;
+  background:linear-gradient(180deg,rgba(246,250,248,.32),rgba(246,250,248,0));filter:blur(1px)}
+.m-icicles i{position:absolute;top:0;background:linear-gradient(180deg,rgba(246,250,248,.36),rgba(169,199,217,.16) 55%,rgba(169,199,217,0));
+  clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 3px 7px rgba(169,199,217,.28))}
+.m-bg__far{position:absolute;left:-10%;right:-10%;top:20%;height:46%;pointer-events:none;
+  background:
+    radial-gradient(46% 60% at 70% 40%,rgba(255,244,214,.11),transparent 70%),
+    radial-gradient(60% 70% at 22% 60%,rgba(169,199,217,.11),transparent 72%);
+  filter:blur(20px)}
+.floe.is-open .floe__card{border-color:rgba(169,199,217,.5);
+  box-shadow:inset 0 1px 0 rgba(246,250,248,.34),inset 0 -24px 44px -30px rgba(169,199,217,.38),
+    0 34px 64px -26px rgba(0,0,0,.82),0 0 60px -22px rgba(169,199,217,.42)}
+
+/* 未显影占位（COS 451 等加载失败） */
+.lx-latent{display:grid;place-items:center;width:100%;min-height:56px;border-radius:var(--r-sm);
+  border:1px dashed rgba(169,199,217,.30);
+  background:linear-gradient(135deg,rgba(246,250,248,.10),rgba(169,199,217,.04) 60%,rgba(8,18,16,.42));
+  font-size:10px;letter-spacing:.26em;color:rgba(246,250,248,.58);text-align:center}
+.floe__thumb .lx-latent{position:absolute;inset:0;min-height:0;border:0;border-radius:inherit;font-size:9px;letter-spacing:.14em}
+.floe__media .lx-latent{aspect-ratio:4/3}
+
+/* 移动端简化 */
+@media (max-width:880px){
+  .hero__glyph,.hero__ticks,.hero__beams2{display:none}
+  .poster__float{right:-8px;top:-8px;width:46%;height:34%}
+  .poster__glint::before{animation:none;opacity:0}
+  .card::before{right:9px;top:9px;padding:4px 9px 3px;font-size:11px}
+  .card__body::after{display:none}
+  .m-icicles{height:96px}
+  .prose blockquote::before{font-size:58px}
+}
+
+/* 动效全停 */
+@media (prefers-reduced-motion:reduce){
+  .hero__glyph,.hero__fog{transform:none}
+  .hero__beams2,.poster__glint::before{animation:none}
+  .poster__glint::before{opacity:0}
+}
+
+/* 2.1.1：桌面标题首行不折行（首字放大后仍保持两行构图） */
+@media (min-width:1180px){
+  .hero__title{white-space:nowrap;font-size:clamp(52px,7.4vw,104px)}
+  .hero__title::first-letter{font-size:1.2em}
+}

@@ -50,6 +50,41 @@ if (ice && window.MutationObserver) {
 new MutationObserver(function () { tag(ice); watch(); }).observe(ice, { childList: true, subtree: true });
 }
 
+
+/* 滚动视差：只写一个 CSS 变量，装饰层自行换算 */
+var hero = document.querySelector('.hero');
+if (hero) {
+var ticking = false;
+var onScroll = function () {
+if (ticking) return;
+ticking = true;
+window.requestAnimationFrame(function () {
+hero.style.setProperty('--lx-scroll', String(Math.round(window.scrollY)));
+ticking = false;
+});
+};
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+}
+
+/* 图片加载失败（如 COS 451）→ 「未显影」占位 */
+function latent(img) {
+if (!img || img.__lx) return;
+img.__lx = 1;
+var ph = document.createElement('span');
+ph.className = 'lx-latent';
+ph.textContent = '未显影';
+if (img.parentNode) img.parentNode.replaceChild(ph, img);
+}
+document.addEventListener('error', function (e) {
+var t = e.target;
+if (t && t.tagName === 'IMG' && t.closest('.floe')) latent(t);
+}, true);
+var imgs = document.querySelectorAll('.floe img');
+for (var k = 0; k < imgs.length; k++) {
+if (imgs[k].complete && imgs[k].naturalWidth === 0) latent(imgs[k]);
+}
+
 /* hero 海报指针倾斜：仅鼠标/笔，触摸不启用 */
 var vis = document.querySelector('.hero__visual');
 if (vis && window.PointerEvent) {
@@ -60,8 +95,8 @@ var r = vis.getBoundingClientRect();
 if (r.bottom < 0 || r.top > window.innerHeight) return;
 var nx = (e.clientX / (window.innerWidth || 1) - 0.5) * 2;
 var ny = (e.clientY / (window.innerHeight || 1) - 0.5) * 2;
-vis.style.setProperty('--lx-ry', (nx * 5).toFixed(2) + 'deg');
-vis.style.setProperty('--lx-rx', (-ny * 4).toFixed(2) + 'deg');
+vis.style.setProperty('--lx-ry', (nx * 8).toFixed(2) + 'deg');
+vis.style.setProperty('--lx-rx', (-ny * 6).toFixed(2) + 'deg');
 clearTimeout(idle);
 idle = setTimeout(function () {
 vis.style.setProperty('--lx-ry', '0deg');

@@ -14,6 +14,10 @@
   <div class="hero__band" aria-hidden="true"></div>
   <div class="hero__snow" aria-hidden="true"></div>
   <div class="hero__beams" aria-hidden="true"></div>
+  <div class="hero__glyph" aria-hidden="true">雪</div>
+  <div class="hero__fog" aria-hidden="true"></div>
+  <div class="hero__ticks" aria-hidden="true"></div>
+  <div class="hero__beams2" aria-hidden="true"></div>
   <div class="hero__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="hero__index" aria-hidden="true"><b>01</b><span>晨光雪原 · 2026</span></div>
   <div class="wrap hero__inner">
@@ -21,6 +25,7 @@
       <span class="eyebrow" th:text="${site.title} + ' · SNOWFIELD'">易健豪的博客 · NIGHT SEA</span>
       <h1 class="hero__title">日月逝矣<em>岁不我与</em></h1>
       <div class="hero__rule" aria-hidden="true"><span>SNOWFIELD</span><i></i></div>
+      <div class="hero__meta" aria-hidden="true"><span>2026 冬</span><span>雪原切片</span><span>低角度日光</span></div>
       <p class="hero__lede" th:if="${site.subtitle != null and site.subtitle != ''}" th:text="${site.subtitle}">记录技术笔记与生活切片。</p>
       <p class="hero__lede" th:unless="${site.subtitle != null and site.subtitle != ''}" th:text="${site.subtitle}">日月逝矣，岁不我与。</p>
       <div class="hero__actions">
@@ -46,6 +51,8 @@
       <div class="hero__orbit hero__orbit--2"></div>
       <div class="hero__orbit hero__orbit--3"></div>
       <div class="hero__poster" id="heroPoster">
+        <div class="poster__float" aria-hidden="true"></div>
+        <div class="poster__glint" aria-hidden="true"></div>
         <div class="poster__facet" aria-hidden="true"></div>
         <div class="poster__top"><span>MOMENT</span><span data-poster-index>— / —</span></div>
         <div class="poster__date" data-poster-date>--.--</div>
