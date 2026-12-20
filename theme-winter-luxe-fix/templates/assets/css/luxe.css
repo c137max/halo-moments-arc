@@ -396,7 +396,7 @@
 }
 
 /* 2.2.6：首页「冬季瞬间」卡 hover 过渡（显式覆盖入场动画的 transition） */
-.mcard,.lx-ready .mcard[data-lx],.lx-ready .mcard[data-lx].lx-in{
+.mcard,.mcard.reveal,.mcard.reveal.is-in,.mstrip .mcard,.lx-ready .mcard,.lx-ready .mcard.reveal.is-in{
   transition:opacity 600ms var(--e-out),transform 260ms var(--e-out),box-shadow 260ms var(--e-out),border-color 260ms var(--e-out),background-color 260ms var(--e-out)}
 .mcard__date{transition:transform 260ms var(--e-out);transform-origin:left center}
 .mcard::after{transition:opacity 260ms var(--e-out),transform 720ms var(--e-out)}
@@ -405,7 +405,7 @@
 .mcard:hover .mcard__date,.mcard:focus-within .mcard__date{transform:translateY(-2px) scale(1.05)}
 .mcard:hover::after,.mcard:focus-within::after{opacity:1;transform:translateX(5%)}
 @media (prefers-reduced-motion:reduce){
-  .mcard,.lx-ready .mcard[data-lx],.lx-ready .mcard[data-lx].lx-in,.mcard__date,.mcard::after{transition:none}
+  .mcard,.mcard.reveal,.mcard.reveal.is-in,.mstrip .mcard,.lx-ready .mcard,.lx-ready .mcard.reveal.is-in,.mcard__date,.mcard::after{transition:none}
   .mcard:hover,.mcard:focus-within{transform:none}
   .mcard:hover .mcard__date,.mcard:focus-within .mcard__date{transform:none}
 }
