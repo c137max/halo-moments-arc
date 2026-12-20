@@ -112,3 +112,16 @@
 
 /* 预留高度：内容渲染前页脚不进入视口，避免布局位移 */
 .m-ice{min-height:100vh}
+
+/* ═════ 2.2.8 防御层：装饰不接管指针 / 隐藏面板不可点 / 内容层在背景之上 / 文档必须可滚动 ═════ */
+html,body.m-page{height:auto;min-height:100%;overflow:visible}
+.m-bg,.m-bg>*,.m-bg>*::before,.m-bg>*::after,
+.m-icicles,.m-icicles::before,.m-icicles i,
+canvas.snowfall,.snowfall{pointer-events:none}
+.m-bg{z-index:-1}
+.m-main{position:relative;z-index:2}
+.m-page .footer{position:relative;z-index:2}
+.m-page .nav{z-index:50}
+.lb-panel[hidden]{display:none!important;visibility:hidden;pointer-events:none}
+.lb-panel:not([hidden]){visibility:visible;pointer-events:auto}
+.lb-item,.lb-hero,.lb-plate,.lb-hero__open,.lb-panel{pointer-events:auto}

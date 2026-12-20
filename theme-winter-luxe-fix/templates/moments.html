@@ -28,7 +28,9 @@
   <style>
     *,*::before,*::after{box-sizing:border-box}
     html{margin:0;padding:0;-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:88px}
-    body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-size:17px;line-height:1.75;color:#EAF2F0;background:#08120F;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    /* 瞬间页：不复用 layout 的 body 高度/溢出约束，避免把内容锁进固定背景层 */
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-size:17px;line-height:1.75;color:#EAF2F0;background:#08120F;-webkit-font-smoothing:antialiased}
+    html,body.m-page{height:auto;min-height:100%;overflow-x:visible;overflow-y:visible}
     body::before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;background:radial-gradient(72% 58% at 92% 104%,rgba(74,122,106,.40),rgba(74,122,106,0) 68%),radial-gradient(46% 42% at 6% -6%,rgba(169,199,217,.10),rgba(169,199,217,0) 70%),radial-gradient(120% 100% at 50% -20%,#0C1A18 0%,#0A1613 46%,#08120F 100%)}
     [data-theme="light"] body{background:#F7F3EA;color:#1B2420}
     [data-theme="light"] body::before{background:radial-gradient(72% 58% at 92% 104%,rgba(196,214,206,.55),rgba(196,214,206,0) 68%),radial-gradient(46% 42% at 6% -6%,rgba(60,92,88,.06),rgba(60,92,88,0) 70%),radial-gradient(120% 100% at 50% -20%,#FFFDF7 0%,#F9F5EC 46%,#F7F3EA 100%)}
@@ -44,10 +46,21 @@
   <link rel="stylesheet" th:href="@{/assets/css/daylight.css?v={v}(v=${theme.spec.version})}" />
 </head>
 <body class="m-page">
+
 <div class="m-bg" aria-hidden="true">
   <div class="m-bg__far"></div>
+  <div class="m-bg__strata"></div>
+  <div class="m-bg__ridge"></div>
+  <div class="m-bg__aurora"></div>
+  <div class="m-beams"></div>
+  <div class="m-snow"></div>
+  <div class="m-bg__vig"></div>
+</div>
+
 <div class="m-icicles" aria-hidden="true"><i style="left:3%;width:22px;height:58px"></i><i style="left:8%;width:16px;height:84px"></i><i style="left:13%;width:26px;height:46px"></i><i style="left:19%;width:18px;height:96px"></i><i style="left:25%;width:14px;height:62px"></i><i style="left:31%;width:24px;height:74px"></i><i style="left:38%;width:16px;height:52px"></i><i style="left:44%;width:28px;height:104px"></i><i style="left:52%;width:18px;height:66px"></i><i style="left:58%;width:22px;height:88px"></i><i style="left:65%;width:15px;height:54px"></i><i style="left:71%;width:26px;height:78px"></i><i style="left:78%;width:18px;height:96px"></i><i style="left:85%;width:24px;height:60px"></i><i style="left:91%;width:16px;height:72px"></i><i style="left:96%;width:20px;height:48px"></i></div>
+
 <div th:replace="~{modules/nav :: nav}"></div>
+
 <main class="m-main">
   <header class="m-head wrap">
     <div class="m-head__eyebrow">SNOWFIELD · 雪原切片</div>
@@ -62,7 +75,9 @@
     </noscript>
   </div>
 </main>
+
 <th:block th:replace="~{modules/footer :: footer}" />
+
 <script th:src="@{/assets/js/site.js?v={v}(v=${theme.spec.version})}" defer></script>
 <script th:src="@{/assets/js/luxe.js?v={v}(v=${theme.spec.version})}" defer></script>
 <script th:src="@{/assets/js/snow.js?v={v}(v=${theme.spec.version})}" defer></script>
