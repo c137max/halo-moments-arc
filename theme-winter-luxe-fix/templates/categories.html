@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(head = ~{::head-extra}, content = ~{::content})}">
+<th:block th:fragment="head-extra">
+  <title th:text="'分类 - ' + ${site.title}">分类</title>
+  <meta name="description" th:content="'按主题浏览 ' + ${site.title} + ' 的文章分类。'" />
+  <link rel="stylesheet" th:href="@{/assets/css/ui.css?v={v}(v=${theme.spec.version})}" />
+  <link rel="stylesheet" th:href="@{/assets/css/list.css?v={v}(v=${theme.spec.version})}" />
+</th:block>
+<th:block th:fragment="content">
+<div class="wrap">
+  <header class="page-head">
+    <span class="eyebrow" th:text="'Categories · ' + ${categories.size()}">Categories</span>
+    <h1 class="page-head__title">分类</h1>
+    <p class="page-head__desc">按主题归档的全部文章分类，点进任意一个查看该分类下的文章。</p>
+  </header>
+
+  <div class="cat-grid">
+    <a class="cat-card reveal" th:each="cat : ${categories}" th:href="@{${cat.status.permalink}}">
+      <div class="cat-card__head">
+        <span class="cat-card__name" th:text="${cat.spec.displayName}">分类名</span>
+        <span class="cat-card__count" th:text="${cat.status.visiblePostCount} + ' 篇'">0 篇</span>
+      </div>
+      <p class="cat-card__desc" th:if="${cat.spec.description != null and cat.spec.description != ''}" th:text="${cat.spec.description}">分类描述</p>
+    </a>
+  </div>
+</div>
+</th:block>
+</html>

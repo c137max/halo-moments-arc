@@ -1,0 +1,114 @@
+/* 晨光雪原 · 画报 2.2.0 — 瞬间页「雪原画报 / 冬季 lookbook」
+   构图：沉浸式精选 hero → 年份牌 → 12 栏非对称图版（尺寸有节奏）→ 展开态通栏大图正文 */
+
+.lb{position:relative;padding-bottom:96px}
+.lb-hero{position:relative;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(24px,4vw,56px);
+  align-items:center;margin:8px 0 clamp(44px,6vw,84px);padding:clamp(22px,3vw,38px);border-radius:26px;
+  border:1px solid rgba(200,225,220,.20);
+  background:linear-gradient(180deg,rgba(246,250,248,.07),rgba(246,250,248,.012) 46%,rgba(8,18,16,.24)),rgba(7,14,12,.62);
+  box-shadow:inset 0 1px 0 rgba(246,250,248,.24),inset 0 -26px 48px -34px rgba(169,199,217,.30),
+    0 36px 70px -30px rgba(0,0,0,.82),0 0 70px -30px rgba(169,199,217,.32)}
+.lb-hero__media{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#0B1512;
+  box-shadow:inset 0 0 0 1px rgba(246,250,248,.10)}
+.lb-hero__media img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);
+  transition:transform 1200ms var(--e-out)}
+.lb-hero:hover .lb-hero__media img{transform:scale(1.06)}
+.lb-hero__media::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,8,6,0) 46%,rgba(4,8,6,.62) 100%),
+             conic-gradient(from 205deg at 86% 8%,rgba(246,250,248,.20),transparent 30%)}
+.lb-hero__index{font-family:var(--lx-serif);font-size:13px;letter-spacing:.34em;color:var(--c-aqua-2)}
+.lb-hero__date{display:flex;align-items:baseline;gap:16px;margin-top:14px;font-family:var(--lx-serif)}
+.lb-hero__date b{font-size:clamp(54px,7vw,104px);font-weight:400;line-height:.9;letter-spacing:.04em;
+  background:linear-gradient(180deg,#FFFFFF,#D8E8EE 62%,rgba(169,199,217,.6));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lb-hero__date span{font-size:15px;letter-spacing:.3em;color:var(--c-text-3)}
+.lb-hero__text{margin-top:20px;font-size:16px;line-height:2;color:rgba(238,246,255,.90);
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.lb-hero__meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:18px;font-size:10.5px;letter-spacing:.24em;color:var(--c-text-4);text-transform:uppercase}
+.lb-hero__open{margin-top:24px;padding:10px 20px;border-radius:var(--r-pill);cursor:pointer;
+  border:1px solid rgba(169,199,217,.42);background:linear-gradient(180deg,rgba(246,250,248,.12),rgba(169,199,217,.03));
+  font-size:11.5px;letter-spacing:.24em;color:#E6F1F4;transition:border-color var(--t-2),background var(--t-2),transform var(--t-2)}
+.lb-hero__open:hover,.lb-hero__open:focus-visible{border-color:rgba(246,250,248,.8);transform:translateY(-2px)}
+
+.lb-year{position:relative;display:flex;align-items:center;gap:18px;margin:clamp(34px,4.6vw,62px) 0 22px}
+.lb-year__label{position:relative;padding:7px 18px 6px;border-radius:var(--r-pill);
+  border:1px solid rgba(200,225,220,.24);background:rgba(7,14,12,.74);
+  font-family:var(--lx-serif);font-size:18px;letter-spacing:.2em;color:#EAF3F1;
+  box-shadow:inset 0 1px 0 rgba(246,250,248,.22)}
+.lb-year__line{flex:1;height:1px;background:linear-gradient(90deg,rgba(200,225,220,.34),rgba(200,225,220,.04))}
+
+.lb-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(20px,2.6vw,34px);align-items:start}
+.lb-item{position:relative;grid-column:span var(--span,6)}
+.lb-item.is-open{grid-column:1 / -1}
+.lb-plate{position:relative;display:block;width:100%;padding:0;cursor:pointer;text-align:left;
+  border:1px solid rgba(200,225,220,.18);border-radius:20px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(246,250,248,.075),rgba(246,250,248,.012) 46%,rgba(8,18,16,.22)),rgba(7,14,12,.64);
+  box-shadow:inset 0 1px 0 rgba(246,250,248,.22),inset 0 -20px 38px -28px rgba(169,199,217,.28),var(--sh-1);
+  transition:transform var(--t-3) var(--e-out),border-color var(--t-3),box-shadow var(--t-3)}
+.lb-plate:hover,.lb-plate:focus-visible{transform:translateY(-6px);border-color:rgba(169,199,217,.48);
+  box-shadow:inset 0 1px 0 rgba(246,250,248,.34),0 32px 60px -28px rgba(0,0,0,.8),0 0 46px -20px rgba(169,199,217,.36)}
+.lb-plate:focus-visible{outline:1px solid rgba(169,199,217,.7);outline-offset:3px}
+.lb-plate__media{position:relative;display:block;overflow:hidden;background:#0B1512;aspect-ratio:var(--ar,4/3)}
+.lb-plate__media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1200ms var(--e-out)}
+.lb-plate:hover .lb-plate__media img{transform:scale(1.06)}
+.lb-plate__media::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,8,6,0) 50%,rgba(4,8,6,.58) 100%)}
+.lb-plate__cap{position:relative;display:block;padding:18px 20px 20px}
+.lb-plate__no{font-family:var(--lx-serif);font-size:12px;letter-spacing:.3em;color:var(--c-aqua-2)}
+.lb-plate__date{display:block;margin-top:8px;font-family:var(--lx-serif);font-size:28px;letter-spacing:.04em;color:#F2F8F6}
+.lb-plate__text{display:block;margin-top:10px;font-size:14px;line-height:1.9;color:var(--c-text-2);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lb-plate__chev{position:absolute;right:18px;top:18px;width:26px;height:26px;border-radius:50%;
+  border:1px solid rgba(246,250,248,.24);background:rgba(7,14,12,.6)}
+.lb-plate__chev::before,.lb-plate__chev::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:1px;background:#EAF3F1;transform:translate(-50%,-50%)}
+.lb-plate__chev::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform var(--t-2)}
+.lb-item.is-open .lb-plate__chev::after{transform:translate(-50%,-50%) rotate(0deg)}
+.lb-item.is-open .lb-plate{border-color:rgba(169,199,217,.5);
+  box-shadow:inset 0 1px 0 rgba(246,250,248,.34),0 34px 64px -26px rgba(0,0,0,.82),0 0 60px -22px rgba(169,199,217,.42)}
+
+.lb-panel{margin-top:14px;border-radius:20px;border:1px solid rgba(200,225,220,.16);
+  background:linear-gradient(180deg,rgba(246,250,248,.05),rgba(246,250,248,.01)),rgba(7,14,12,.58);
+  box-shadow:inset 0 1px 0 rgba(246,250,248,.16)}
+.lb-panel[hidden]{display:none}
+.lb-panel__inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,3vw,40px);padding:clamp(20px,2.6vw,34px)}
+.lb-panel__text{font-size:16px;line-height:2;color:rgba(238,246,255,.92)}
+.lb-panel__text p{margin:0 0 1em}
+.lb-panel__text p:last-child{margin-bottom:0}
+.lb-panel__media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.lb-panel__media img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid rgba(200,225,220,.18);background:#0B1512}
+.lb-panel__media img:first-child{grid-column:1 / -1;aspect-ratio:16/10}
+
+.lb-empty{padding:40px 0;color:var(--c-text-3)}
+
+@media (max-width:880px){
+  .lb-hero{grid-template-columns:minmax(0,1fr);padding:18px;border-radius:22px}
+  .lb-hero__date b{font-size:clamp(44px,13vw,64px)}
+  .lb-grid{grid-template-columns:minmax(0,1fr);gap:20px}
+  .lb-item{grid-column:1 / -1}
+  .lb-panel__inner{grid-template-columns:minmax(0,1fr)}
+  .lb-panel__media{grid-template-columns:minmax(0,1fr)}
+  .lb-plate:hover{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .lb-hero__media img,.lb-plate,.lb-plate__media img,.lb-hero__open{transition:none}
+  .lb-plate:hover,.lb-plate:focus-visible{transform:none}
+}
+
+/* 2.2.1：解除旧时间线容器约束 + hero 图右文左 + 无图 hero 的冰晶面板 */
+.m-ice.lb{max-width:var(--w-page);margin:0 auto;padding:0 var(--gutter)}
+.m-ice.lb::before,.m-ice.lb::after{content:none}
+.lb-hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.lb-hero__media{order:2}
+.lb-hero__media--art{display:grid;place-items:center;
+  background:radial-gradient(90% 80% at 22% 12%,rgba(169,199,217,.26),transparent 62%),
+             radial-gradient(70% 70% at 88% 96%,rgba(127,163,148,.22),transparent 62%),
+             linear-gradient(150deg,#12211D,#08120F 70%)}
+.lb-hero__glyph{font-family:var(--lx-serif);font-size:clamp(96px,13vw,190px);line-height:1;
+  color:transparent;-webkit-text-stroke:1px rgba(246,250,248,.36);text-shadow:0 0 64px rgba(169,199,217,.28)}
+@media (max-width:880px){
+  .lb-hero__media{order:0}
+}
+
+.m-page .footer{margin-top:72px}
+
+/* 预留高度：内容渲染前页脚不进入视口，避免布局位移 */
+.m-ice{min-height:100vh}

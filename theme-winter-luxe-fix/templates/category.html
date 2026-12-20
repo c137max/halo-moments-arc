@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(head = ~{::head-extra}, content = ~{::content})}">
+<th:block th:fragment="head-extra">
+  <title th:text="${category.spec.displayName} + ' - 分类 - ' + ${site.title}">分类</title>
+  <meta name="description" th:attr="content=${category.spec.description != null and category.spec.description != '' ? category.spec.description : category.spec.displayName}" />
+  <link rel="stylesheet" th:href="@{/assets/css/ui.css?v={v}(v=${theme.spec.version})}" />
+  <link rel="stylesheet" th:href="@{/assets/css/list.css?v={v}(v=${theme.spec.version})}" />
+</th:block>
+<th:block th:fragment="content">
+<div class="wrap">
+  <header class="page-head">
+    <span class="eyebrow">Category</span>
+    <h1 class="page-head__title" th:text="${category.spec.displayName}">分类</h1>
+    <p class="page-head__desc" th:if="${category.spec.description != null and category.spec.description != ''}"
+       th:text="${category.spec.description}">分类描述</p>
+    <div class="page-head__meta">
+      <span>共 <b th:text="${posts.total}">0</b> 篇文章</span>
+      <span>第 <b th:text="${posts.page}">1</b> / <b th:text="${posts.totalPages}">1</b> 页</span>
+      <a th:href="@{/categories}" class="dim">← 全部分类</a>
+    </div>
+  </header>
+
+  <ul class="post-list">
+    <th:block th:each="post : ${posts.items}">
+      <th:block th:replace="~{modules/post-row :: row (post=${post})}" />
+    </th:block>
+  </ul>
+
+  <th:block th:replace="~{modules/pagination :: pager (p=${posts})}" />
+</div>
+</th:block>
+</html>
