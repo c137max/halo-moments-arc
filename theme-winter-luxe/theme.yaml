@@ -1,0 +1,18 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: Theme
+metadata:
+  name: theme-winter-luxe
+spec:
+  displayName: 晨光雪原 · 华彩 Snowfield Luxe
+  author:
+    name: yijianhao
+    website: https://yijianhao.cn
+  description: 冬季主题「晨光雪原 · 华彩」（预览版）：衬线排印、冰晶折射、边缘高光、滚动入场与更完整的冰层雪原场景。冬季主题「晨光雪原」：墨青冷底、雪白文字、雾蓝与松针绿层次，低角度暖白日光与光束，Canvas 飘雪只在首页与瞬间页加载。
+  homepage: https://yijianhao.cn
+  repo: https://github.com/c137max/halo-moments-arc
+  issues: https://github.com/c137max/halo-moments-arc/issues
+  version: 2.0.1
+  requires: ">=2.27.0"
+  license:
+    - name: MIT
+      url: https://opensource.org/licenses/MIT

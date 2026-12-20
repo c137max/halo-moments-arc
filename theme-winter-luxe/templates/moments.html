@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title th:text="'瞬间 - ' + ${site.title}">瞬间</title>
+  <meta name="description" th:content="'晨光雪原里的瞬间切片，记录 ' + ${site.title} + ' 的短句与片段。'" />
+  <meta name="theme-color" content="#04080F" />
+  <meta property="og:title" th:content="'瞬间 - ' + ${site.title}" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" th:href="@{/assets/favicon.svg?v={v}(v=${theme.spec.version})}" />
+  <link rel="stylesheet" th:href="@{/assets/css/base.css?v={v}(v=${theme.spec.version})}" />
+  <link rel="stylesheet" th:href="@{/assets/css/ui.css?v={v}(v=${theme.spec.version})}" />
+  <link rel="stylesheet" th:href="@{/assets/css/moments.css?v={v}(v=${theme.spec.version})}" />
+  <link rel="stylesheet" th:href="@{/assets/css/luxe.css?v={v}(v=${theme.spec.version})}" />
+</head>
+<body class="m-page">
+
+<div class="m-bg" aria-hidden="true">
+  <div class="m-bg__strata"></div>
+  <div class="m-bg__ridge"></div>
+  <div class="m-bg__aurora"></div>
+  <div class="m-beams"></div>
+  <div class="m-snow"></div>
+  <div class="m-bg__vig"></div>
+</div>
+
+<div th:replace="~{modules/nav :: nav}"></div>
+
+<main class="m-main">
+  <header class="m-head wrap">
+    <div class="m-head__eyebrow">SNOWFIELD · 雪原切片</div>
+    <h1 class="m-head__title">瞬间</h1>
+    <p class="m-head__lede">短句、片段与零散记录，按时间落在雪原之上。点开一条，雪层化开。</p>
+    <div class="m-head__meta"><span id="mCount">—</span><span aria-hidden="true">·</span><span>由新至旧</span></div>
+  </header>
+
+  <div class="m-ice wrap" id="ice" aria-live="polite">
+    <noscript>
+      <p class="m-empty">需要启用 JavaScript 才能展开瞬间，也可以回到 <a th:href="@{/}">首页</a> 阅读文章。</p>
+    </noscript>
+  </div>
+</main>
+
+<script th:src="@{/assets/js/site.js?v={v}(v=${theme.spec.version})}" defer></script>
+<script th:src="@{/assets/js/luxe.js?v={v}(v=${theme.spec.version})}" defer></script>
+<script th:src="@{/assets/js/snow.js?v={v}(v=${theme.spec.version})}" defer></script>
+<script th:src="@{/assets/js/moments.js?v={v}(v=${theme.spec.version})}" defer></script>
+</body>
+</html>

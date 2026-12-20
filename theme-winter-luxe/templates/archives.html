@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(head = ~{::head-extra}, content = ~{::content})}">
+<th:block th:fragment="head-extra">
+  <title th:text="'文章与归档 - ' + ${site.title}">文章与归档</title>
+  <meta name="description" th:content="'浏览 ' + ${site.title} + ' 的全部文章与归档。'" />
+  <link rel="stylesheet" th:href="@{/assets/css/ui.css?v={v}(v=${theme.spec.version})}" />
+  <link rel="stylesheet" th:href="@{/assets/css/list.css?v={v}(v=${theme.spec.version})}" />
+</th:block>
+<th:block th:fragment="content">
+<div class="wrap">
+  <header class="page-head">
+    <span class="eyebrow" th:text="'Writing · ' + ${archives.total} + ' posts'">Writing</span>
+    <h1 class="page-head__title">文章与归档</h1>
+    <p class="page-head__desc">技术笔记、周报与生活随笔。按时间倒序排列，也可直接跳到某一年的归档。</p>
+    <div class="page-head__meta">
+      <span>共 <b th:text="${archives.total}">0</b> 篇</span>
+      <span th:if="${archives.items != null and !archives.items.isEmpty()}">最新年份 <b th:text="${archives.items[0].year}">2026</b></span>
+      <span>当前第 <b th:text="${archives.page}">1</b> 页</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="section__head">
+      <div>
+        <div class="section__eyebrow">01 — Latest</div>
+        <h2 class="section__title">全部文章</h2>
+      </div>
+      <span class="dim" style="font-size:11px;letter-spacing:.16em">按发布时间倒序</span>
+    </div>
+
+    <div class="toolbar" id="years">
+      <span class="toolbar__label">Year</span>
+      <a class="chip chip--on" th:href="@{/archives}">全部</a>
+      <a class="chip" th:each="archive : ${archives.items}" th:href="'#y' + ${archive.year}"
+         th:text="${archive.year}">2026</a>
+    </div>
+
+    <div th:each="archive : ${archives.items}" class="arc-group" th:id="'y' + ${archive.year}">
+      <div class="arc-group__year">
+        <span th:text="${archive.year}">2026</span>
+        <small th:text="${archive.months.size()} + ' MONTHS'">12 MONTHS</small>
+      </div>
+      <div class="arc-group__body">
+        <ul class="post-list">
+          <th:block th:each="month : ${archive.months}">
+            <li class="post-row" th:each="post : ${month.posts}">
+              <div class="post-row__date">
+                <b th:text="${#temporals.format(post.spec.publishTime, 'MM-dd')}">01-01</b>
+                <span th:text="${archive.year}">2026</span>
+              </div>
+              <div class="post-row__main">
+                <h3 class="post-row__title">
+                  <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}">文章标题</a>
+                </h3>
+                <p class="post-row__excerpt" th:text="${post.status.excerpt}">摘要</p>
+              </div>
+              <div class="post-row__side">
+                <span class="chip" th:if="${post.categories != null and !post.categories.isEmpty()}"
+                      th:text="${post.categories[0].spec.displayName}">分类</span>
+                <span th:text="${post.stats.visit} + ' 阅读'">0 阅读</span>
+              </div>
+            </li>
+          </th:block>
+        </ul>
+      </div>
+    </div>
+
+    <th:block th:replace="~{modules/pagination :: pager (p=${archives})}" />
+  </section>
+</div>
+</th:block>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{modules/layout :: html(head = ~{::head-extra}, content = ~{::content})}">
+<th:block th:fragment="head-extra">
+  <title th:text="${singlePage.spec.title} + ' - ' + ${site.title}">页面</title>
+  <meta name="description" th:content="${singlePage.spec.title} + ' · ' + ${site.title}" />
+  <link rel="stylesheet" th:href="@{/assets/css/post.css?v={v}(v=${theme.spec.version})}" />
+</th:block>
+<th:block th:fragment="content">
+<div class="wrap">
+  <nav class="crumbs" aria-label="面包屑">
+    <a th:href="@{/}">首页</a><span class="sep">/</span>
+    <span th:text="${singlePage.spec.title}">页面</span>
+  </nav>
+
+  <article class="page-detail">
+    <header class="post-head">
+      <h1 class="post-head__title" th:text="${singlePage.spec.title}">页面标题</h1>
+    </header>
+
+    <div class="prose" th:utext="${singlePage.content.content}">页面内容</div>
+
+    <section class="comments" th:if="${haloCommentEnabled}" data-comments
+             data-group="content.halo.run" data-kind="SinglePage" th:attr="data-name=${singlePage.metadata.name}">
+      <div class="comments__head">
+        <h3>评论</h3>
+        <span class="comments__hint">点击后才加载评论组件</span>
+      </div>
+      <button class="comments__load" type="button">加载评论</button>
+    </section>
+  </article>
+</div>
+
+<script th:src="@{/assets/js/post.js?v={v}(v=${theme.spec.version})}" defer></script>
+</th:block>
+</html>
